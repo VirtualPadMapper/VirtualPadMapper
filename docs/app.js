@@ -43,17 +43,22 @@
     mappings: {
       src: "assets/screenshot-mappings.png",
       alt: "VirtualPadMapper Mappings tab screenshot",
-      caption: "<strong>Mappings Tab:</strong> Bind physical keys or mouse buttons via dropdown or live capture, toggle input suppression, and watch outputs live on the right."
+      caption: "<strong>Mappings Tab:</strong> Bind physical keys, mouse buttons, or scroll wheel with Hold/Toggle/Turbo modes, Shift layers, and live stick/trigger monitoring."
+    },
+    controllerMap: {
+      src: "assets/screenshot-controller-map.png",
+      alt: "VirtualPadMapper Interactive Controller Map screenshot",
+      caption: "<strong>Controller Map Tab:</strong> Click any Xbox or DualShock button directly on the visual gamepad diagram (including DualShock Touchpad Click) to bind it."
     },
     mouse: {
       src: "assets/screenshot-mouse-aim.png",
-      alt: "VirtualPadMapper Mouse Aim and Deadzones tab screenshot",
-      caption: "<strong>Mouse Aim &amp; Deadzones Tab:</strong> Tune Anti-Deadzone Boost, Circular/Axial deadzone shape, X/Y sensitivity, response curve, and smoothing."
+      alt: "VirtualPadMapper Mouse Aim, Deadzones, ADS and Aim Test Pad screenshot",
+      caption: "<strong>Mouse Aim &amp; Deadzones Tab:</strong> Tune Anti-Deadzone Boost, Circular/Axial deadzone shape, ADS Multiplier (LT/L2), response curve, and test live on the Aim Test Pad."
     },
     safety: {
       src: "assets/screenshot-safety.png",
-      alt: "VirtualPadMapper Safety and Hotkeys tab screenshot",
-      caption: "<strong>Safety &amp; Hotkeys Tab:</strong> Configure emergency stop hotkeys, Ctrl+Alt+Del secure-desktop failsafe, Alt+Tab passthrough, and WASD walk deflection."
+      alt: "VirtualPadMapper Safety, Auto-Pause, Tray and HUD tab screenshot",
+      caption: "<strong>Safety &amp; Focus Tab:</strong> Configure Auto-Pause on target window focus, emergency stop hotkeys, Ctrl+Alt+Del failsafe, Alt+Tab passthrough, System Tray, and On-Screen HUD."
     }
   };
 

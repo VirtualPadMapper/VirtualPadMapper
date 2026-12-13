@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VirtualPadMapper — Virtual Xbox &amp; DualShock Remapper for Windows</title>
-  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox or DualShock controller with anti-deadzone mouse aiming and emergency failsafes.">
+  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox or DualShock controller with anti-deadzone aiming, ADS sensitivity, turbo/toggle modes, shift layers, and emergency failsafes.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -54,8 +54,8 @@
             <span class="accent-ps">DualShock</span>
           </h1>
           <p class="hero-sub">
-            A fast, lightweight WPF remapper for Windows PC games, Xbox Remote Play, and PlayStation Remote Play.
-            Suppress original inputs, boost mouse aim past game deadzones, and stay protected with instant emergency exit hotkeys.
+            A fast, lightweight WPF remapper for Windows PC games, Xbox Series X|S Remote Play, and PlayStation 5 Remote Play.
+            Suppress original inputs, boost mouse aim past game deadzones, switch profiles with Shift layers, and stay protected with auto-pause &amp; emergency exit hotkeys.
           </p>
 
           <div class="hero-cta">
@@ -70,8 +70,8 @@
 
           <div class="hero-meta">
             <span>✓ ViGEmBus Kernel Emulation</span>
-            <span>✓ Anti-Deadzone Aim Boost</span>
-            <span>✓ Ctrl+Alt+Del Failsafe &amp; Alt+Tab</span>
+            <span>✓ Anti-Deadzone &amp; ADS Multiplier</span>
+            <span>✓ Auto-Pause, HUD &amp; Failsafes</span>
           </div>
         </div>
 
@@ -89,44 +89,44 @@
         <div class="section-header">
           <span class="section-kicker">Features</span>
           <h2>Built for responsive gameplay and safe desktop control</h2>
-          <p>Everything needed to play controller-only PC ports or console Remote Play streams cleanly with a mouse and keyboard.</p>
+          <p>Everything needed to play controller-only PC ports or Xbox Series X|S and PS5 Remote Play streams cleanly with a mouse and keyboard.</p>
         </div>
 
         <div class="cards-grid">
           <article class="card">
             <div class="card-icon">Pad</div>
-            <h3>Xbox &amp; DualShock</h3>
-            <p>Switch virtual controller hardware with one click. Labels adapt automatically between Xbox (<code>A/B/X/Y/LT/RT</code>) and PlayStation (<code>Cross/Circle/Square/Triangle/L2/R2</code> + Touchpad Click).</p>
+            <h3>Xbox &amp; DualShock + Visual Map</h3>
+            <p>Switch between <strong>Xbox</strong> and <strong>DualShock</strong> with one click. Labels adapt automatically (including DualShock <strong>Touchpad Click</strong>), and the interactive <strong>Controller Map</strong> lets you click any button on the diagram to bind it.</p>
           </article>
 
           <article class="card">
-            <div class="card-icon">Key</div>
-            <h3>Input Suppression &amp; Easy Editing</h3>
-            <p>Suppress mapped physical keys and mouse buttons so games only see the virtual gamepad. Change keys from the table dropdown or click <strong>Rebind</strong> to capture any press.</p>
+            <div class="card-icon">Mode</div>
+            <h3>Hold, Toggle, Turbo &amp; Shift Layers</h3>
+            <p>Bind keys, mouse buttons, or <strong>Mouse Wheel (Up/Down)</strong> with per-row <strong>Hold</strong>, <strong>Toggle</strong>, or <strong>Turbo</strong> (1–30 Hz rapid-fire) modes, plus a customizable <strong>Shift Layer</strong> key for secondary bindings.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">Aim</div>
-            <h3>Mouse-to-Stick Anti-Deadzone</h3>
-            <p>Reads Raw Input mouse deltas while locking the cursor, then boosts small movements past the game's internal deadzone with Circular or Axial shaping.</p>
+            <h3>Anti-Deadzone, ADS &amp; Test Pad</h3>
+            <p>Reads Raw Input mouse deltas while locking the cursor, boosts small movements past game deadzones (Circular/Axial), lowers sensitivity while holding <strong>ADS (LT/L2)</strong>, and previews curves live on the built-in <strong>Aim Test Pad</strong>.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">Focus</div>
+            <h3>Auto-Pause on Window Focus</h3>
+            <p>Automatically pause remapping when you <code>Alt + Tab</code> away from your game or Remote Play app (e.g. <code>XboxPcApp</code>, <code>RemotePlay</code>, <code>Chiaki</code>) and seamlessly resume when you click back in.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">Safe</div>
-            <h3>Emergency Exit &amp; Ctrl+Alt+Del</h3>
-            <p>Press <code>Ctrl + Alt + End</code> (customizable) at any time to unlock your mouse/keyboard. Opening <code>Ctrl + Alt + Del</code> or Lock Screen also auto-stops remapping.</p>
+            <h3>Emergency Stop &amp; Failsafes</h3>
+            <p>Press <code>Ctrl + Alt + End</code> (customizable) at any time to unlock your mouse/keyboard. Opening <code>Ctrl + Alt + Del</code> or Lock Screen auto-stops remapping, and <code>Alt + Tab</code> passes cleanly to Windows.</p>
           </article>
 
           <article class="card">
-            <div class="card-icon">Win</div>
-            <h3>Alt+Tab Passthrough</h3>
-            <p>Even if <code>Tab</code> is mapped and suppressed (e.g. <code>Tab → Back / Share</code>), <code>Alt + Tab</code> passes straight to Windows so you can switch windows freely.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon">JSON</div>
-            <h3>Live Visualizer &amp; Profiles</h3>
-            <p>Watch Left/Right stick positions, the active anti-deadzone ring, LT/RT triggers, and active buttons in real time. Save, import, and export JSON profiles.</p>
+            <div class="card-icon">HUD</div>
+            <h3>Live Monitor, HUD &amp; System Tray</h3>
+            <p>Watch live sticks, LT/RT triggers, and active buttons, minimize cleanly to the <strong>System Tray</strong> to switch profiles, and enable the click-through <strong>On-Screen HUD</strong> pill showing <code>[ADS]</code> and <code>[SHIFT]</code> state.</p>
           </article>
         </div>
       </div>
@@ -138,13 +138,14 @@
         <div class="section-header">
           <span class="section-kicker">Inside the App</span>
           <h2>Screenshots</h2>
-          <p>Switch tabs below to inspect every part of the interface. Click any screenshot to zoom in.</p>
+          <p>Switch tabs below to inspect every screen of VirtualPadMapper. Click any screenshot to zoom in.</p>
         </div>
 
         <div class="gallery-tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-tab="mappings">1. Mappings &amp; Live Monitor</button>
-          <button class="tab-btn" type="button" data-tab="mouse">2. Mouse Aim &amp; Deadzones</button>
-          <button class="tab-btn" type="button" data-tab="safety">3. Safety &amp; Hotkeys</button>
+          <button class="tab-btn active" type="button" data-tab="mappings">1. Mappings &amp; Modes</button>
+          <button class="tab-btn" type="button" data-tab="controllerMap">2. Controller Map</button>
+          <button class="tab-btn" type="button" data-tab="mouse">3. Mouse Aim &amp; ADS</button>
+          <button class="tab-btn" type="button" data-tab="safety">4. Safety, Focus &amp; HUD</button>
         </div>
 
         <div class="gallery-stage">
@@ -153,7 +154,7 @@
                alt="VirtualPadMapper Mappings tab screenshot"
                data-lightbox="assets/screenshot-mappings.png">
           <div class="gallery-caption">
-            <span id="galleryCaption"><strong>Mappings Tab:</strong> Bind physical keys or mouse buttons via dropdown or live capture, toggle input suppression, and watch outputs live on the right.</span>
+            <span id="galleryCaption"><strong>Mappings Tab:</strong> Bind physical keys, mouse buttons, or scroll wheel with Hold/Toggle/Turbo modes, Shift layers, and live stick/trigger monitoring.</span>
             <button class="btn btn-sm" id="zoomGalleryBtn" type="button">Zoom Image</button>
           </div>
         </div>
@@ -225,7 +226,7 @@
         <div class="section-header">
           <span class="section-kicker">How to Use</span>
           <h2>Up and running in 5 steps</h2>
-          <p>Follow this setup guide for Windows PC games, Xbox Remote Play, or PlayStation Remote Play / Chiaki.</p>
+          <p>Follow this setup guide for Windows PC games, Xbox Series X|S Remote Play, or PlayStation 5 Remote Play / Chiaki.</p>
         </div>
 
         <div class="steps-grid">
@@ -238,25 +239,25 @@
           <div class="step-card">
             <div class="step-num">2</div>
             <h3>Launch &amp; Pick Pad</h3>
-            <p>Run <code>VirtualPadMapper.exe</code>. At the top, choose <strong>Xbox360</strong> (PC &amp; Xbox Remote Play) or <strong>DualShock4</strong> (PS games &amp; Chiaki / PS Remote Play).</p>
+            <p>Run <code>VirtualPadMapper.exe</code>. At the top, choose <strong>Xbox</strong> (PC &amp; Xbox Remote Play) or <strong>DualShock</strong> (PS games &amp; PS Remote Play / Chiaki).</p>
           </div>
 
           <div class="step-card">
             <div class="step-num">3</div>
             <h3>Configure Mappings</h3>
-            <p>Use the <strong>Default FPS</strong> preset or click <strong>+ Add Mapping</strong>. Pick inputs directly from the <strong>Physical Input</strong> dropdown or click <strong>Rebind</strong> to press a key/mouse button.</p>
+            <p>Use the <strong>Default FPS</strong> preset, edit inputs in the table (Hold/Toggle/Turbo &amp; Shift layer), or click buttons directly on the <strong>Controller Map</strong> tab.</p>
           </div>
 
           <div class="step-card">
             <div class="step-num">4</div>
-            <h3>Tune Aim Deadzone</h3>
-            <p>Open <strong>Mouse Aim &amp; Deadzones</strong>. Start with <strong>18%–22%</strong> Anti-Deadzone and adjust X/Y sensitivity until micro-aim feels responsive without jitter.</p>
+            <h3>Tune Aim &amp; ADS</h3>
+            <p>Open <strong>Mouse Aim &amp; Deadzones</strong>. Set <strong>18%–22%</strong> Anti-Deadzone, adjust X/Y sensitivity and <strong>ADS Multiplier</strong>, and verify on the built-in <strong>Aim Test Pad</strong>.</p>
           </div>
 
           <div class="step-card">
             <div class="step-num">5</div>
-            <h3>Start &amp; Emergency Stop</h3>
-            <p>Click <strong>START REMAPPING</strong> and focus your game or Remote Play window. Press <code>Ctrl + Alt + End</code> (or <code>Ctrl + Alt + Del</code>) anytime to stop and unlock your mouse.</p>
+            <h3>Start &amp; Auto-Pause</h3>
+            <p>Click <strong>START REMAPPING</strong> and focus your game or Remote Play window. Enable <strong>Auto-Pause</strong> for hands-free focus switching, or press <code>Ctrl + Alt + End</code> anytime to stop.</p>
           </div>
         </div>
       </div>
@@ -268,7 +269,7 @@
         <div class="section-header">
           <span class="section-kicker">Documentation</span>
           <h2>Reference Guide</h2>
-          <p>Complete reference for default FPS bindings, mouse-to-stick parameters, safety behaviors, profiles, and building from source.</p>
+          <p>Complete reference for default FPS bindings, binding modes, mouse-to-stick parameters, safety behaviors, profiles, and building from source.</p>
         </div>
 
         <div class="docs-stack">
@@ -298,14 +299,15 @@
                   <tr><td><code>LShift</code> / <code>V</code></td><td>LS Click / RS Click</td><td>L3 / R3</td><td>Sprint / Melee</td></tr>
                   <tr><td><code>Tab</code> / <code>Escape</code></td><td>Back / Start</td><td>Share / Options</td><td>Map / Pause Menu</td></tr>
                   <tr><td>Arrow Keys</td><td>D-Pad</td><td>D-Pad</td><td>Quick Slots / Menu</td></tr>
+                  <tr><td>Optional (via Map/Table)</td><td>Xbox Guide</td><td>PS / Touchpad Click</td><td>System / Touchpad</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Mouse Aim Settings Reference -->
+          <!-- Binding Modes & Mouse Aim Settings Reference -->
           <div class="doc-card">
-            <h3>Mouse Aim &amp; Deadzone Settings</h3>
+            <h3>Binding Modes, Shift Layers &amp; Mouse Aim Settings</h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -316,9 +318,12 @@
                   </tr>
                 </thead>
                 <tbody>
+                  <tr><td><strong>Binding Mode</strong></td><td><code>Hold</code></td><td><code>Hold</code> presses while key is held; <code>Toggle</code> latches on/off per press; <code>Turbo</code> repeats at <code>1–30 Hz</code>.</td></tr>
+                  <tr><td><strong>Shift Layer Key</strong></td><td><code>None (Disabled)</code></td><td>Optional modifier key (e.g. Mouse 4, LAlt, CapsLock). Rows marked <code>Shift</code> activate only while it is held.</td></tr>
                   <tr><td><strong>Anti-Deadzone Boost</strong></td><td><code>18%</code> (<code>0.18</code>)</td><td>Minimum stick deflection applied as soon as the mouse moves, bypassing the game's internal deadzone.</td></tr>
                   <tr><td><strong>Deadzone Shape</strong></td><td><code>Circular</code></td><td><code>Circular</code> scales radial magnitude (best for modern FPS); <code>Axial</code> boosts X and Y axes independently.</td></tr>
                   <tr><td><strong>Sensitivity X / Y</strong></td><td><code>1.20</code> / <code>1.20</code></td><td>Multiplier applied to raw mouse deltas before stick normalization.</td></tr>
+                  <tr><td><strong>ADS Sensitivity Multiplier</strong></td><td><code>Enabled</code> (<code>0.60x</code>)</td><td>Automatically scales mouse aiming speed while holding Left Trigger (<code>LT</code> / <code>L2</code>).</td></tr>
                   <tr><td><strong>Response Curve</strong></td><td><code>1.00</code></td><td><code>1.0</code> is linear. Values <code>&gt; 1.0</code> give finer slow micro-aim; values <code>&lt; 1.0</code> ramp speed faster.</td></tr>
                   <tr><td><strong>Smoothing / Decay</strong></td><td><code>0.25</code></td><td>Exponential smoothing across ~125 Hz ticks to reduce jagged pixel stepping.</td></tr>
                   <tr><td><strong>Full Deflection Speed</strong></td><td><code>45</code></td><td>Scaled mouse delta required to hit 100% stick deflection. Lower = faster turn cap.</td></tr>
@@ -330,13 +335,15 @@
 
           <!-- Safety & Profiles -->
           <div class="doc-card">
-            <h3>Safety Mechanisms, Profiles &amp; Remote Play Notes</h3>
+            <h3>Safety Mechanisms, Auto-Pause, Tray/HUD &amp; Remote Play</h3>
             <div class="callout" style="margin-bottom: 14px;">
               <strong>Why Ctrl+Alt+Del works as an emergency stop:</strong> Windows reserves <code>Ctrl + Alt + Del</code> at the kernel level so no user-mode app can block it. When enabled, VirtualPadMapper monitors the active Windows input desktop (<code>OpenInputDesktop</code>) and session events, immediately disconnecting the virtual controller and releasing mouse/keyboard hooks the instant you open <code>Ctrl + Alt + Del</code>, Lock Screen, or UAC.
             </div>
             <ul style="margin: 0; padding-left: 20px; color: var(--muted);">
+              <li><strong>Auto-Pause on Focus:</strong> List target processes (default: <code>XboxPcApp, XboxApp, RemotePlay, Chiaki, chiaki-ng</code>) or pick a running app from the dropdown so remapping pauses automatically outside your game window.</li>
+              <li><strong>System Tray &amp; On-Screen HUD:</strong> Minimize to the System Tray to keep the taskbar clean while switching profiles or toggling remapping, and enable the click-through top-right HUD pill to monitor Active/Paused, <code>[ADS]</code>, and <code>[SHIFT]</code> status in-game.</li>
               <li><strong>Profiles folder:</strong> Profiles are saved as readable JSON files in <code>%AppData%\VirtualPadMapper\profiles\</code>.</li>
-              <li><strong>Alt+Tab passthrough:</strong> Enabled by default in <em>Safety &amp; Hotkeys</em> so <code>Alt + Tab</code> switches windows even when <code>Tab</code> is bound and suppressed.</li>
+              <li><strong>Alt+Tab passthrough:</strong> Enabled by default in <em>Safety &amp; Focus</em> so <code>Alt + Tab</code> switches windows even when <code>Tab</code> is bound and suppressed.</li>
               <li><strong>Remote Play compatibility:</strong> Xbox Remote Play / Xbox App on Windows uses standard XInput (<code>Xbox</code> mode). For PS5 streaming, <strong>Chiaki / PXPlay</strong> supports both virtual Xbox and DualShock cleanly; official PS Remote Play requires DualShock-compatible input.</li>
             </ul>
           </div>
@@ -372,7 +379,7 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-a">
-              That means mouse-to-stick aiming is suppressing your desktop cursor and converting movement into Right Stick aim. Press <strong><code>Ctrl + Alt + End</code></strong> (or your configured hotkey) to stop remapping immediately, or press <strong><code>Ctrl + Alt + Del</code></strong> to trigger the automatic secure-desktop failsafe.
+              That means mouse-to-stick aiming is suppressing your desktop cursor and converting movement into Right Stick aim. Press <strong><code>Ctrl + Alt + End</code></strong> (or your configured hotkey) to stop remapping immediately, press <strong><code>Ctrl + Alt + Del</code></strong> to trigger the automatic secure-desktop failsafe, or enable <strong>Auto-Pause on Target Window Focus</strong> so remapping automatically pauses when you <code>Alt + Tab</code> out of the game.
             </div>
           </div>
 
@@ -382,17 +389,17 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-a">
-              Most console/controller games ignore small analog stick values inside a built-in deadzone (often 15%–25%). Increase <strong>Anti-Deadzone Boost</strong> in the <em>Mouse Aim &amp; Deadzones</em> tab until tiny mouse movements start turning the camera cleanly without jitter.
+              Most console/controller games ignore small analog stick values inside a built-in deadzone (often 15%–25%). Increase <strong>Anti-Deadzone Boost</strong> in the <em>Mouse Aim &amp; Deadzones</em> tab and test your curve in the built-in <strong>Aim Test Pad</strong> until tiny mouse movements start turning cleanly without jitter.
             </div>
           </div>
 
           <div class="faq-item">
             <button class="faq-q" type="button">
-              <span>Will this work for Xbox Series X and PS5?</span>
+              <span>Will this work for Xbox Series X|S and PS5?</span>
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-a">
-              Yes, when playing through <strong>Windows Remote Play</strong> (Xbox App / Xbox Cloud Gaming in Xbox mode, or PS Remote Play / Chiaki / PXPlay in DualShock mode). Windows treats Xbox XInput controllers identically across Xbox Series X|S, Xbox One, and Xbox 360. A Windows app alone cannot plug directly into a console over USB without hardware bridging.
+              Yes, when playing through <strong>Windows Remote Play</strong> (Xbox App / Xbox Cloud Gaming in <strong>Xbox</strong> mode, or PS Remote Play / Chiaki / PXPlay in <strong>DualShock</strong> mode). Windows treats virtual Xbox XInput controllers identically across Xbox consoles and PC games. A Windows app alone cannot plug directly into a console over USB without dedicated hardware bridging.
             </div>
           </div>
 

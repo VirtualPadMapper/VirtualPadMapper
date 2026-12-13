@@ -6,6 +6,8 @@ A lightweight **WPF** virtual gamepad remapper for Windows that translates physi
 
 ![VirtualPadMapper Main Window](docs/assets/screenshot-mappings.png)
 
+![VirtualPadMapper Controller Map](docs/assets/screenshot-controller-map.png)
+
 ## Features
 
 - **Virtual Xbox & DualShock Switching**: Emulates standard Xbox (XInput) and DualShock hardware using `Nefarius.ViGEm.Client` and adapts button labels automatically (`A/B/X/Y/LB/RB/LT/RT` vs `Cross/Circle/Square/Triangle/L1/R1/L2/R2` + DualShock **Touchpad Click**).
