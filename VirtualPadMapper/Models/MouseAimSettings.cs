@@ -51,4 +51,7 @@ public sealed class MouseAimSettings
     public double MaxDeltaForFullDeflection { get; set; } = 45.0;
 
     public bool InvertY { get; set; } = false;
+
+    public bool AdsSensitivityEnabled { get; set; } = true;
+    public double AdsSensitivityMultiplier { get; set; } = 0.60;
 }

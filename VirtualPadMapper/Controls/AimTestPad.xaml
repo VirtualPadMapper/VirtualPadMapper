@@ -1,0 +1,61 @@
+<UserControl x:Class="VirtualPadMapper.Controls.AimTestPad"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:VirtualPadMapper.Controls">
+    <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,12,0,0">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Response Curve Graph -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="RESPONSE CURVE + ANTI-DEADZONE" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                <Border Background="#0B0F17" BorderBrush="#232B3A" BorderThickness="1" CornerRadius="6" Padding="8">
+                    <Canvas x:Name="CurveCanvas" Width="210" Height="150" ClipToBounds="True"/>
+                </Border>
+                <TextBlock x:Name="CurveLegendText"
+                           Text="Blue band = Anti-Deadzone floor"
+                           Foreground="#64748B" FontSize="10.5" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- Interactive Aim Test Pad -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="INTERACTIVE AIM TEST PAD" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="TestSurface"
+                            Grid.Column="0"
+                            Height="156"
+                            Background="#0B0F17"
+                            BorderBrush="#38BDF8"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Cursor="Cross"
+                            MouseMove="OnTestSurfaceMouseMove"
+                            MouseLeave="OnTestSurfaceMouseLeave"
+                            MouseDown="OnTestSurfaceMouseButton"
+                            MouseUp="OnTestSurfaceMouseButton">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8" IsHitTestVisible="False">
+                            <TextBlock Text="Move Mouse Here" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Hold RMB for ADS preview" FontSize="10.5" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="TestStatusText" Text="Idle" FontFamily="Consolas" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <controls:StickVisualizer x:Name="PreviewStick"
+                                              Grid.Column="1"
+                                              Title="PREVIEW"
+                                              Width="148" Height="174"
+                                              Margin="8,0,0,0"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

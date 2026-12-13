@@ -20,9 +20,11 @@ public sealed class InputHookService : IDisposable
     private IntPtr _mouseHookId = IntPtr.Zero;
 
     private readonly ConcurrentDictionary<InputSource, byte> _pressedSources = new();
+    private readonly ConcurrentDictionary<InputSource, long> _pulsedUntilTick = new();
     private readonly ConcurrentDictionary<int, byte> _pressedRawKeys = new();
 
     private volatile bool _isRemappingActive;
+    private volatile bool _isSuspendedByFocus;
     private volatile bool _suppressMouseMove;
     private volatile HotkeyConfig _hotkey = new();
     private volatile Dictionary<InputSource, bool> _suppressionMap = new();
@@ -46,17 +48,50 @@ public sealed class InputHookService : IDisposable
         _mouseProc = MouseHookCallback;
     }
 
-    public IReadOnlyCollection<InputSource> GetPressedSourcesSnapshot() => _pressedSources.Keys.ToArray();
+    public IReadOnlyCollection<InputSource> GetPressedSourcesSnapshot()
+    {
+        if (_isSuspendedByFocus)
+            return [];
 
-    public bool IsKeyPressed(int virtualKeyCode) => _pressedRawKeys.ContainsKey(virtualKeyCode);
+        long now = Environment.TickCount64;
+        var result = new HashSet<InputSource>(_pressedSources.Keys);
+
+        foreach (var kvp in _pulsedUntilTick)
+        {
+            if (now < kvp.Value)
+                result.Add(kvp.Key);
+            else
+                _pulsedUntilTick.TryRemove(kvp.Key, out _);
+        }
+
+        return result.ToArray();
+    }
+
+    public bool IsKeyPressed(int virtualKeyCode) => !_isSuspendedByFocus && _pressedRawKeys.ContainsKey(virtualKeyCode);
+
+    public void SetFocusSuspended(bool suspended)
+    {
+        if (_isSuspendedByFocus == suspended)
+            return;
+
+        _isSuspendedByFocus = suspended;
+        if (suspended)
+        {
+            _pressedSources.Clear();
+            _pulsedUntilTick.Clear();
+            _pressedRawKeys.Clear();
+        }
+    }
 
     public void StartRemapping(RemapProfile profile)
     {
         UpdateProfileConfig(profile);
         _pressedSources.Clear();
+        _pulsedUntilTick.Clear();
         _pressedRawKeys.Clear();
         _toggleLatch = false;
         _altTabPassthroughActive = false;
+        _isSuspendedByFocus = false;
         _isRemappingActive = true;
 
         EnsureHooksInstalled();
@@ -82,9 +117,11 @@ public sealed class InputHookService : IDisposable
     public void StopRemapping()
     {
         _isRemappingActive = false;
+        _isSuspendedByFocus = false;
         _toggleLatch = false;
         _altTabPassthroughActive = false;
         _pressedSources.Clear();
+        _pulsedUntilTick.Clear();
         _pressedRawKeys.Clear();
         StopFailsafeMonitoring();
 
@@ -117,7 +154,7 @@ public sealed class InputHookService : IDisposable
 
     public void ProcessRawInputMessage(IntPtr lParam)
     {
-        if (!_isRemappingActive)
+        if (!_isRemappingActive || _isSuspendedByFocus)
             return;
 
         if (Win32Input.TryReadRawMouseDelta(lParam, out int dx, out int dy))
@@ -246,6 +283,9 @@ public sealed class InputHookService : IDisposable
                     if (isUp && vk == _hotkey.VirtualKeyCode)
                         _toggleLatch = false;
 
+                    if (_isSuspendedByFocus)
+                        return Win32Input.CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
+
                     if (_hotkey.AllowAltTab && vk == Win32Input.VK_TAB)
                     {
                         var tabSource = InputSource.FromKey(Win32Input.VK_TAB);
@@ -265,20 +305,12 @@ public sealed class InputHookService : IDisposable
                     }
 
                     var source = InputSource.FromKey(vk);
-                    // Also check generic Shift/Ctrl/Alt keys in case user bound LShift vs Shift.
-                    if (_suppressionMap.TryGetValue(source, out bool suppress))
-                    {
-                        if (isDown) _pressedSources[source] = 1;
-                        else if (isUp) _pressedSources.TryRemove(source, out _);
+                    // Track all physical keys so shift modifiers work even when unsuppressed.
+                    if (isDown) _pressedSources[source] = 1;
+                    else if (isUp) _pressedSources.TryRemove(source, out _);
 
-                        if (suppress)
-                            return (IntPtr)1;
-                    }
-                    else
-                    {
-                        // Track unmapped keys if needed, or clean up on keyup.
-                        if (isUp) _pressedSources.TryRemove(source, out _);
-                    }
+                    if (_suppressionMap.TryGetValue(source, out bool suppress) && suppress)
+                        return (IntPtr)1;
                 }
             }
         }
@@ -297,8 +329,45 @@ public sealed class InputHookService : IDisposable
 
                 if (msg == Win32Input.WM_MOUSEMOVE)
                 {
-                    if (_isRemappingActive && _suppressMouseMove)
+                    if (_isRemappingActive && !_isSuspendedByFocus && _suppressMouseMove)
                         return (IntPtr)1;
+
+                    return Win32Input.CallNextHookEx(_mouseHookId, nCode, wParam, lParam);
+                }
+
+                if (msg == Win32Input.WM_MOUSEWHEEL)
+                {
+                    short wheelDelta = (short)((hookStruct.mouseData >> 16) & 0xFFFF);
+                    if (wheelDelta != 0)
+                    {
+                        var wheelButton = wheelDelta > 0 ? MouseButtonKind.WheelUp : MouseButtonKind.WheelDown;
+                        Action<InputSource>? wheelCapture = null;
+                        lock (_captureLock)
+                        {
+                            if (_captureCallback is not null)
+                            {
+                                wheelCapture = _captureCallback;
+                                _captureCallback = null;
+                            }
+                        }
+
+                        if (wheelCapture is not null)
+                        {
+                            var captured = InputSource.FromMouse(wheelButton);
+                            if (!_isRemappingActive)
+                                UninstallHooks();
+                            wheelCapture.Invoke(captured);
+                            return (IntPtr)1;
+                        }
+
+                        if (_isRemappingActive && !_isSuspendedByFocus)
+                        {
+                            var source = InputSource.FromMouse(wheelButton);
+                            _pulsedUntilTick[source] = Environment.TickCount64 + 55;
+                            if (_suppressionMap.TryGetValue(source, out bool suppress) && suppress)
+                                return (IntPtr)1;
+                        }
+                    }
 
                     return Win32Input.CallNextHookEx(_mouseHookId, nCode, wParam, lParam);
                 }
@@ -324,17 +393,14 @@ public sealed class InputHookService : IDisposable
                         return (IntPtr)1;
                     }
 
-                    if (_isRemappingActive)
+                    if (_isRemappingActive && !_isSuspendedByFocus)
                     {
                         var source = InputSource.FromMouse(button);
-                        if (_suppressionMap.TryGetValue(source, out bool suppress))
-                        {
-                            if (isDown) _pressedSources[source] = 1;
-                            else _pressedSources.TryRemove(source, out _);
+                        if (isDown) _pressedSources[source] = 1;
+                        else _pressedSources.TryRemove(source, out _);
 
-                            if (suppress)
-                                return (IntPtr)1;
-                        }
+                        if (_suppressionMap.TryGetValue(source, out bool suppress) && suppress)
+                            return (IntPtr)1;
                     }
                 }
             }

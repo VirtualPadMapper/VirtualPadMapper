@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VirtualPadMapper — Virtual Xbox 360 &amp; DualShock 4 Remapper for Windows</title>
-  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox 360 or DualShock 4 controller with anti-deadzone mouse aiming and emergency failsafes.">
+  <title>VirtualPadMapper — Virtual Xbox &amp; DualShock Remapper for Windows</title>
+  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox or DualShock controller with anti-deadzone mouse aiming and emergency failsafes.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -50,8 +50,8 @@
           </div>
           <h1>
             Map Keyboard &amp; Mouse to a Virtual
-            <span class="accent-xbox">Xbox 360</span> or
-            <span class="accent-ps">DualShock 4</span>
+            <span class="accent-xbox">Xbox</span> or
+            <span class="accent-ps">DualShock</span>
           </h1>
           <p class="hero-sub">
             A fast, lightweight WPF remapper for Windows PC games, Xbox Remote Play, and PlayStation Remote Play.
@@ -95,8 +95,8 @@
         <div class="cards-grid">
           <article class="card">
             <div class="card-icon">Pad</div>
-            <h3>Xbox 360 &amp; DualShock 4</h3>
-            <p>Switch virtual controller hardware with one click. Labels adapt automatically between Xbox (<code>A/B/X/Y/LT/RT</code>) and PlayStation (<code>Cross/Circle/Square/Triangle/L2/R2</code>).</p>
+            <h3>Xbox &amp; DualShock</h3>
+            <p>Switch virtual controller hardware with one click. Labels adapt automatically between Xbox (<code>A/B/X/Y/LT/RT</code>) and PlayStation (<code>Cross/Circle/Square/Triangle/L2/R2</code> + Touchpad Click).</p>
           </article>
 
           <article class="card">
@@ -280,8 +280,8 @@
                 <thead>
                   <tr>
                     <th>Physical Input</th>
-                    <th>Xbox 360 Target</th>
-                    <th>DualShock 4 Target</th>
+                    <th>Xbox Target</th>
+                    <th>DualShock Target</th>
                     <th>Typical Action</th>
                   </tr>
                 </thead>
@@ -337,7 +337,7 @@
             <ul style="margin: 0; padding-left: 20px; color: var(--muted);">
               <li><strong>Profiles folder:</strong> Profiles are saved as readable JSON files in <code>%AppData%\VirtualPadMapper\profiles\</code>.</li>
               <li><strong>Alt+Tab passthrough:</strong> Enabled by default in <em>Safety &amp; Hotkeys</em> so <code>Alt + Tab</code> switches windows even when <code>Tab</code> is bound and suppressed.</li>
-              <li><strong>Remote Play compatibility:</strong> Xbox Remote Play / Xbox App on Windows uses standard XInput (<code>Xbox360</code> mode). For PS5 streaming, <strong>Chiaki / PXPlay</strong> supports both virtual Xbox 360 and DualShock 4 cleanly; official PS Remote Play requires DualShock-compatible input.</li>
+              <li><strong>Remote Play compatibility:</strong> Xbox Remote Play / Xbox App on Windows uses standard XInput (<code>Xbox</code> mode). For PS5 streaming, <strong>Chiaki / PXPlay</strong> supports both virtual Xbox and DualShock cleanly; official PS Remote Play requires DualShock-compatible input.</li>
             </ul>
           </div>
 
@@ -392,7 +392,7 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-a">
-              Yes, when playing through <strong>Windows Remote Play</strong> (Xbox App / Xbox Cloud Gaming in Xbox 360 mode, or PS Remote Play / Chiaki / PXPlay in DualShock 4 mode). Windows treats Xbox 360 and Xbox Series X|S controllers identically via XInput. A Windows app alone cannot plug directly into a console over USB without hardware bridging.
+              Yes, when playing through <strong>Windows Remote Play</strong> (Xbox App / Xbox Cloud Gaming in Xbox mode, or PS Remote Play / Chiaki / PXPlay in DualShock mode). Windows treats Xbox XInput controllers identically across Xbox Series X|S, Xbox One, and Xbox 360. A Windows app alone cannot plug directly into a console over USB without hardware bridging.
             </div>
           </div>
 
@@ -402,7 +402,7 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-a">
-              Creating virtual Xbox 360 and DualShock 4 hardware devices on Windows requires the signed ViGEmBus kernel driver. Click the <strong>Install ViGEmBus</strong> button on the banner (or download it from <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>), run the installer, and click <strong>Re-check</strong>.
+              Creating virtual Xbox and DualShock hardware devices on Windows requires the signed ViGEmBus kernel driver. Click the <strong>Install ViGEmBus</strong> button on the banner (or download it from <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>), run the installer, and click <strong>Re-check</strong>.
             </div>
           </div>
         </div>

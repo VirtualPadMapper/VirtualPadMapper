@@ -2,20 +2,45 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Interop;
 using VirtualPadMapper.Native;
+using VirtualPadMapper.Services;
 using VirtualPadMapper.ViewModels;
+using VirtualPadMapper.Views;
 
 namespace VirtualPadMapper;
 
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
+    private readonly TrayIconService _trayIcon;
+    private readonly HudOverlayWindow _hudOverlay;
     private HwndSource? _hwndSource;
+    private bool _isExiting;
 
     public MainWindow()
     {
         InitializeComponent();
         _viewModel = new MainViewModel();
         DataContext = _viewModel;
+
+        _trayIcon = new TrayIconService();
+        _hudOverlay = new HudOverlayWindow();
+
+        ControllerDiagramControl.TargetClicked += target => _viewModel.BindTargetFromDiagram(target);
+        _viewModel.BindingsChanged += () => ControllerDiagramControl.RefreshDiagram();
+        _viewModel.OverlayConfigChanged += SyncTrayAndOverlay;
+        _viewModel.ProfilesListChanged += () => _trayIcon.UpdateProfiles(_viewModel.Profiles, _viewModel.SelectedProfile);
+
+        _trayIcon.ShowWindowRequested += RestoreFromTray;
+        _trayIcon.ToggleRemappingRequested += () => Dispatcher.Invoke(_viewModel.ToggleRemapping);
+        _trayIcon.ProfileSelectedRequested += profile => Dispatcher.Invoke(() => _viewModel.SelectedProfile = profile);
+        _trayIcon.ExitRequested += () => Dispatcher.Invoke(() =>
+        {
+            _isExiting = true;
+            Close();
+        });
+
+        _trayIcon.UpdateProfiles(_viewModel.Profiles, _viewModel.SelectedProfile);
+        SyncTrayAndOverlay();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -31,6 +56,54 @@ public partial class MainWindow : Window
         }
     }
 
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState == WindowState.Minimized && _viewModel.MinimizeToTray && !_isExiting)
+        {
+            Hide();
+            ShowInTaskbar = false;
+        }
+    }
+
+    private void RestoreFromTray()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            ShowInTaskbar = true;
+            Show();
+            WindowState = WindowState.Normal;
+            Activate();
+        });
+    }
+
+    private void SyncTrayAndOverlay()
+    {
+        _trayIcon.UpdateState(
+            _viewModel.IsActive,
+            _viewModel.IsPausedByFocus,
+            _viewModel.SelectedControllerType,
+            _viewModel.ProfileName);
+
+        if (_viewModel.ShowHudOverlay && !_isExiting)
+        {
+            if (!_hudOverlay.IsVisible)
+                _hudOverlay.Show();
+
+            _hudOverlay.UpdateStatus(
+                _viewModel.IsActive,
+                _viewModel.IsPausedByFocus,
+                _viewModel.SelectedControllerType,
+                _viewModel.ProfileName,
+                _viewModel.IsAdsActive,
+                _viewModel.IsShiftLayerActive);
+        }
+        else if (_hudOverlay.IsVisible)
+        {
+            _hudOverlay.Hide();
+        }
+    }
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == Win32Input.WM_INPUT)
@@ -43,7 +116,10 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
+        _isExiting = true;
         _hwndSource?.RemoveHook(WndProc);
+        _hudOverlay.Close();
+        _trayIcon.Dispose();
         _viewModel.Dispose();
         base.OnClosing(e);
     }

@@ -23,6 +23,9 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
     private InputSource _source;
     private GamepadTarget _target;
     private bool _suppressOriginal;
+    private BindingMode _mode;
+    private int _turboRateHz;
+    private bool _shiftLayerOnly;
     private ControllerType _controllerType;
 
     public MappingRowViewModel(MappingEntry entry, ControllerType controllerType)
@@ -30,6 +33,9 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
         _source = entry.Source;
         _target = entry.Target;
         _suppressOriginal = entry.SuppressOriginal;
+        _mode = entry.Mode;
+        _turboRateHz = Math.Clamp(entry.TurboRateHz, 1, 30);
+        _shiftLayerOnly = entry.ShiftLayerOnly;
         _controllerType = controllerType;
     }
 
@@ -78,6 +84,46 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
         }
     }
 
+    public BindingMode Mode
+    {
+        get => _mode;
+        set
+        {
+            if (_mode != value)
+            {
+                _mode = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public int TurboRateHz
+    {
+        get => _turboRateHz;
+        set
+        {
+            int clamped = Math.Clamp(value, 1, 30);
+            if (_turboRateHz != clamped)
+            {
+                _turboRateHz = clamped;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool ShiftLayerOnly
+    {
+        get => _shiftLayerOnly;
+        set
+        {
+            if (_shiftLayerOnly != value)
+            {
+                _shiftLayerOnly = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
     public void SetControllerType(ControllerType type)
     {
         if (_controllerType != type)
@@ -87,7 +133,7 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
         }
     }
 
-    public MappingEntry ToModel() => new(_source, _target, _suppressOriginal);
+    public MappingEntry ToModel() => new(_source, _target, _suppressOriginal, _mode, _turboRateHz, _shiftLayerOnly);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

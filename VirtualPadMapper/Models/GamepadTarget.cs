@@ -18,6 +18,7 @@ public enum GamepadTarget
     Start,
     Back,
     Guide,
+    TouchpadClick,
     DPadUp,
     DPadDown,
     DPadLeft,
@@ -56,6 +57,7 @@ public static class GamepadTargetLabels
                 GamepadTarget.Start => "Options",
                 GamepadTarget.Back => "Share",
                 GamepadTarget.Guide => "PS",
+                GamepadTarget.TouchpadClick => "Touchpad Click",
                 _ => GetCommonLabel(target)
             };
         }
@@ -75,6 +77,7 @@ public static class GamepadTargetLabels
             GamepadTarget.Start => "Start / Menu",
             GamepadTarget.Back => "Back / View",
             GamepadTarget.Guide => "Xbox Guide",
+            GamepadTarget.TouchpadClick => "Touchpad (DualShock)",
             _ => GetCommonLabel(target)
         };
     }

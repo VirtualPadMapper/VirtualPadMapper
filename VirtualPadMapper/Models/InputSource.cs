@@ -15,7 +15,9 @@ public enum MouseButtonKind
     Right,
     Middle,
     XButton1,
-    XButton2
+    XButton2,
+    WheelUp,
+    WheelDown
 }
 
 /// <summary>
@@ -55,6 +57,8 @@ public sealed class InputSource : IEquatable<InputSource>
         MouseButtonKind.Middle => "MMB (Middle Click)",
         MouseButtonKind.XButton1 => "Mouse 4 (Back)",
         MouseButtonKind.XButton2 => "Mouse 5 (Forward)",
+        MouseButtonKind.WheelUp => "Mouse Wheel Up",
+        MouseButtonKind.WheelDown => "Mouse Wheel Down",
         _ => "Unknown Mouse"
     };
 

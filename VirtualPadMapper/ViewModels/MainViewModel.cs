@@ -16,6 +16,30 @@ public sealed record KeyOption(int VirtualKeyCode, string Label)
     public override string ToString() => Label;
 }
 
+public sealed record ControllerTypeOption(ControllerType Type, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed class ShiftModifierOption : IEquatable<ShiftModifierOption>
+{
+    public InputSource? Source { get; }
+    public string Label { get; }
+
+    public ShiftModifierOption(InputSource? source, string label)
+    {
+        Source = source;
+        Label = label;
+    }
+
+    public bool Equals(ShiftModifierOption? other) =>
+        other is not null && Equals(Source, other.Source);
+
+    public override bool Equals(object? obj) => Equals(obj as ShiftModifierOption);
+    public override int GetHashCode() => Source?.GetHashCode() ?? 0;
+    public override string ToString() => Label;
+}
+
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly RemapEngine _engine = new();
@@ -24,9 +48,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private RemapProfile _currentProfile = RemapProfile.CreateDefaultFpsProfile();
     private MappingRowViewModel? _capturingRow;
+    private GamepadTarget? _capturingTargetFromDiagram;
     private bool _isAddingNewMapping;
 
     private bool _isActive;
+    private bool _isPausedByFocus;
+    private bool _isAdsActive;
+    private bool _isShiftLayerActive;
     private bool _isCapturing;
     private string _captureBannerText = string.Empty;
     private string _statusMessage = "Ready";
@@ -40,16 +68,39 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private byte _leftTrigger;
     private byte _rightTrigger;
     private string _activeButtonsSummary = "None";
+    private IReadOnlyCollection<GamepadTarget> _activeTargets = Array.Empty<GamepadTarget>();
+    private int _mouseAimVersion;
+    private string? _selectedRunningProcess;
 
     public ObservableCollection<RemapProfile> Profiles { get; } = [];
     public ObservableCollection<MappingRowViewModel> Mappings { get; } = [];
     public ObservableCollection<InputSource> InputSourceOptions { get; } = [];
     public ObservableCollection<TargetOption> TargetOptions { get; } = [];
     public ObservableCollection<string> ActivityLog { get; } = [];
+    public ObservableCollection<string> RunningProcesses { get; } = [];
 
+    public IReadOnlyList<ControllerTypeOption> ControllerTypeOptions { get; } =
+    [
+        new(ControllerType.Xbox360, "Xbox"),
+        new(ControllerType.DualShock4, "DualShock")
+    ];
     public IReadOnlyList<ControllerType> ControllerTypes { get; } = [ControllerType.Xbox360, ControllerType.DualShock4];
     public IReadOnlyList<DeadzoneShape> DeadzoneShapes { get; } = [DeadzoneShape.Circular, DeadzoneShape.Axial];
     public IReadOnlyList<StickTarget> StickTargets { get; } = [StickTarget.RightStick, StickTarget.LeftStick];
+    public IReadOnlyList<BindingMode> BindingModes { get; } = [BindingMode.Hold, BindingMode.Toggle, BindingMode.Turbo];
+
+    public IReadOnlyList<ShiftModifierOption> ShiftModifierOptions { get; } =
+    [
+        new(null, "None (Disabled)"),
+        new(InputSource.FromMouse(MouseButtonKind.XButton1), "Mouse 4 (Back)"),
+        new(InputSource.FromMouse(MouseButtonKind.XButton2), "Mouse 5 (Forward)"),
+        new(InputSource.FromKey(0xA4), "Left Alt"),
+        new(InputSource.FromKey(0xA5), "Right Alt"),
+        new(InputSource.FromKey(0xA2), "Left Ctrl"),
+        new(InputSource.FromKey(0xA0), "Left Shift"),
+        new(InputSource.FromKey(0x14), "CapsLock"),
+        new(InputSource.FromKey(0x09), "Tab")
+    ];
 
     public IReadOnlyList<KeyOption> HotkeyChoices { get; } =
     [
@@ -73,6 +124,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         new(0x14, "CapsLock")
     ];
 
+    public event Action? BindingsChanged;
+    public event Action? OverlayConfigChanged;
+    public event Action? ProfilesListChanged;
+
     public ICommand ToggleRemappingCommand { get; }
     public ICommand AddMappingCommand { get; }
     public ICommand RebindMappingCommand { get; }
@@ -85,6 +140,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ExportProfileCommand { get; }
     public ICommand RefreshDriverCommand { get; }
     public ICommand InstallDriverCommand { get; }
+    public ICommand RefreshProcessesCommand { get; }
+    public ICommand AddTargetProcessCommand { get; }
     public ICommand PresetCtrlAltEndCommand { get; }
     public ICommand PresetCtrlAltBackspaceCommand { get; }
     public ICommand PresetF12Command { get; }
@@ -105,6 +162,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ExportProfileCommand = new RelayCommand(ExportProfile);
         RefreshDriverCommand = new RelayCommand(RefreshDriverStatus);
         InstallDriverCommand = new RelayCommand(OpenViGEmDownload);
+        RefreshProcessesCommand = new RelayCommand(RefreshRunningProcesses);
+        AddTargetProcessCommand = new RelayCommand(AddSelectedProcessToTargets);
 
         PresetCtrlAltEndCommand = new RelayCommand(() => ApplyHotkeyPreset(true, true, false, 0x23));
         PresetCtrlAltBackspaceCommand = new RelayCommand(() => ApplyHotkeyPreset(true, true, false, 0x08));
@@ -116,6 +175,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         PopulateInputSourceOptions();
         LoadProfiles();
         RefreshDriverStatus();
+        RefreshRunningProcesses();
     }
 
     public RemapProfile SelectedProfile
@@ -131,6 +191,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 _currentProfile = value;
                 LoadProfileIntoEditor(_currentProfile);
                 OnPropertyChanged();
+                ProfilesListChanged?.Invoke();
+                OverlayConfigChanged?.Invoke();
             }
         }
     }
@@ -144,6 +206,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 _currentProfile.Name = value;
                 OnPropertyChanged();
+                ProfilesListChanged?.Invoke();
+                OverlayConfigChanged?.Invoke();
             }
         }
     }
@@ -163,6 +227,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsPlayStationMode));
                 SyncEngineProfile();
+                OverlayConfigChanged?.Invoke();
             }
         }
     }
@@ -179,88 +244,87 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 _isActive = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ToggleButtonLabel));
+                OnPropertyChanged(nameof(MonitorStateLabel));
             }
         }
     }
+
+    public bool IsPausedByFocus
+    {
+        get => _isPausedByFocus;
+        private set
+        {
+            if (_isPausedByFocus != value)
+            {
+                _isPausedByFocus = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(MonitorStateLabel));
+            }
+        }
+    }
+
+    public bool IsAdsActive { get => _isAdsActive; private set { if (_isAdsActive != value) { _isAdsActive = value; OnPropertyChanged(); } } }
+    public bool IsShiftLayerActive { get => _isShiftLayerActive; private set { if (_isShiftLayerActive != value) { _isShiftLayerActive = value; OnPropertyChanged(); } } }
+
+    public string MonitorStateLabel => !IsActive ? "INACTIVE" : (IsPausedByFocus ? "PAUSED" : "ACTIVE");
 
     public string ToggleButtonLabel => IsActive ? "STOP REMAPPING" : "START REMAPPING";
 
-    public bool IsCapturing
+    public bool IsCapturing { get => _isCapturing; private set { if (_isCapturing != value) { _isCapturing = value; OnPropertyChanged(); } } }
+    public string CaptureBannerText { get => _captureBannerText; private set { _captureBannerText = value; OnPropertyChanged(); } }
+    public string StatusMessage { get => _statusMessage; private set { _statusMessage = value; OnPropertyChanged(); } }
+    public bool IsDriverInstalled { get => _isDriverInstalled; private set { _isDriverInstalled = value; OnPropertyChanged(); } }
+    public string DriverStatusText { get => _driverStatusText; private set { _driverStatusText = value; OnPropertyChanged(); } }
+
+    // Shift Layer
+    public ShiftModifierOption SelectedShiftModifier
     {
-        get => _isCapturing;
-        private set
+        get => ShiftModifierOptions.FirstOrDefault(o => Equals(o.Source, _currentProfile.ShiftModifierSource))
+               ?? ShiftModifierOptions[0];
+        set
         {
-            if (_isCapturing != value)
+            if (!Equals(_currentProfile.ShiftModifierSource, value?.Source))
             {
-                _isCapturing = value;
+                _currentProfile.ShiftModifierSource = value?.Source;
                 OnPropertyChanged();
+                SyncEngineProfile();
             }
-        }
-    }
-
-    public string CaptureBannerText
-    {
-        get => _captureBannerText;
-        private set
-        {
-            _captureBannerText = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        private set
-        {
-            _statusMessage = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool IsDriverInstalled
-    {
-        get => _isDriverInstalled;
-        private set
-        {
-            _isDriverInstalled = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public string DriverStatusText
-    {
-        get => _driverStatusText;
-        private set
-        {
-            _driverStatusText = value;
-            OnPropertyChanged();
         }
     }
 
     // Mouse Aim Settings
+    public MouseAimSettings CurrentMouseAimSettings => _currentProfile.MouseAim;
+    public int MouseAimVersion { get => _mouseAimVersion; private set { _mouseAimVersion = value; OnPropertyChanged(); } }
+
+    private void NotifyMouseAimChanged()
+    {
+        OnPropertyChanged(nameof(CurrentMouseAimSettings));
+        MouseAimVersion++;
+        SyncEngineProfile();
+    }
+
     public bool MouseAimEnabled
     {
         get => _currentProfile.MouseAim.Enabled;
-        set { _currentProfile.MouseAim.Enabled = value; OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.Enabled = value; OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public StickTarget MouseTargetStick
     {
         get => _currentProfile.MouseAim.TargetStick;
-        set { _currentProfile.MouseAim.TargetStick = value; OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.TargetStick = value; OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public double MouseSensitivityX
     {
         get => _currentProfile.MouseAim.SensitivityX;
-        set { _currentProfile.MouseAim.SensitivityX = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.SensitivityX = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public double MouseSensitivityY
     {
         get => _currentProfile.MouseAim.SensitivityY;
-        set { _currentProfile.MouseAim.SensitivityY = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.SensitivityY = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public double MouseAntiDeadzone
@@ -271,7 +335,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _currentProfile.MouseAim.AntiDeadzone = Math.Round(Math.Clamp(value, 0.0, 0.7), 2);
             OnPropertyChanged();
             OnPropertyChanged(nameof(MouseAntiDeadzonePercent));
-            SyncEngineProfile();
+            NotifyMouseAimChanged();
         }
     }
 
@@ -280,32 +344,52 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public DeadzoneShape MouseDeadzoneShape
     {
         get => _currentProfile.MouseAim.DeadzoneShape;
-        set { _currentProfile.MouseAim.DeadzoneShape = value; OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.DeadzoneShape = value; OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public double MouseResponseCurve
     {
         get => _currentProfile.MouseAim.ResponseCurve;
-        set { _currentProfile.MouseAim.ResponseCurve = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.ResponseCurve = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public double MouseSmoothing
     {
         get => _currentProfile.MouseAim.Smoothing;
-        set { _currentProfile.MouseAim.Smoothing = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.Smoothing = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public double MouseMaxDelta
     {
         get => _currentProfile.MouseAim.MaxDeltaForFullDeflection;
-        set { _currentProfile.MouseAim.MaxDeltaForFullDeflection = Math.Round(value, 0); OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.MaxDeltaForFullDeflection = Math.Round(value, 0); OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
 
     public bool MouseInvertY
     {
         get => _currentProfile.MouseAim.InvertY;
-        set { _currentProfile.MouseAim.InvertY = value; OnPropertyChanged(); SyncEngineProfile(); }
+        set { _currentProfile.MouseAim.InvertY = value; OnPropertyChanged(); NotifyMouseAimChanged(); }
     }
+
+    public bool AdsSensitivityEnabled
+    {
+        get => _currentProfile.MouseAim.AdsSensitivityEnabled;
+        set { _currentProfile.MouseAim.AdsSensitivityEnabled = value; OnPropertyChanged(); NotifyMouseAimChanged(); }
+    }
+
+    public double AdsSensitivityMultiplier
+    {
+        get => _currentProfile.MouseAim.AdsSensitivityMultiplier;
+        set
+        {
+            _currentProfile.MouseAim.AdsSensitivityMultiplier = Math.Round(Math.Clamp(value, 0.1, 2.0), 2);
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(AdsMultiplierLabel));
+            NotifyMouseAimChanged();
+        }
+    }
+
+    public string AdsMultiplierLabel => $"{AdsSensitivityMultiplier:F2}x";
 
     // Keyboard Stick Settings
     public double LeftStickDeflection
@@ -331,7 +415,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         set { _currentProfile.StickKeyboard.WalkDeflection = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
     }
 
-    // Hotkey Settings
+    // Hotkey & Failsafe Settings
     public bool HotkeyRequireCtrl
     {
         get => _currentProfile.ToggleHotkey.RequireCtrl;
@@ -370,6 +454,38 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string HotkeyDisplayName => _currentProfile.ToggleHotkey.DisplayName;
 
+    // Auto-Pause Window Focus Settings
+    public bool AutoPauseWhenUnfocused
+    {
+        get => _currentProfile.FocusSettings.AutoPauseWhenUnfocused;
+        set { _currentProfile.FocusSettings.AutoPauseWhenUnfocused = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public string TargetProcessNames
+    {
+        get => _currentProfile.FocusSettings.TargetProcessNames;
+        set { _currentProfile.FocusSettings.TargetProcessNames = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public string? SelectedRunningProcess
+    {
+        get => _selectedRunningProcess;
+        set { _selectedRunningProcess = value; OnPropertyChanged(); }
+    }
+
+    // Tray & HUD Overlay Settings
+    public bool ShowHudOverlay
+    {
+        get => _currentProfile.Overlay.ShowHudOverlay;
+        set { _currentProfile.Overlay.ShowHudOverlay = value; OnPropertyChanged(); OverlayConfigChanged?.Invoke(); }
+    }
+
+    public bool MinimizeToTray
+    {
+        get => _currentProfile.Overlay.MinimizeToTray;
+        set { _currentProfile.Overlay.MinimizeToTray = value; OnPropertyChanged(); }
+    }
+
     // Live Visualizer Properties
     public double LeftStickX { get => _leftStickX; private set { _leftStickX = value; OnPropertyChanged(); } }
     public double LeftStickY { get => _leftStickY; private set { _leftStickY = value; OnPropertyChanged(); } }
@@ -378,8 +494,37 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public byte LeftTrigger { get => _leftTrigger; private set { _leftTrigger = value; OnPropertyChanged(); } }
     public byte RightTrigger { get => _rightTrigger; private set { _rightTrigger = value; OnPropertyChanged(); } }
     public string ActiveButtonsSummary { get => _activeButtonsSummary; private set { _activeButtonsSummary = value; OnPropertyChanged(); } }
+    public IReadOnlyCollection<GamepadTarget> ActiveTargets { get => _activeTargets; private set { _activeTargets = value; OnPropertyChanged(); } }
 
     public void ProcessRawInputMessage(IntPtr lParam) => _engine.ProcessRawInputMessage(lParam);
+
+    public void ToggleRemapping()
+    {
+        if (IsActive)
+        {
+            _engine.Stop("Stopped by user.");
+            return;
+        }
+
+        SyncEngineProfile();
+        if (!_engine.Start(out string msg))
+        {
+            StatusMessage = msg;
+            AddLog(msg);
+            RefreshDriverStatus();
+        }
+    }
+
+    public void BindTargetFromDiagram(GamepadTarget target)
+    {
+        _isAddingNewMapping = false;
+        _capturingRow = null;
+        _capturingTargetFromDiagram = target;
+        IsCapturing = true;
+        string label = GamepadTargetLabels.GetLabel(target, SelectedControllerType);
+        CaptureBannerText = $"Press any keyboard key, mouse button, or scroll wheel to bind [{label}]...";
+        _engine.StartCapture(OnInputCaptured);
+    }
 
     private void LoadProfiles()
     {
@@ -390,6 +535,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _currentProfile = Profiles[0];
         LoadProfileIntoEditor(_currentProfile);
         OnPropertyChanged(nameof(SelectedProfile));
+        ProfilesListChanged?.Invoke();
     }
 
     private void LoadProfileIntoEditor(RemapProfile profile)
@@ -400,7 +546,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             AddMappingRow(entry, profile.ControllerType);
 
         OnPropertyChanged(string.Empty);
+        MouseAimVersion++;
         SyncEngineProfile();
+    }
+
+    private void RebuildTargetOptions()
+    {
+        TargetOptions.Clear();
+        foreach (GamepadTarget target in Enum.GetValues<GamepadTarget>())
+            TargetOptions.Add(new TargetOption(target, SelectedControllerType));
     }
 
     private void PopulateInputSourceOptions()
@@ -413,7 +567,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                      MouseButtonKind.Right,
                      MouseButtonKind.Middle,
                      MouseButtonKind.XButton1,
-                     MouseButtonKind.XButton2
+                     MouseButtonKind.XButton2,
+                     MouseButtonKind.WheelUp,
+                     MouseButtonKind.WheelDown
                  })
         {
             InputSourceOptions.Add(InputSource.FromMouse(mouse));
@@ -466,48 +622,29 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         if (e.PropertyName is nameof(MappingRowViewModel.Source)
             or nameof(MappingRowViewModel.Target)
-            or nameof(MappingRowViewModel.SuppressOriginal))
+            or nameof(MappingRowViewModel.SuppressOriginal)
+            or nameof(MappingRowViewModel.Mode)
+            or nameof(MappingRowViewModel.TurboRateHz)
+            or nameof(MappingRowViewModel.ShiftLayerOnly))
         {
             SyncEngineProfile();
         }
-    }
-
-    private void RebuildTargetOptions()
-    {
-        TargetOptions.Clear();
-        foreach (GamepadTarget target in Enum.GetValues<GamepadTarget>())
-            TargetOptions.Add(new TargetOption(target, SelectedControllerType));
     }
 
     private void SyncEngineProfile()
     {
         _currentProfile.Mappings = Mappings.Select(m => m.ToModel()).ToList();
         _engine.SetProfile(_currentProfile);
-    }
-
-    private void ToggleRemapping()
-    {
-        if (IsActive)
-        {
-            _engine.Stop("Stopped by user.");
-            return;
-        }
-
-        SyncEngineProfile();
-        if (!_engine.Start(out string msg))
-        {
-            StatusMessage = msg;
-            AddLog(msg);
-            RefreshDriverStatus();
-        }
+        BindingsChanged?.Invoke();
     }
 
     private void BeginAddMapping()
     {
         _isAddingNewMapping = true;
         _capturingRow = null;
+        _capturingTargetFromDiagram = null;
         IsCapturing = true;
-        CaptureBannerText = "Press any keyboard key or mouse button to add a mapping (or click Cancel)...";
+        CaptureBannerText = "Press any keyboard key, mouse button, or scroll wheel to add a mapping...";
         _engine.StartCapture(OnInputCaptured);
     }
 
@@ -515,9 +652,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         if (row is null) return;
         _isAddingNewMapping = false;
+        _capturingTargetFromDiagram = null;
         _capturingRow = row;
         IsCapturing = true;
-        CaptureBannerText = $"Press new keyboard key or mouse button for [{row.TargetDisplayName}]...";
+        CaptureBannerText = $"Press new key, mouse button, or scroll wheel for [{row.TargetDisplayName}]...";
         _engine.StartCapture(OnInputCaptured);
     }
 
@@ -528,7 +666,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             IsCapturing = false;
             CaptureBannerText = string.Empty;
 
-            if (_isAddingNewMapping)
+            if (_capturingTargetFromDiagram is GamepadTarget diagramTarget)
+            {
+                var existing = Mappings.FirstOrDefault(m => m.Target == diagramTarget && !m.ShiftLayerOnly);
+                if (existing is not null)
+                {
+                    EnsureInputSourceOption(source);
+                    existing.Source = source;
+                }
+                else
+                {
+                    AddMappingRow(new MappingEntry(source, diagramTarget, true), SelectedControllerType);
+                }
+
+                string label = GamepadTargetLabels.GetLabel(diagramTarget, SelectedControllerType);
+                AddLog($"Bound [{label}] to {source.DisplayName}");
+            }
+            else if (_isAddingNewMapping)
             {
                 var entry = new MappingEntry(source, GamepadTarget.A, true);
                 AddMappingRow(entry, SelectedControllerType);
@@ -542,6 +696,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             }
 
             _capturingRow = null;
+            _capturingTargetFromDiagram = null;
             _isAddingNewMapping = false;
             SyncEngineProfile();
         });
@@ -553,6 +708,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IsCapturing = false;
         CaptureBannerText = string.Empty;
         _capturingRow = null;
+        _capturingTargetFromDiagram = null;
         _isAddingNewMapping = false;
     }
 
@@ -570,6 +726,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _currentProfile.Mappings = defaults.Mappings;
         _currentProfile.MouseAim = defaults.MouseAim;
         _currentProfile.StickKeyboard = defaults.StickKeyboard;
+        _currentProfile.ShiftModifierSource = defaults.ShiftModifierSource;
         LoadProfileIntoEditor(_currentProfile);
         AddLog("Reset mappings and mouse aim to FPS defaults.");
     }
@@ -580,6 +737,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _storage.SaveProfile(_currentProfile);
         StatusMessage = $"Saved profile '{_currentProfile.Name}'.";
         AddLog(StatusMessage);
+        ProfilesListChanged?.Invoke();
     }
 
     private void CreateNewProfile()
@@ -656,6 +814,45 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         });
     }
 
+    private void RefreshRunningProcesses()
+    {
+        RunningProcesses.Clear();
+        try
+        {
+            var names = Process.GetProcesses()
+                .Where(p =>
+                {
+                    try { return p.MainWindowHandle != IntPtr.Zero; }
+                    catch { return false; }
+                })
+                .Select(p => p.ProcessName)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+
+            foreach (string name in names)
+                RunningProcesses.Add(name);
+
+            SelectedRunningProcess = RunningProcesses.FirstOrDefault();
+        }
+        catch
+        {
+            // Ignore process enumeration permission errors.
+        }
+    }
+
+    private void AddSelectedProcessToTargets()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedRunningProcess))
+            return;
+
+        if (!WindowFocusSettings.MatchesProcess(SelectedRunningProcess, TargetProcessNames))
+        {
+            TargetProcessNames = string.IsNullOrWhiteSpace(TargetProcessNames)
+                ? SelectedRunningProcess
+                : $"{TargetProcessNames.TrimEnd(',', ' ')}, {SelectedRunningProcess}";
+        }
+    }
+
     private void ApplyHotkeyPreset(bool ctrl, bool alt, bool shift, int vk)
     {
         _currentProfile.ToggleHotkey.RequireCtrl = ctrl;
@@ -677,8 +874,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         DispatchToUi(() =>
         {
             IsActive = active;
+            IsPausedByFocus = _engine.IsPausedByFocus;
             StatusMessage = message;
             AddLog(message);
+            OverlayConfigChanged?.Invoke();
         });
     }
 
@@ -692,16 +891,22 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             RightStickY = state.RightStickY;
             LeftTrigger = state.LeftTrigger;
             RightTrigger = state.RightTrigger;
+            IsAdsActive = state.IsAdsActive;
+            IsShiftLayerActive = state.IsShiftLayerActive;
+            IsPausedByFocus = state.IsPausedByFocus;
+            ActiveTargets = state.PressedTargets.ToArray();
 
             if (state.PressedTargets.Count == 0)
             {
-                ActiveButtonsSummary = "None";
+                ActiveButtonsSummary = state.IsPausedByFocus ? "Paused (Target Window Unfocused)" : "None";
             }
             else
             {
                 ActiveButtonsSummary = string.Join("  •  ",
                     state.PressedTargets.Select(t => GamepadTargetLabels.GetLabel(t, SelectedControllerType)));
             }
+
+            OverlayConfigChanged?.Invoke();
         });
     }
 

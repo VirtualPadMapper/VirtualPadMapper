@@ -13,6 +13,9 @@ public sealed class VirtualGamepadState
     public double RightStickY { get; set; }
     public byte LeftTrigger { get; set; }
     public byte RightTrigger { get; set; }
+    public bool IsAdsActive { get; set; }
+    public bool IsShiftLayerActive { get; set; }
+    public bool IsPausedByFocus { get; set; }
 
     public bool IsPressed(GamepadTarget target) => PressedTargets.Contains(target);
 
@@ -25,7 +28,10 @@ public sealed class VirtualGamepadState
             RightStickX = RightStickX,
             RightStickY = RightStickY,
             LeftTrigger = LeftTrigger,
-            RightTrigger = RightTrigger
+            RightTrigger = RightTrigger,
+            IsAdsActive = IsAdsActive,
+            IsShiftLayerActive = IsShiftLayerActive,
+            IsPausedByFocus = IsPausedByFocus
         };
         foreach (var t in PressedTargets)
             copy.PressedTargets.Add(t);

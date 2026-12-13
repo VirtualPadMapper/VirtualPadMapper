@@ -36,7 +36,7 @@ public sealed class MouseToStickMapper
         _velocityY = 0;
     }
 
-    public (double X, double Y) ComputeStick(MouseAimSettings settings)
+    public (double X, double Y) ComputeStick(MouseAimSettings settings, bool isAdsActive = false)
     {
         int dx, dy;
         lock (_deltaLock)
@@ -47,9 +47,13 @@ public sealed class MouseToStickMapper
             _pendingDy = 0;
         }
 
+        double adsMultiplier = (isAdsActive && settings.AdsSensitivityEnabled)
+            ? Math.Clamp(settings.AdsSensitivityMultiplier, 0.1, 2.0)
+            : 1.0;
+
         // Moving mouse upward yields negative dy in screen/raw space, while +Y on gamepad stick is up.
-        double rawX = dx * settings.SensitivityX;
-        double rawY = (settings.InvertY ? dy : -dy) * settings.SensitivityY;
+        double rawX = dx * settings.SensitivityX * adsMultiplier;
+        double rawY = (settings.InvertY ? dy : -dy) * settings.SensitivityY * adsMultiplier;
 
         double smoothing = Math.Clamp(settings.Smoothing, 0.0, 0.92);
         _velocityX = _velocityX * smoothing + rawX * (1.0 - smoothing);

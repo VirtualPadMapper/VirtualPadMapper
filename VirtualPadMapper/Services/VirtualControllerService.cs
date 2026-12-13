@@ -197,9 +197,11 @@ public sealed class VirtualControllerService : IDisposable
         ds4.SetSliderValue(DualShock4Slider.LeftTrigger, state.LeftTrigger);
         ds4.SetSliderValue(DualShock4Slider.RightTrigger, state.RightTrigger);
 
-        byte special = state.IsPressed(GamepadTarget.Guide)
-            ? (byte)DualShock4SpecialButton.Ps.Value
-            : (byte)0;
+        byte special = 0;
+        if (state.IsPressed(GamepadTarget.Guide))
+            special |= (byte)DualShock4SpecialButton.Ps.Value;
+        if (state.IsPressed(GamepadTarget.TouchpadClick))
+            special |= (byte)DualShock4SpecialButton.Touchpad.Value;
         ds4.SetSpecialButtonsFull(special);
 
         ds4.SetDPadDirection(ResolveDs4DPad(

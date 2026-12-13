@@ -112,4 +112,24 @@ public class MouseToStickMapperTests
 
         Assert.Equal(0.0, x);
     }
+
+    [Fact]
+    public void AdsSensitivityMultiplier_ReducesDeflectionWhenAdsActive()
+    {
+        var settings = CreateSettings(antiDeadzone: 0.0);
+        settings.AdsSensitivityEnabled = true;
+        settings.AdsSensitivityMultiplier = 0.5;
+
+        var hipMapper = new MouseToStickMapper();
+        var adsMapper = new MouseToStickMapper();
+
+        hipMapper.AddRawDelta(20, 0);
+        adsMapper.AddRawDelta(20, 0);
+
+        var (hipX, _) = hipMapper.ComputeStick(settings, isAdsActive: false);
+        var (adsX, _) = adsMapper.ComputeStick(settings, isAdsActive: true);
+
+        Assert.Equal(0.5, hipX, precision: 4);
+        Assert.Equal(0.25, adsX, precision: 4);
+    }
 }
