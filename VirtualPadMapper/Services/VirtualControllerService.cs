@@ -20,6 +20,8 @@ public sealed class VirtualControllerService : IDisposable
     private IDualShock4Controller? _ds4;
     private ControllerType _activeType;
 
+    public event Action<byte, byte>? RumbleReceived;
+
     public bool IsConnected
     {
         get
@@ -63,6 +65,7 @@ public sealed class VirtualControllerService : IDisposable
             {
                 var controller = _client.CreateXbox360Controller();
                 controller.AutoSubmitReport = false;
+                controller.FeedbackReceived += (_, args) => RumbleReceived?.Invoke(args.LargeMotor, args.SmallMotor);
                 controller.Connect();
                 _xbox = controller;
             }
@@ -70,6 +73,7 @@ public sealed class VirtualControllerService : IDisposable
             {
                 var controller = _client.CreateDualShock4Controller();
                 controller.AutoSubmitReport = false;
+                controller.FeedbackReceived += (_, args) => RumbleReceived?.Invoke(args.LargeMotor, args.SmallMotor);
                 controller.Connect();
                 _ds4 = controller;
             }

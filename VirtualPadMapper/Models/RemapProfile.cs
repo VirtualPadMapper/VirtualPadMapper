@@ -6,14 +6,20 @@ namespace VirtualPadMapper.Models;
 public sealed class RemapProfile
 {
     public string Name { get; set; } = "Default FPS";
+    public RemapDirection Direction { get; set; } = RemapDirection.KeyboardMouseToVirtualPad;
     public ControllerType ControllerType { get; set; } = ControllerType.Xbox360;
     public List<MappingEntry> Mappings { get; set; } = [];
+    public List<ComboEntry> Combos { get; set; } = [];
     public MouseAimSettings MouseAim { get; set; } = new();
     public StickKeyboardSettings StickKeyboard { get; set; } = new();
     public HotkeyConfig ToggleHotkey { get; set; } = new();
     public InputSource? ShiftModifierSource { get; set; }
     public WindowFocusSettings FocusSettings { get; set; } = new();
     public OverlaySettings Overlay { get; set; } = new();
+    public GamepadToKbmSettings PadToKbm { get; set; } = new();
+    public PadToPadSettings PadToPad { get; set; } = new();
+    public GyroSettings Gyro { get; set; } = new();
+    public RadialMenuSettings RadialMenu { get; set; } = new();
 
     public static RemapProfile CreateDefaultFpsProfile() => new()
     {
@@ -78,6 +84,14 @@ public sealed class RemapProfile
             RequireShift = false,
             VirtualKeyCode = 0x23, // End
             AutoDisableOnDesktopSwitch = true
+        },
+        PadToKbm = new GamepadToKbmSettings
+        {
+            Bindings = GamepadToKbmSettings.CreateDefaultBindings()
+        },
+        RadialMenu = new RadialMenuSettings
+        {
+            Slices = RadialMenuSettings.CreateDefaultSlices()
         }
     };
 }

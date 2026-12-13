@@ -1,29 +1,31 @@
 # VirtualPadMapper
 
-A lightweight **WPF** virtual gamepad remapper for Windows that translates physical **keyboard keys and mouse inputs** into a virtual **Xbox** or **DualShock** controller via **ViGEmBus** — built for PC gaming, Xbox Series X|S Remote Play, and PlayStation 5 Remote Play / Chiaki.
+A lightweight **WPF** virtual gamepad remapper for Windows that translates physical **keyboard keys and mouse inputs** into a virtual **Xbox** or **DualShock** controller via **ViGEmBus** — and in **Advanced Mode**, supports reverse **Physical Controller → Keyboard & Mouse**, **Controller → Virtual Pad**, **Chords/Macros**, **Activators**, **Radial Menu**, and **Gyro Aiming**.
 
 **[Documentation & Website](https://virtualpadmapper.github.io/)** • **[Download Latest Release](https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest)**
 
 ![VirtualPadMapper Main Window](docs/assets/screenshot-mappings.png)
 
-![VirtualPadMapper Controller Map](docs/assets/screenshot-controller-map.png)
+## Basic Mode (Default)
 
-## Features
+The default **Basic** UI keeps the workspace clean and fast for everyday PC & Remote Play gaming:
 
-- **Virtual Xbox & DualShock Switching**: Emulates standard Xbox (XInput) and DualShock hardware using `Nefarius.ViGEm.Client` and adapts button labels automatically (`A/B/X/Y/LB/RB/LT/RT` vs `Cross/Circle/Square/Triangle/L1/R1/L2/R2` + DualShock **Touchpad Click**).
-- **Full Keyboard & Mouse Remapping + Input Suppression**:
-  - Map any key, mouse button (`LMB`, `RMB`, `MMB`, `Mouse 4`, `Mouse 5`), or **Mouse Wheel (`Up` / `Down`)** to gamepad buttons, triggers, D-pad, or stick directions.
-  - Per-binding **Hold**, **Toggle**, and **Turbo** (1–30 Hz rapid-fire) modes.
-  - **Shift Layers**: Hold a modifier key (`Mouse 4`, `LAlt`, etc.) for secondary bindings.
-  - Enable **Suppress** per binding so games only see the virtual controller, edit inputs from the table dropdown, or click buttons on the **Controller Map** diagram to bind.
-- **Mouse-to-Stick Aiming with Anti-Deadzone & ADS Sensitivity**:
-  - Uses Windows Raw Input (`WM_INPUT`) relative deltas while suppressing the desktop cursor.
-  - Configurable **Anti-Deadzone** boost, **Circular / Axial** deadzone shape, **X/Y Sensitivity**, **ADS Multiplier** (while holding `LT/L2`), **Response Curve**, **Smoothing / Decay**, and an interactive **Aim Test Pad** with live curve visualization.
-- **Safety, Auto-Pause & System Tray / HUD**:
-  - **Auto-Pause on Focus**: Automatically pause remapping when you `Alt + Tab` away from your game or Remote Play window and resume when you return.
-  - Customizable toggle hotkey (defaults to **`Ctrl + Alt + End`**, with presets for `Ctrl + Alt + Backspace` and `F12`) plus **`Ctrl + Alt + Del`** Secure Desktop failsafe and **`Alt + Tab`** passthrough.
-  - **Minimize to System Tray** and optional click-through **On-Screen HUD** status pill.
-- **Live Virtual Controller Monitor & JSON Profiles**: Real-time Left/Right stick visualizers, LT/RT trigger bars, active button readout, and import/export JSON profiles under `%AppData%\VirtualPadMapper\profiles\`.
+- **Virtual Xbox & DualShock Switching**: Emulates Xbox (XInput) and DualShock hardware using `Nefarius.ViGEm.Client` and adapts button labels automatically (`A/B/X/Y/LB/RB/LT/RT` vs `Cross/Circle/Square/Triangle/L1/R1/L2/R2` + DualShock **Touchpad Click**).
+- **Keyboard, Mouse & Scroll Wheel Remapping**: Map any key, mouse button (`LMB`, `RMB`, `MMB`, `Mouse 4`, `Mouse 5`), or **Mouse Wheel (`Up` / `Down`)** with **Hold**, **Toggle**, or **Turbo** (`1–30 Hz`) modes, **Shift Layers**, and input suppression.
+- **Interactive Controller Map**: Click any button on the Xbox / DualShock layout to bind or watch live inputs highlight.
+- **Mouse-to-Stick Aiming with Anti-Deadzone & ADS**: Raw Input mouse aiming with **Anti-Deadzone** boost, **Circular / Axial** shaping, **ADS Multiplier** (while holding `LT/L2`), **Response Curve**, **Smoothing**, and live **Aim Test Pad**.
+- **Safety, Auto-Pause & System Tray / HUD**: **Auto-Pause on Focus** (`Alt+Tab` pause/resume), customizable toggle hotkey (default **`Ctrl + Alt + End`**), **`Ctrl + Alt + Del`** Secure Desktop failsafe, **`Alt + Tab`** passthrough, **System Tray**, and click-through **On-Screen HUD**.
+
+## Advanced Mode (Optional Toggle in Header)
+
+Switch **UI Mode → Advanced** in the top header bar to reveal additional tabs and columns:
+
+- **Physical Controller → Keyboard & Mouse (`Controller Input` tab)**: Use a real Xbox/XInput controller to drive Windows mouse cursor movement, WASD, keyboard keys, mouse clicks, and scroll wheel.
+- **Physical Controller → Virtual Pad (`Controller Input` tab)**: Remap physical controller buttons, stick deadzones, and curves onto a virtual Xbox or DualShock controller with **Rumble/Vibration passthrough**.
+- **Combos & Chords (`Combos & Chords` tab)**: Bind one key to simultaneous multi-button chords (e.g., `F → LB + RB`) or timed millisecond macro sequences.
+- **Smart Activators, Partial Triggers & Ramp-Up**: Per-mapping **`SingleTap`**, **`DoubleTap`**, and **`LongPress`** activators, partial trigger **Depth** (`0.1–1.0`), and smooth WASD **Analog Ramp-Up** (`0–300 ms`).
+- **On-Screen Radial Menu (`Radial Menu` tab)**: Hold a trigger (e.g., Middle Mouse) to pop up a translucent radial wheel around your cursor and pick from 8+ gamepad actions.
+- **DualSense / DualShock Gyro Aiming (`Controller Input` tab)**: Read Sony HID gyroscope reports to steer Right Stick or Mouse Cursor while holding `LT/L2` or always on.
 
 ## Prerequisites
 

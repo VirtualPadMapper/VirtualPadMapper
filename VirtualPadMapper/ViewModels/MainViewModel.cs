@@ -21,6 +21,11 @@ public sealed record ControllerTypeOption(ControllerType Type, string Label)
     public override string ToString() => Label;
 }
 
+public sealed record DirectionOption(RemapDirection Direction, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed class ShiftModifierOption : IEquatable<ShiftModifierOption>
 {
     public InputSource? Source { get; }
@@ -71,6 +76,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private IReadOnlyCollection<GamepadTarget> _activeTargets = Array.Empty<GamepadTarget>();
     private int _mouseAimVersion;
     private string? _selectedRunningProcess;
+    private ComboEntry? _selectedCombo;
 
     public ObservableCollection<RemapProfile> Profiles { get; } = [];
     public ObservableCollection<MappingRowViewModel> Mappings { get; } = [];
@@ -78,16 +84,30 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ObservableCollection<TargetOption> TargetOptions { get; } = [];
     public ObservableCollection<string> ActivityLog { get; } = [];
     public ObservableCollection<string> RunningProcesses { get; } = [];
+    public ObservableCollection<ComboEntry> Combos { get; } = [];
+    public ObservableCollection<ComboStep> SelectedComboSteps { get; } = [];
+    public ObservableCollection<GamepadToKbmEntry> PadToKbmBindings { get; } = [];
+    public ObservableCollection<PadToPadOverride> PadToPadOverrides { get; } = [];
+    public ObservableCollection<RadialSlice> RadialSlices { get; } = [];
 
     public IReadOnlyList<ControllerTypeOption> ControllerTypeOptions { get; } =
     [
         new(ControllerType.Xbox360, "Xbox"),
         new(ControllerType.DualShock4, "DualShock")
     ];
+    public IReadOnlyList<DirectionOption> DirectionOptions { get; } =
+    [
+        new(RemapDirection.KeyboardMouseToVirtualPad, "Keyboard & Mouse → Virtual Pad"),
+        new(RemapDirection.PhysicalPadToKeyboardMouse, "Physical Controller → Keyboard & Mouse"),
+        new(RemapDirection.PhysicalPadToVirtualPad, "Physical Controller → Virtual Pad")
+    ];
     public IReadOnlyList<ControllerType> ControllerTypes { get; } = [ControllerType.Xbox360, ControllerType.DualShock4];
     public IReadOnlyList<DeadzoneShape> DeadzoneShapes { get; } = [DeadzoneShape.Circular, DeadzoneShape.Axial];
     public IReadOnlyList<StickTarget> StickTargets { get; } = [StickTarget.RightStick, StickTarget.LeftStick];
     public IReadOnlyList<BindingMode> BindingModes { get; } = [BindingMode.Hold, BindingMode.Toggle, BindingMode.Turbo];
+    public IReadOnlyList<ActivatorType> ActivatorTypes { get; } = [ActivatorType.Normal, ActivatorType.SingleTap, ActivatorType.DoubleTap, ActivatorType.LongPress];
+    public IReadOnlyList<GyroActivationMode> GyroActivationModes { get; } = [GyroActivationMode.Always, GyroActivationMode.HoldLeftTrigger, GyroActivationMode.HoldCustomKey];
+    public IReadOnlyList<GyroOutputMode> GyroOutputModes { get; } = [GyroOutputMode.RightStick, GyroOutputMode.MouseCursor];
 
     public IReadOnlyList<ShiftModifierOption> ShiftModifierOptions { get; } =
     [
@@ -127,6 +147,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public event Action? BindingsChanged;
     public event Action? OverlayConfigChanged;
     public event Action? ProfilesListChanged;
+    public event Action? RadialMenuOpenRequested;
+    public event Action? RadialMenuCloseRequested;
+    public event Action? PreviewRadialMenuRequested;
 
     public ICommand ToggleRemappingCommand { get; }
     public ICommand AddMappingCommand { get; }
@@ -145,6 +168,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand PresetCtrlAltEndCommand { get; }
     public ICommand PresetCtrlAltBackspaceCommand { get; }
     public ICommand PresetF12Command { get; }
+    public ICommand AddComboCommand { get; }
+    public ICommand RemoveComboCommand { get; }
+    public ICommand AddChordPresetCommand { get; }
+    public ICommand AddComboPresetCommand { get; }
+    public ICommand AddComboStepCommand { get; }
+    public ICommand RemoveComboStepCommand { get; }
+    public ICommand AddPadToKbmCommand { get; }
+    public ICommand RemovePadToKbmCommand { get; }
+    public ICommand AddPadOverrideCommand { get; }
+    public ICommand RemovePadOverrideCommand { get; }
+    public ICommand AddRadialSliceCommand { get; }
+    public ICommand RemoveRadialSliceCommand { get; }
+    public ICommand PreviewRadialMenuCommand { get; }
 
     public MainViewModel()
     {
@@ -169,8 +205,26 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         PresetCtrlAltBackspaceCommand = new RelayCommand(() => ApplyHotkeyPreset(true, true, false, 0x08));
         PresetF12Command = new RelayCommand(() => ApplyHotkeyPreset(false, false, false, 0x7B));
 
+        AddComboCommand = new RelayCommand(AddCombo);
+        RemoveComboCommand = new RelayCommand(p => RemoveCombo(p as ComboEntry));
+        AddChordPresetCommand = new RelayCommand(AddChordPreset);
+        AddComboPresetCommand = new RelayCommand(AddComboPreset);
+        AddComboStepCommand = new RelayCommand(AddComboStep);
+        RemoveComboStepCommand = new RelayCommand(p => RemoveComboStep(p as ComboStep));
+
+        AddPadToKbmCommand = new RelayCommand(AddPadToKbmBinding);
+        RemovePadToKbmCommand = new RelayCommand(p => RemovePadToKbmBinding(p as GamepadToKbmEntry));
+        AddPadOverrideCommand = new RelayCommand(AddPadOverride);
+        RemovePadOverrideCommand = new RelayCommand(p => RemovePadOverride(p as PadToPadOverride));
+
+        AddRadialSliceCommand = new RelayCommand(AddRadialSlice);
+        RemoveRadialSliceCommand = new RelayCommand(p => RemoveRadialSlice(p as RadialSlice));
+        PreviewRadialMenuCommand = new RelayCommand(() => PreviewRadialMenuRequested?.Invoke());
+
         _engine.ActiveStateChanged += OnEngineActiveStateChanged;
         _engine.StateUpdated += OnEngineStateUpdated;
+        _engine.RadialMenuOpenRequested += () => DispatchToUi(() => RadialMenuOpenRequested?.Invoke());
+        _engine.RadialMenuCloseRequested += () => DispatchToUi(() => RadialMenuCloseRequested?.Invoke());
 
         PopulateInputSourceOptions();
         LoadProfiles();
@@ -486,6 +540,175 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         set { _currentProfile.Overlay.MinimizeToTray = value; OnPropertyChanged(); }
     }
 
+    public bool IsAdvancedMode
+    {
+        get => _currentProfile.Overlay.AdvancedUiMode;
+        set
+        {
+            if (_currentProfile.Overlay.AdvancedUiMode != value)
+            {
+                _currentProfile.Overlay.AdvancedUiMode = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(UiModeLabel));
+            }
+        }
+    }
+
+    public string UiModeLabel => IsAdvancedMode ? "Advanced" : "Basic";
+
+    public RemapDirection SelectedDirection
+    {
+        get => _currentProfile.Direction;
+        set
+        {
+            if (_currentProfile.Direction != value)
+            {
+                if (IsActive)
+                    _engine.Stop("Stopped due to mode switch.");
+                _currentProfile.Direction = value;
+                OnPropertyChanged();
+                SyncEngineProfile();
+            }
+        }
+    }
+
+    public int LeftStickRampUpMs
+    {
+        get => _currentProfile.StickKeyboard.RampUpMs;
+        set { _currentProfile.StickKeyboard.RampUpMs = Math.Clamp(value, 0, 300); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    // Combos & Chords
+    public ComboEntry? SelectedCombo
+    {
+        get => _selectedCombo;
+        set
+        {
+            _selectedCombo = value;
+            SelectedComboSteps.Clear();
+            if (value is not null)
+            {
+                foreach (var step in value.Steps)
+                    SelectedComboSteps.Add(step);
+            }
+            OnPropertyChanged();
+        }
+    }
+
+    // Physical Pad -> KBM Settings
+    public bool StickToMouseEnabled
+    {
+        get => _currentProfile.PadToKbm.StickToMouseEnabled;
+        set { _currentProfile.PadToKbm.StickToMouseEnabled = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public StickTarget PadMouseStick
+    {
+        get => _currentProfile.PadToKbm.MouseStick;
+        set { _currentProfile.PadToKbm.MouseStick = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double PadMouseSpeed
+    {
+        get => _currentProfile.PadToKbm.MouseSpeed;
+        set { _currentProfile.PadToKbm.MouseSpeed = Math.Round(value, 1); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double PadStickDeadzone
+    {
+        get => _currentProfile.PadToKbm.StickDeadzone;
+        set { _currentProfile.PadToKbm.StickDeadzone = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public bool LeftStickToWasd
+    {
+        get => _currentProfile.PadToKbm.LeftStickToWasd;
+        set { _currentProfile.PadToKbm.LeftStickToWasd = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    // Physical Pad -> Virtual Pad Settings
+    public bool ForwardRumble
+    {
+        get => _currentProfile.PadToPad.ForwardRumble;
+        set { _currentProfile.PadToPad.ForwardRumble = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double PadToPadDeadzone
+    {
+        get => _currentProfile.PadToPad.StickDeadzone;
+        set { _currentProfile.PadToPad.StickDeadzone = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double PadToPadCurve
+    {
+        get => _currentProfile.PadToPad.StickCurve;
+        set { _currentProfile.PadToPad.StickCurve = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    // Gyro Settings
+    public bool GyroEnabled
+    {
+        get => _currentProfile.Gyro.Enabled;
+        set { _currentProfile.Gyro.Enabled = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public GyroActivationMode GyroActivation
+    {
+        get => _currentProfile.Gyro.Activation;
+        set { _currentProfile.Gyro.Activation = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public GyroOutputMode GyroOutput
+    {
+        get => _currentProfile.Gyro.Output;
+        set { _currentProfile.Gyro.Output = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double GyroSensitivityX
+    {
+        get => _currentProfile.Gyro.SensitivityX;
+        set { _currentProfile.Gyro.SensitivityX = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double GyroSensitivityY
+    {
+        get => _currentProfile.Gyro.SensitivityY;
+        set { _currentProfile.Gyro.SensitivityY = Math.Round(value, 2); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public double GyroDeadzone
+    {
+        get => _currentProfile.Gyro.Deadzone;
+        set { _currentProfile.Gyro.Deadzone = Math.Round(value, 3); OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public bool GyroInvertX
+    {
+        get => _currentProfile.Gyro.InvertX;
+        set { _currentProfile.Gyro.InvertX = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public bool GyroInvertY
+    {
+        get => _currentProfile.Gyro.InvertY;
+        set { _currentProfile.Gyro.InvertY = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    // Radial Menu Settings
+    public bool RadialMenuEnabled
+    {
+        get => _currentProfile.RadialMenu.Enabled;
+        set { _currentProfile.RadialMenu.Enabled = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public InputSource RadialTriggerSource
+    {
+        get => _currentProfile.RadialMenu.Trigger;
+        set { _currentProfile.RadialMenu.Trigger = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public void TriggerRadialSlice(RadialSlice slice) => _engine.TriggerRadialSlice(slice);
+
     // Live Visualizer Properties
     public double LeftStickX { get => _leftStickX; private set { _leftStickX = value; OnPropertyChanged(); } }
     public double LeftStickY { get => _leftStickY; private set { _leftStickY = value; OnPropertyChanged(); } }
@@ -544,6 +767,32 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ClearMappingRows();
         foreach (var entry in profile.Mappings)
             AddMappingRow(entry, profile.ControllerType);
+
+        Combos.Clear();
+        foreach (var combo in profile.Combos)
+            Combos.Add(combo);
+        SelectedCombo = Combos.FirstOrDefault();
+
+        PadToKbmBindings.Clear();
+        if (profile.PadToKbm.Bindings.Count == 0)
+            profile.PadToKbm.Bindings = GamepadToKbmSettings.CreateDefaultBindings();
+        foreach (var b in profile.PadToKbm.Bindings)
+        {
+            EnsureInputSourceOption(b.Output);
+            PadToKbmBindings.Add(b);
+        }
+
+        PadToPadOverrides.Clear();
+        foreach (var ov in profile.PadToPad.ButtonOverrides)
+            PadToPadOverrides.Add(ov);
+
+        RadialSlices.Clear();
+        if (profile.RadialMenu.Slices.Count == 0)
+            profile.RadialMenu.Slices = RadialMenuSettings.CreateDefaultSlices();
+        foreach (var slice in profile.RadialMenu.Slices)
+            RadialSlices.Add(slice);
+
+        EnsureInputSourceOption(profile.RadialMenu.Trigger);
 
         OnPropertyChanged(string.Empty);
         MouseAimVersion++;
@@ -625,7 +874,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             or nameof(MappingRowViewModel.SuppressOriginal)
             or nameof(MappingRowViewModel.Mode)
             or nameof(MappingRowViewModel.TurboRateHz)
-            or nameof(MappingRowViewModel.ShiftLayerOnly))
+            or nameof(MappingRowViewModel.ShiftLayerOnly)
+            or nameof(MappingRowViewModel.Activator)
+            or nameof(MappingRowViewModel.TriggerDepth))
         {
             SyncEngineProfile();
         }
@@ -634,8 +885,128 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void SyncEngineProfile()
     {
         _currentProfile.Mappings = Mappings.Select(m => m.ToModel()).ToList();
+        _currentProfile.Combos = Combos.ToList();
+        if (_selectedCombo is not null)
+            _selectedCombo.Steps = SelectedComboSteps.ToList();
+        _currentProfile.PadToKbm.Bindings = PadToKbmBindings.ToList();
+        _currentProfile.PadToPad.ButtonOverrides = PadToPadOverrides.ToList();
+        _currentProfile.RadialMenu.Slices = RadialSlices.ToList();
         _engine.SetProfile(_currentProfile);
         BindingsChanged?.Invoke();
+    }
+
+    private void AddCombo()
+    {
+        var combo = new ComboEntry
+        {
+            Name = $"Combo {Combos.Count + 1}",
+            Trigger = InputSource.FromKey(0x46),
+            SimultaneousChord = false,
+            Steps = [new ComboStep(GamepadTarget.A, 60, 40)]
+        };
+        Combos.Add(combo);
+        SelectedCombo = combo;
+        SyncEngineProfile();
+    }
+
+    private void RemoveCombo(ComboEntry? combo)
+    {
+        if (combo is null) return;
+        Combos.Remove(combo);
+        SelectedCombo = Combos.FirstOrDefault();
+        SyncEngineProfile();
+    }
+
+    private void AddChordPreset()
+    {
+        var chord = new ComboEntry
+        {
+            Name = "Ultimate Chord (F → LB + RB)",
+            Trigger = InputSource.FromKey(0x46), // F
+            SimultaneousChord = true,
+            Steps =
+            [
+                new ComboStep(GamepadTarget.LeftBumper, 60, 0),
+                new ComboStep(GamepadTarget.RightBumper, 60, 0)
+            ]
+        };
+        Combos.Add(chord);
+        SelectedCombo = chord;
+        SyncEngineProfile();
+        AddLog("Added chord preset: F → LB + RB simultaneously.");
+    }
+
+    private void AddComboPreset()
+    {
+        var macro = new ComboEntry
+        {
+            Name = "Reload + Swap Macro (X → Y)",
+            Trigger = InputSource.FromKey(0x54), // T
+            SimultaneousChord = false,
+            Steps =
+            [
+                new ComboStep(GamepadTarget.X, 70, 60),
+                new ComboStep(GamepadTarget.Y, 70, 0)
+            ]
+        };
+        Combos.Add(macro);
+        SelectedCombo = macro;
+        SyncEngineProfile();
+        AddLog("Added macro preset: T → X then Y.");
+    }
+
+    private void AddComboStep()
+    {
+        if (SelectedCombo is null) return;
+        var step = new ComboStep(GamepadTarget.A, 60, 40);
+        SelectedComboSteps.Add(step);
+        SyncEngineProfile();
+    }
+
+    private void RemoveComboStep(ComboStep? step)
+    {
+        if (SelectedCombo is null || step is null) return;
+        SelectedComboSteps.Remove(step);
+        SyncEngineProfile();
+    }
+
+    private void AddPadToKbmBinding()
+    {
+        PadToKbmBindings.Add(new GamepadToKbmEntry(GamepadTarget.A, InputSource.FromKey(0x20)));
+        SyncEngineProfile();
+    }
+
+    private void RemovePadToKbmBinding(GamepadToKbmEntry? entry)
+    {
+        if (entry is null) return;
+        PadToKbmBindings.Remove(entry);
+        SyncEngineProfile();
+    }
+
+    private void AddPadOverride()
+    {
+        PadToPadOverrides.Add(new PadToPadOverride(GamepadTarget.A, GamepadTarget.B));
+        SyncEngineProfile();
+    }
+
+    private void RemovePadOverride(PadToPadOverride? ov)
+    {
+        if (ov is null) return;
+        PadToPadOverrides.Remove(ov);
+        SyncEngineProfile();
+    }
+
+    private void AddRadialSlice()
+    {
+        RadialSlices.Add(new RadialSlice($"Action {RadialSlices.Count + 1}", GamepadTarget.A));
+        SyncEngineProfile();
+    }
+
+    private void RemoveRadialSlice(RadialSlice? slice)
+    {
+        if (slice is null) return;
+        RadialSlices.Remove(slice);
+        SyncEngineProfile();
     }
 
     private void BeginAddMapping()

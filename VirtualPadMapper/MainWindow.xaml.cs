@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel;
     private readonly TrayIconService _trayIcon;
     private readonly HudOverlayWindow _hudOverlay;
+    private readonly RadialMenuWindow _radialMenu;
     private HwndSource? _hwndSource;
     private bool _isExiting;
 
@@ -24,11 +25,26 @@ public partial class MainWindow : Window
 
         _trayIcon = new TrayIconService();
         _hudOverlay = new HudOverlayWindow();
+        _radialMenu = new RadialMenuWindow();
 
         ControllerDiagramControl.TargetClicked += target => _viewModel.BindTargetFromDiagram(target);
         _viewModel.BindingsChanged += () => ControllerDiagramControl.RefreshDiagram();
         _viewModel.OverlayConfigChanged += SyncTrayAndOverlay;
         _viewModel.ProfilesListChanged += () => _trayIcon.UpdateProfiles(_viewModel.Profiles, _viewModel.SelectedProfile);
+        _viewModel.RadialMenuOpenRequested += () => _radialMenu.OpenAtCursor(_viewModel.RadialSlices.ToList());
+        _viewModel.RadialMenuCloseRequested += () =>
+        {
+            var selected = _radialMenu.CloseAndGetSelection();
+            if (selected is not null)
+                _viewModel.TriggerRadialSlice(selected);
+        };
+        _viewModel.PreviewRadialMenuRequested += () =>
+        {
+            if (_radialMenu.IsVisible)
+                _radialMenu.CloseAndGetSelection();
+            else
+                _radialMenu.OpenAtCursor(_viewModel.RadialSlices.ToList());
+        };
 
         _trayIcon.ShowWindowRequested += RestoreFromTray;
         _trayIcon.ToggleRemappingRequested += () => Dispatcher.Invoke(_viewModel.ToggleRemapping);
@@ -53,6 +69,7 @@ public partial class MainWindow : Window
         {
             _hwndSource.AddHook(WndProc);
             Win32Input.RegisterMouseRawInput(helper.Handle);
+            Win32Input.RegisterGamepadRawInput(helper.Handle);
         }
     }
 
@@ -118,6 +135,7 @@ public partial class MainWindow : Window
     {
         _isExiting = true;
         _hwndSource?.RemoveHook(WndProc);
+        _radialMenu.Close();
         _hudOverlay.Close();
         _trayIcon.Dispose();
         _viewModel.Dispose();

@@ -38,6 +38,7 @@ public sealed class InputHookService : IDisposable
     private volatile bool _altTabPassthroughActive;
 
     public event Action<int, int>? RawMouseDeltaReceived;
+    public event Action<ushort, ushort, byte[]>? RawHidReportReceived;
     public event Action? ToggleHotkeyTriggered;
     public event Action<string>? EmergencyStopTriggered;
 
@@ -101,16 +102,30 @@ public sealed class InputHookService : IDisposable
     public void UpdateProfileConfig(RemapProfile profile)
     {
         var map = new Dictionary<InputSource, bool>();
-        foreach (var entry in profile.Mappings)
+        if (profile.Direction == RemapDirection.KeyboardMouseToVirtualPad)
         {
-            if (map.TryGetValue(entry.Source, out bool existing))
-                map[entry.Source] = existing || entry.SuppressOriginal;
-            else
-                map[entry.Source] = entry.SuppressOriginal;
+            foreach (var entry in profile.Mappings)
+            {
+                if (map.TryGetValue(entry.Source, out bool existing))
+                    map[entry.Source] = existing || entry.SuppressOriginal;
+                else
+                    map[entry.Source] = entry.SuppressOriginal;
+            }
+
+            foreach (var combo in profile.Combos)
+            {
+                if (map.TryGetValue(combo.Trigger, out bool existing))
+                    map[combo.Trigger] = existing || combo.SuppressOriginal;
+                else
+                    map[combo.Trigger] = combo.SuppressOriginal;
+            }
+
+            if (profile.RadialMenu.Enabled)
+                map[profile.RadialMenu.Trigger] = true;
         }
 
         _suppressionMap = map;
-        _suppressMouseMove = profile.MouseAim.Enabled;
+        _suppressMouseMove = profile.Direction == RemapDirection.KeyboardMouseToVirtualPad && profile.MouseAim.Enabled;
         _hotkey = profile.ToggleHotkey;
     }
 
@@ -158,7 +173,15 @@ public sealed class InputHookService : IDisposable
             return;
 
         if (Win32Input.TryReadRawMouseDelta(lParam, out int dx, out int dy))
+        {
             RawMouseDeltaReceived?.Invoke(dx, dy);
+            return;
+        }
+
+        if (Win32Input.TryReadRawHidReport(lParam, out ushort vid, out ushort pid, out byte[] report))
+        {
+            RawHidReportReceived?.Invoke(vid, pid, report);
+        }
     }
 
     private void EnsureHooksInstalled()

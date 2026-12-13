@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VirtualPadMapper — Virtual Xbox &amp; DualShock Remapper for Windows</title>
-  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox or DualShock controller with anti-deadzone aiming, ADS sensitivity, turbo/toggle modes, shift layers, and emergency failsafes.">
+  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox or DualShock controller with anti-deadzone aiming, ADS sensitivity, Basic & Advanced modes, controller-to-KBM, chords, radial menu, and gyro aim.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -55,7 +55,7 @@
           </h1>
           <p class="hero-sub">
             A fast, lightweight WPF remapper for Windows PC games, Xbox Series X|S Remote Play, and PlayStation 5 Remote Play.
-            Suppress original inputs, boost mouse aim past game deadzones, switch profiles with Shift layers, and stay protected with auto-pause &amp; emergency exit hotkeys.
+            Stay streamlined in <strong>Basic</strong> mode or unlock <strong>Advanced</strong> mode for reverse Controller → KBM, Chords/Macros, Radial Menu, and Gyro aiming.
           </p>
 
           <div class="hero-cta">
@@ -69,7 +69,7 @@
           </div>
 
           <div class="hero-meta">
-            <span>✓ ViGEmBus Kernel Emulation</span>
+            <span>✓ Basic &amp; Advanced UI Modes</span>
             <span>✓ Anti-Deadzone &amp; ADS Multiplier</span>
             <span>✓ Auto-Pause, HUD &amp; Failsafes</span>
           </div>
@@ -83,20 +83,20 @@
       </div>
     </section>
 
-    <!-- Features -->
+    <!-- Features (3x3 balanced grid) -->
     <section id="features" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Features</span>
-          <h2>Built for responsive gameplay and safe desktop control</h2>
-          <p>Everything needed to play controller-only PC ports or Xbox Series X|S and PS5 Remote Play streams cleanly with a mouse and keyboard.</p>
+          <h2>Simple by default, powerhouse when you toggle Advanced</h2>
+          <p>Everything needed for Xbox Series X|S and PS5 Remote Play or PC gaming—without cluttering the everyday interface.</p>
         </div>
 
         <div class="cards-grid">
           <article class="card">
             <div class="card-icon">Pad</div>
             <h3>Xbox &amp; DualShock + Visual Map</h3>
-            <p>Switch between <strong>Xbox</strong> and <strong>DualShock</strong> with one click. Labels adapt automatically (including DualShock <strong>Touchpad Click</strong>), and the interactive <strong>Controller Map</strong> lets you click any button on the diagram to bind it.</p>
+            <p>Switch between <strong>Xbox</strong> and <strong>DualShock</strong> with one click. Labels adapt automatically (including DualShock <strong>Touchpad Click</strong>), and the interactive <strong>Controller Map</strong> lets you click any button to bind it.</p>
           </article>
 
           <article class="card">
@@ -108,7 +108,7 @@
           <article class="card">
             <div class="card-icon">Aim</div>
             <h3>Anti-Deadzone, ADS &amp; Test Pad</h3>
-            <p>Reads Raw Input mouse deltas while locking the cursor, boosts small movements past game deadzones (Circular/Axial), lowers sensitivity while holding <strong>ADS (LT/L2)</strong>, and previews curves live on the built-in <strong>Aim Test Pad</strong>.</p>
+            <p>Reads Raw Input mouse deltas while locking the cursor, boosts small movements past game deadzones (Circular/Axial), lowers sensitivity while holding <strong>ADS (LT/L2)</strong>, and previews curves live on the <strong>Aim Test Pad</strong>.</p>
           </article>
 
           <article class="card">
@@ -128,6 +128,24 @@
             <h3>Live Monitor, HUD &amp; System Tray</h3>
             <p>Watch live sticks, LT/RT triggers, and active buttons, minimize cleanly to the <strong>System Tray</strong> to switch profiles, and enable the click-through <strong>On-Screen HUD</strong> pill showing <code>[ADS]</code> and <code>[SHIFT]</code> state.</p>
           </article>
+
+          <article class="card">
+            <div class="card-icon">Rev</div>
+            <h3>Reverse Mode &amp; Rumble <span class="badge-adv">Advanced</span></h3>
+            <p>Plug in a physical controller to drive Windows mouse cursor movement, WASD, keys, and scroll wheel—or remap <strong>Controller → Virtual Pad</strong> with stick curves, deadzones, and <strong>Rumble/Vibration passthrough</strong>.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">Macro</div>
+            <h3>Chords, Macros &amp; Activators <span class="badge-adv">Advanced</span></h3>
+            <p>Trigger simultaneous multi-button chords (e.g. <code>F → LB + RB</code>) or timed millisecond sequences. Set <code>SingleTap</code>, <code>DoubleTap</code>, or <code>LongPress</code> activators, partial trigger <strong>Depth</strong>, and WASD <strong>Ramp-Up</strong>.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">Gyro</div>
+            <h3>Radial Menu &amp; Gyro Aim <span class="badge-adv">Advanced</span></h3>
+            <p>Hold a trigger (e.g. Middle Mouse) to open an 8-slice <strong>On-Screen Radial Menu</strong> around your cursor, or use DualSense / DualShock HID <strong>Gyroscope Aiming</strong> to steer Right Stick or Mouse Cursor.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -138,7 +156,7 @@
         <div class="section-header">
           <span class="section-kicker">Inside the App</span>
           <h2>Screenshots</h2>
-          <p>Switch tabs below to inspect every screen of VirtualPadMapper. Click any screenshot to zoom in.</p>
+          <p>Switch tabs below to inspect all <strong>Basic</strong> and <strong>Advanced</strong> screens of VirtualPadMapper. Click any screenshot to zoom in.</p>
         </div>
 
         <div class="gallery-tabs" role="tablist">
@@ -146,6 +164,9 @@
           <button class="tab-btn" type="button" data-tab="controllerMap">2. Controller Map</button>
           <button class="tab-btn" type="button" data-tab="mouse">3. Mouse Aim &amp; ADS</button>
           <button class="tab-btn" type="button" data-tab="safety">4. Safety, Focus &amp; HUD</button>
+          <button class="tab-btn" type="button" data-tab="combos">5. Combos &amp; Chords <span class="badge-adv">Adv</span></button>
+          <button class="tab-btn" type="button" data-tab="controllerInput">6. Controller Input <span class="badge-adv">Adv</span></button>
+          <button class="tab-btn" type="button" data-tab="radialMenu">7. Radial Menu <span class="badge-adv">Adv</span></button>
         </div>
 
         <div class="gallery-stage">
@@ -239,7 +260,7 @@
           <div class="step-card">
             <div class="step-num">2</div>
             <h3>Launch &amp; Pick Pad</h3>
-            <p>Run <code>VirtualPadMapper.exe</code>. At the top, choose <strong>Xbox</strong> (PC &amp; Xbox Remote Play) or <strong>DualShock</strong> (PS games &amp; PS Remote Play / Chiaki).</p>
+            <p>Run <code>VirtualPadMapper.exe</code>. At the top, choose <strong>Xbox</strong> (PC &amp; Xbox Remote Play) or <strong>DualShock</strong> (PS games &amp; PS Remote Play / Chiaki), and toggle <strong>Basic / Advanced</strong> UI anytime.</p>
           </div>
 
           <div class="step-card">
@@ -269,7 +290,7 @@
         <div class="section-header">
           <span class="section-kicker">Documentation</span>
           <h2>Reference Guide</h2>
-          <p>Complete reference for default FPS bindings, binding modes, mouse-to-stick parameters, safety behaviors, profiles, and building from source.</p>
+          <p>Complete reference for default FPS bindings, Basic &amp; Advanced settings, safety behaviors, profiles, and building from source.</p>
         </div>
 
         <div class="docs-stack">
@@ -333,6 +354,32 @@
             </div>
           </div>
 
+          <!-- Advanced Mode Reference -->
+          <div class="doc-card">
+            <h3>Advanced UI Mode Reference</h3>
+            <p style="margin: 0 0 12px; color: var(--muted);">Click <strong>UI Mode → Advanced</strong> in the top header bar to unlock extra tabs, mapping columns, and the Direction switcher:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Advanced Feature</th>
+                    <th>Location</th>
+                    <th>What It Does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Direction Mode</strong></td><td>Header Row 1</td><td>Switch between <code>Keyboard &amp; Mouse → Virtual Pad</code>, <code>Physical Controller → KBM</code>, and <code>Physical Controller → Virtual Pad</code>.</td></tr>
+                  <tr><td><strong>Smart Activators</strong></td><td>Mappings Table</td><td>Per-row <code>Activator</code> column: <code>Normal</code>, <code>SingleTap</code>, <code>DoubleTap</code>, or <code>LongPress</code> on any key or mouse button.</td></tr>
+                  <tr><td><strong>Partial Trigger Depth &amp; Ramp-Up</strong></td><td>Mappings &amp; Safety</td><td>Set trigger <code>Depth</code> (<code>0.1–1.0</code>) for half-pull triggers and WASD <code>Analog Ramp-Up</code> (<code>0–300 ms</code>) for smooth keyboard movement.</td></tr>
+                  <tr><td><strong>Combos &amp; Chords</strong></td><td><code>Combos &amp; Chords</code> Tab</td><td>Map one key to simultaneous chords (e.g. <code>F → LB + RB</code>) or timed millisecond macro steps with Hold / Delay After.</td></tr>
+                  <tr><td><strong>Controller → KBM / Virtual Pad</strong></td><td><code>Controller Input</code> Tab</td><td>Drive mouse cursor &amp; keys from a real Xbox/XInput pad, or remap pad buttons &amp; stick deadzones/curves onto a virtual pad with <strong>Rumble</strong> forwarding.</td></tr>
+                  <tr><td><strong>DualSense / DualShock Gyro Aim</strong></td><td><code>Controller Input</code> Tab</td><td>Read Sony HID gyroscope motion to steer Right Stick or Windows Mouse Cursor (Always, on LT/L2, or on Touchpad touch).</td></tr>
+                  <tr><td><strong>On-Screen Radial Menu</strong></td><td><code>Radial Menu</code> Tab</td><td>Hold a trigger (default: Middle Mouse) to display an 8-slice wheel around the cursor and fire the selected output on release.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- Safety & Profiles -->
           <div class="doc-card">
             <h3>Safety Mechanisms, Auto-Pause, Tray/HUD &amp; Remote Play</h3>
@@ -380,6 +427,16 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
             </button>
             <div class="faq-a">
               That means mouse-to-stick aiming is suppressing your desktop cursor and converting movement into Right Stick aim. Press <strong><code>Ctrl + Alt + End</code></strong> (or your configured hotkey) to stop remapping immediately, press <strong><code>Ctrl + Alt + Del</code></strong> to trigger the automatic secure-desktop failsafe, or enable <strong>Auto-Pause on Target Window Focus</strong> so remapping automatically pauses when you <code>Alt + Tab</code> out of the game.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button">
+              <span>What is the difference between Basic and Advanced UI Mode?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <strong>Basic</strong> mode shows only the core 4 tabs (Mappings, Controller Map, Mouse Aim &amp; Deadzones, Safety &amp; Focus) for fast keyboard/mouse → Xbox/DualShock setup. Clicking <strong>UI Mode → Advanced</strong> in the header unlocks the Direction switcher (reverse Controller → KBM and Pad → Virtual Pad + Rumble), Combos &amp; Chords, Activators (DoubleTap/LongPress), Partial Trigger Depth, Radial Menu, and Gyro Aiming.
             </div>
           </div>
 

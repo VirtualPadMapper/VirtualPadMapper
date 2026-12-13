@@ -59,6 +59,21 @@
       src: "assets/screenshot-safety.png",
       alt: "VirtualPadMapper Safety, Auto-Pause, Tray and HUD tab screenshot",
       caption: "<strong>Safety &amp; Focus Tab:</strong> Configure Auto-Pause on target window focus, emergency stop hotkeys, Ctrl+Alt+Del failsafe, Alt+Tab passthrough, System Tray, and On-Screen HUD."
+    },
+    combos: {
+      src: "assets/screenshot-combos.png",
+      alt: "VirtualPadMapper Advanced Combos and Chords tab screenshot",
+      caption: "<strong>Combos &amp; Chords (Advanced):</strong> Bind one key or mouse button to simultaneous multi-button chords (e.g. F → LB + RB) or timed millisecond macro sequences."
+    },
+    controllerInput: {
+      src: "assets/screenshot-controller-input.png",
+      alt: "VirtualPadMapper Advanced Controller Input tab screenshot",
+      caption: "<strong>Controller Input (Advanced):</strong> Drive Windows mouse &amp; keyboard from a physical controller, remap pad-to-pad with deadzone/curves + rumble, or enable DualSense / DualShock gyro aim."
+    },
+    radialMenu: {
+      src: "assets/screenshot-radial-menu.png",
+      alt: "VirtualPadMapper Advanced Radial Menu tab screenshot",
+      caption: "<strong>Radial Menu (Advanced):</strong> Hold a trigger (e.g. Middle Mouse) to pop up an 8-slice radial wheel around your cursor and trigger gamepad actions on release."
     }
   };
 

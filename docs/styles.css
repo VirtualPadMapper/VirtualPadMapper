@@ -335,6 +335,19 @@ h1 {
   color: var(--text);
 }
 
+.badge-adv {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: rgba(29, 78, 216, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #93c5fd;
+  vertical-align: middle;
+}
+
 .gallery-stage {
   background: var(--card);
   border: 1px solid var(--border);

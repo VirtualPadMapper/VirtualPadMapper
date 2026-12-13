@@ -7,4 +7,5 @@ public sealed class OverlaySettings
 {
     public bool ShowHudOverlay { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
+    public bool AdvancedUiMode { get; set; } = false;
 }

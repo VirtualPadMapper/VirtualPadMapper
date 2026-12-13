@@ -26,6 +26,8 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
     private BindingMode _mode;
     private int _turboRateHz;
     private bool _shiftLayerOnly;
+    private ActivatorType _activator;
+    private double _triggerDepth;
     private ControllerType _controllerType;
 
     public MappingRowViewModel(MappingEntry entry, ControllerType controllerType)
@@ -36,6 +38,8 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
         _mode = entry.Mode;
         _turboRateHz = Math.Clamp(entry.TurboRateHz, 1, 30);
         _shiftLayerOnly = entry.ShiftLayerOnly;
+        _activator = entry.Activator;
+        _triggerDepth = Math.Clamp(entry.TriggerDepth, 0.1, 1.0);
         _controllerType = controllerType;
     }
 
@@ -124,6 +128,33 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
         }
     }
 
+    public ActivatorType Activator
+    {
+        get => _activator;
+        set
+        {
+            if (_activator != value)
+            {
+                _activator = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public double TriggerDepth
+    {
+        get => _triggerDepth;
+        set
+        {
+            double clamped = Math.Round(Math.Clamp(value, 0.1, 1.0), 2);
+            if (Math.Abs(_triggerDepth - clamped) > 0.001)
+            {
+                _triggerDepth = clamped;
+                OnPropertyChanged();
+            }
+        }
+    }
+
     public void SetControllerType(ControllerType type)
     {
         if (_controllerType != type)
@@ -133,7 +164,8 @@ public sealed class MappingRowViewModel : INotifyPropertyChanged
         }
     }
 
-    public MappingEntry ToModel() => new(_source, _target, _suppressOriginal, _mode, _turboRateHz, _shiftLayerOnly);
+    public MappingEntry ToModel() =>
+        new(_source, _target, _suppressOriginal, _mode, _turboRateHz, _shiftLayerOnly, _activator, _triggerDepth);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

@@ -47,9 +47,13 @@ internal static class Win32Input
     // Raw Input constants
     public const ushort HID_USAGE_PAGE_GENERIC = 0x01;
     public const ushort HID_USAGE_GENERIC_MOUSE = 0x02;
+    public const ushort HID_USAGE_GENERIC_JOYSTICK = 0x04;
+    public const ushort HID_USAGE_GENERIC_GAMEPAD = 0x05;
     public const uint RIDEV_INPUTSINK = 0x00000100;
     public const uint RID_INPUT = 0x10000003;
     public const uint RIM_TYPEMOUSE = 0;
+    public const uint RIM_TYPEHID = 2;
+    public const uint RIDI_DEVICEINFO = 0x2000000B;
     public const ushort MOUSE_MOVE_ABSOLUTE = 0x01;
 
     // Desktop & Overlay constants
@@ -152,6 +156,13 @@ internal static class Win32Input
         uint cbSizeHeader);
 
     [DllImport("user32.dll", SetLastError = true)]
+    public static extern uint GetRawInputDeviceInfo(
+        IntPtr hDevice,
+        uint uiCommand,
+        IntPtr pData,
+        ref uint pcbSize);
+
+    [DllImport("user32.dll", SetLastError = true)]
     public static extern IntPtr OpenInputDesktop(uint dwFlags, [MarshalAs(UnmanagedType.Bool)] bool fInherit, uint dwDesiredAccess);
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -221,6 +232,85 @@ internal static class Win32Input
             }
         };
         return RegisterRawInputDevices(devices, (uint)devices.Length, (uint)Marshal.SizeOf<RAWINPUTDEVICE>());
+    }
+
+    public static bool RegisterGamepadRawInput(IntPtr hwnd)
+    {
+        var devices = new[]
+        {
+            new RAWINPUTDEVICE
+            {
+                usUsagePage = HID_USAGE_PAGE_GENERIC,
+                usUsage = HID_USAGE_GENERIC_GAMEPAD,
+                dwFlags = RIDEV_INPUTSINK,
+                hwndTarget = hwnd
+            },
+            new RAWINPUTDEVICE
+            {
+                usUsagePage = HID_USAGE_PAGE_GENERIC,
+                usUsage = HID_USAGE_GENERIC_JOYSTICK,
+                dwFlags = RIDEV_INPUTSINK,
+                hwndTarget = hwnd
+            }
+        };
+        return RegisterRawInputDevices(devices, (uint)devices.Length, (uint)Marshal.SizeOf<RAWINPUTDEVICE>());
+    }
+
+    public static bool TryReadRawHidReport(IntPtr lParam, out ushort vendorId, out ushort productId, out byte[] report)
+    {
+        vendorId = 0;
+        productId = 0;
+        report = [];
+
+        uint size = 0;
+        uint headerSize = (uint)Marshal.SizeOf<RAWINPUTHEADER>();
+        if (GetRawInputData(lParam, RID_INPUT, IntPtr.Zero, ref size, headerSize) != 0 || size < headerSize + 8)
+            return false;
+
+        IntPtr buffer = Marshal.AllocHGlobal((int)size);
+        try
+        {
+            if (GetRawInputData(lParam, RID_INPUT, buffer, ref size, headerSize) != size)
+                return false;
+
+            var header = Marshal.PtrToStructure<RAWINPUTHEADER>(buffer);
+            if (header.dwType != RIM_TYPEHID)
+                return false;
+
+            uint dwSizeHid = (uint)Marshal.ReadInt32(buffer, (int)headerSize);
+            uint dwCount = (uint)Marshal.ReadInt32(buffer, (int)headerSize + 4);
+            if (dwSizeHid == 0 || dwCount == 0 || size < headerSize + 8 + dwSizeHid)
+                return false;
+
+            report = new byte[dwSizeHid];
+            Marshal.Copy(IntPtr.Add(buffer, (int)headerSize + 8), report, 0, (int)dwSizeHid);
+
+            uint infoSize = 32;
+            IntPtr infoBuf = Marshal.AllocHGlobal((int)infoSize);
+            try
+            {
+                Marshal.WriteInt32(infoBuf, 0, (int)infoSize);
+                if (GetRawInputDeviceInfo(header.hDevice, RIDI_DEVICEINFO, infoBuf, ref infoSize) != unchecked((uint)-1))
+                {
+                    uint devType = (uint)Marshal.ReadInt32(infoBuf, 4);
+                    if (devType == RIM_TYPEHID)
+                    {
+                        vendorId = (ushort)Marshal.ReadInt32(infoBuf, 8);
+                        productId = (ushort)Marshal.ReadInt32(infoBuf, 12);
+                    }
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(infoBuf);
+            }
+
+            return true;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
     }
 
     public static bool TryReadRawMouseDelta(IntPtr lParam, out int dx, out int dy)
