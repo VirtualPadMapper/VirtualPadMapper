@@ -1,0 +1,23 @@
+# Build artifacts
+bin/
+obj/
+publish/
+release_out/
+TestResults/
+*.nupkg
+*.snupkg
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# OS / Temp
+Thumbs.db
+Desktop.ini
+*.log

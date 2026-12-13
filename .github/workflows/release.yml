@@ -1,0 +1,42 @@
+name: Release Windows Executable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore VirtualPadMapper.sln
+
+      - name: Run unit tests
+        run: dotnet test VirtualPadMapper.sln -c Release --no-restore
+
+      - name: Publish single-file Release executable
+        run: |
+          dotnet publish VirtualPadMapper/VirtualPadMapper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o release_out
+          Copy-Item release_out/VirtualPadMapper.exe release_out/VirtualPadMapper-win-x64.exe -Force
+
+      - name: Upload Release Asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release_out/VirtualPadMapper-win-x64.exe

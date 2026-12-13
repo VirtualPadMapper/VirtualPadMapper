@@ -1,0 +1,247 @@
+using System.Runtime.InteropServices;
+
+namespace VirtualPadMapper.Native;
+
+/// <summary>
+/// Win32 P/Invoke definitions for low-level input hooks, Raw Input mouse deltas, and secure desktop detection.
+/// </summary>
+internal static class Win32Input
+{
+    public const int WH_KEYBOARD_LL = 13;
+    public const int WH_MOUSE_LL = 14;
+
+    public const int WM_KEYDOWN = 0x0100;
+    public const int WM_KEYUP = 0x0101;
+    public const int WM_SYSKEYDOWN = 0x0104;
+    public const int WM_SYSKEYUP = 0x0105;
+
+    public const int WM_MOUSEMOVE = 0x0200;
+    public const int WM_LBUTTONDOWN = 0x0201;
+    public const int WM_LBUTTONUP = 0x0202;
+    public const int WM_RBUTTONDOWN = 0x0204;
+    public const int WM_RBUTTONUP = 0x0205;
+    public const int WM_MBUTTONDOWN = 0x0207;
+    public const int WM_MBUTTONUP = 0x0208;
+    public const int WM_XBUTTONDOWN = 0x020B;
+    public const int WM_XBUTTONUP = 0x020C;
+
+    public const int WM_INPUT = 0x00FF;
+
+    public const uint LLKHF_INJECTED = 0x00000010;
+    public const uint LLKHF_ALTDOWN = 0x00000020;
+    public const uint LLMHF_INJECTED = 0x00000001;
+
+    public const int VK_TAB = 0x09;
+    public const int VK_CONTROL = 0x11;
+    public const int VK_LCONTROL = 0xA2;
+    public const int VK_RCONTROL = 0xA3;
+    public const int VK_MENU = 0x12; // Alt
+    public const int VK_LMENU = 0xA4;
+    public const int VK_RMENU = 0xA5;
+    public const int VK_SHIFT = 0x10;
+    public const int VK_LSHIFT = 0xA0;
+    public const int VK_RSHIFT = 0xA1;
+
+    // Raw Input constants
+    public const ushort HID_USAGE_PAGE_GENERIC = 0x01;
+    public const ushort HID_USAGE_GENERIC_MOUSE = 0x02;
+    public const uint RIDEV_INPUTSINK = 0x00000100;
+    public const uint RID_INPUT = 0x10000003;
+    public const uint RIM_TYPEMOUSE = 0;
+    public const ushort MOUSE_MOVE_ABSOLUTE = 0x01;
+
+    // Desktop constants
+    public const uint DESKTOP_READOBJECTS = 0x0001;
+    public const int UOI_NAME = 2;
+
+    public delegate IntPtr LowLevelHookProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POINT
+    {
+        public int x;
+        public int y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct KBDLLHOOKSTRUCT
+    {
+        public uint vkCode;
+        public uint scanCode;
+        public uint flags;
+        public uint time;
+        public UIntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MSLLHOOKSTRUCT
+    {
+        public POINT pt;
+        public uint mouseData;
+        public uint flags;
+        public uint time;
+        public UIntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RAWINPUTDEVICE
+    {
+        public ushort usUsagePage;
+        public ushort usUsage;
+        public uint dwFlags;
+        public IntPtr hwndTarget;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RAWINPUTHEADER
+    {
+        public uint dwType;
+        public uint dwSize;
+        public IntPtr hDevice;
+        public IntPtr wParam;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct RAWMOUSE
+    {
+        [FieldOffset(0)] public ushort usFlags;
+        [FieldOffset(4)] public uint ulButtons;
+        [FieldOffset(4)] public ushort usButtonFlags;
+        [FieldOffset(6)] public ushort usButtonData;
+        [FieldOffset(8)] public uint ulRawButtons;
+        [FieldOffset(12)] public int lLastX;
+        [FieldOffset(16)] public int lLastY;
+        [FieldOffset(20)] public uint ulExtraInformation;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    public static extern IntPtr SetWindowsHookEx(int idHook, LowLevelHookProc lpfn, IntPtr hMod, uint dwThreadId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UnhookWindowsHookEx(IntPtr hhk);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    public static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern IntPtr GetModuleHandle(string? lpModuleName);
+
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int vKey);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool RegisterRawInputDevices(
+        [In] RAWINPUTDEVICE[] pRawInputDevices,
+        uint uiNumDevices,
+        uint cbSize);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern uint GetRawInputData(
+        IntPtr hRawInput,
+        uint uiCommand,
+        IntPtr pData,
+        ref uint pcbSize,
+        uint cbSizeHeader);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr OpenInputDesktop(uint dwFlags, [MarshalAs(UnmanagedType.Bool)] bool fInherit, uint dwDesiredAccess);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool CloseDesktop(IntPtr hDesktop);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetUserObjectInformation(
+        IntPtr hObj,
+        int nIndex,
+        IntPtr pvInfo,
+        uint nLength,
+        out uint lpnLengthNeeded);
+
+    public static bool IsKeyDownAsync(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
+
+    public static bool RegisterMouseRawInput(IntPtr hwnd)
+    {
+        var devices = new[]
+        {
+            new RAWINPUTDEVICE
+            {
+                usUsagePage = HID_USAGE_PAGE_GENERIC,
+                usUsage = HID_USAGE_GENERIC_MOUSE,
+                dwFlags = RIDEV_INPUTSINK,
+                hwndTarget = hwnd
+            }
+        };
+        return RegisterRawInputDevices(devices, (uint)devices.Length, (uint)Marshal.SizeOf<RAWINPUTDEVICE>());
+    }
+
+    public static bool TryReadRawMouseDelta(IntPtr lParam, out int dx, out int dy)
+    {
+        dx = 0;
+        dy = 0;
+
+        uint size = 0;
+        uint headerSize = (uint)Marshal.SizeOf<RAWINPUTHEADER>();
+        if (GetRawInputData(lParam, RID_INPUT, IntPtr.Zero, ref size, headerSize) != 0 || size == 0)
+            return false;
+
+        IntPtr buffer = Marshal.AllocHGlobal((int)size);
+        try
+        {
+            if (GetRawInputData(lParam, RID_INPUT, buffer, ref size, headerSize) != size)
+                return false;
+
+            var header = Marshal.PtrToStructure<RAWINPUTHEADER>(buffer);
+            if (header.dwType != RIM_TYPEMOUSE || size < headerSize + Marshal.SizeOf<RAWMOUSE>())
+                return false;
+
+            var mouse = Marshal.PtrToStructure<RAWMOUSE>(IntPtr.Add(buffer, (int)headerSize));
+            if ((mouse.usFlags & MOUSE_MOVE_ABSOLUTE) != 0)
+                return false;
+
+            dx = mouse.lLastX;
+            dy = mouse.lLastY;
+            return dx != 0 || dy != 0;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    /// <summary>
+    /// Returns false when Windows switches away from the normal "Default" interactive desktop
+    /// (for example, Ctrl+Alt+Del Winlogon screen, lock screen, or UAC secure prompt).
+    /// </summary>
+    public static bool IsOnDefaultInputDesktop()
+    {
+        IntPtr hDesktop = OpenInputDesktop(0, false, DESKTOP_READOBJECTS);
+        if (hDesktop == IntPtr.Zero)
+            return false;
+
+        try
+        {
+            const uint bufferBytes = 256;
+            IntPtr namePtr = Marshal.AllocHGlobal((int)bufferBytes);
+            try
+            {
+                if (!GetUserObjectInformation(hDesktop, UOI_NAME, namePtr, bufferBytes, out uint needed))
+                    return false;
+
+                string? name = Marshal.PtrToStringUni(namePtr);
+                return string.Equals(name, "Default", StringComparison.OrdinalIgnoreCase);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(namePtr);
+            }
+        }
+        finally
+        {
+            CloseDesktop(hDesktop);
+        }
+    }
+}

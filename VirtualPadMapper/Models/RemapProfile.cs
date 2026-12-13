@@ -1,0 +1,80 @@
+namespace VirtualPadMapper.Models;
+
+/// <summary>
+/// Complete saved remapping configuration including controller target, bindings, mouse aim, and hotkeys.
+/// </summary>
+public sealed class RemapProfile
+{
+    public string Name { get; set; } = "Default FPS";
+    public ControllerType ControllerType { get; set; } = ControllerType.Xbox360;
+    public List<MappingEntry> Mappings { get; set; } = [];
+    public MouseAimSettings MouseAim { get; set; } = new();
+    public StickKeyboardSettings StickKeyboard { get; set; } = new();
+    public HotkeyConfig ToggleHotkey { get; set; } = new();
+
+    public static RemapProfile CreateDefaultFpsProfile() => new()
+    {
+        Name = "Default FPS",
+        ControllerType = ControllerType.Xbox360,
+        Mappings =
+        [
+            // Movement (WASD -> Left Stick)
+            new MappingEntry(InputSource.FromKey(0x57), GamepadTarget.LeftStickUp),    // W
+            new MappingEntry(InputSource.FromKey(0x53), GamepadTarget.LeftStickDown),  // S
+            new MappingEntry(InputSource.FromKey(0x41), GamepadTarget.LeftStickLeft),  // A
+            new MappingEntry(InputSource.FromKey(0x44), GamepadTarget.LeftStickRight), // D
+
+            // Face buttons
+            new MappingEntry(InputSource.FromKey(0x52), GamepadTarget.X),              // R -> X (Reload)
+            new MappingEntry(InputSource.FromKey(0x20), GamepadTarget.A),              // Space -> A (Jump)
+            new MappingEntry(InputSource.FromKey(0x43), GamepadTarget.B),              // C -> B (Crouch)
+            new MappingEntry(InputSource.FromKey(0x51), GamepadTarget.Y),              // Q -> Y (Swap Weapon)
+
+            // Triggers & Bumpers
+            new MappingEntry(InputSource.FromMouse(MouseButtonKind.Left), GamepadTarget.RightTrigger),  // LMB -> RT
+            new MappingEntry(InputSource.FromMouse(MouseButtonKind.Right), GamepadTarget.LeftTrigger),  // RMB -> LT
+            new MappingEntry(InputSource.FromKey(0x45), GamepadTarget.RightBumper),    // E -> RB
+            new MappingEntry(InputSource.FromKey(0x47), GamepadTarget.LeftBumper),     // G -> LB
+
+            // Stick Clicks & System
+            new MappingEntry(InputSource.FromKey(0xA0), GamepadTarget.LeftStickClick), // LShift -> LS Click
+            new MappingEntry(InputSource.FromKey(0x56), GamepadTarget.RightStickClick),// V -> RS Click
+            new MappingEntry(InputSource.FromKey(0x09), GamepadTarget.Back),           // Tab -> Back
+            new MappingEntry(InputSource.FromKey(0x1B), GamepadTarget.Start),          // Escape -> Start
+
+            // D-Pad
+            new MappingEntry(InputSource.FromKey(0x26), GamepadTarget.DPadUp),         // Up Arrow
+            new MappingEntry(InputSource.FromKey(0x28), GamepadTarget.DPadDown),       // Down Arrow
+            new MappingEntry(InputSource.FromKey(0x25), GamepadTarget.DPadLeft),       // Left Arrow
+            new MappingEntry(InputSource.FromKey(0x27), GamepadTarget.DPadRight),      // Right Arrow
+        ],
+        MouseAim = new MouseAimSettings
+        {
+            Enabled = true,
+            TargetStick = StickTarget.RightStick,
+            SensitivityX = 1.2,
+            SensitivityY = 1.2,
+            AntiDeadzone = 0.18,
+            DeadzoneShape = DeadzoneShape.Circular,
+            ResponseCurve = 1.0,
+            Smoothing = 0.25,
+            MinInputThreshold = 0.4,
+            MaxDeltaForFullDeflection = 45.0,
+            InvertY = false
+        },
+        StickKeyboard = new StickKeyboardSettings
+        {
+            LeftStickDeflection = 1.0,
+            WalkModifierVirtualKey = null,
+            WalkDeflection = 0.45
+        },
+        ToggleHotkey = new HotkeyConfig
+        {
+            RequireCtrl = true,
+            RequireAlt = true,
+            RequireShift = false,
+            VirtualKeyCode = 0x23, // End
+            AutoDisableOnDesktopSwitch = true
+        }
+    };
+}

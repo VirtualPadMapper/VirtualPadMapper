@@ -1,0 +1,408 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+using VirtualPadMapper.Models;
+using VirtualPadMapper.Native;
+
+namespace VirtualPadMapper.Services;
+
+/// <summary>
+/// Installs Windows low-level keyboard/mouse hooks, handles input suppression, raw mouse delta forwarding,
+/// capture-next-input binding mode, and Ctrl+Alt+Del secure-desktop failsafe monitoring.
+/// </summary>
+public sealed class InputHookService : IDisposable
+{
+    private readonly Win32Input.LowLevelHookProc _keyboardProc;
+    private readonly Win32Input.LowLevelHookProc _mouseProc;
+
+    private IntPtr _keyboardHookId = IntPtr.Zero;
+    private IntPtr _mouseHookId = IntPtr.Zero;
+
+    private readonly ConcurrentDictionary<InputSource, byte> _pressedSources = new();
+    private readonly ConcurrentDictionary<int, byte> _pressedRawKeys = new();
+
+    private volatile bool _isRemappingActive;
+    private volatile bool _suppressMouseMove;
+    private volatile HotkeyConfig _hotkey = new();
+    private volatile Dictionary<InputSource, bool> _suppressionMap = new();
+
+    private Action<InputSource>? _captureCallback;
+    private readonly object _captureLock = new();
+
+    private System.Threading.Timer? _desktopWatchdog;
+    private bool _sessionHooked;
+    private bool _toggleLatch;
+    private volatile bool _altTabPassthroughActive;
+
+    public event Action<int, int>? RawMouseDeltaReceived;
+    public event Action? ToggleHotkeyTriggered;
+    public event Action<string>? EmergencyStopTriggered;
+
+    public InputHookService()
+    {
+        // Keep delegate references alive as instance fields so GC never collects hook callbacks.
+        _keyboardProc = KeyboardHookCallback;
+        _mouseProc = MouseHookCallback;
+    }
+
+    public IReadOnlyCollection<InputSource> GetPressedSourcesSnapshot() => _pressedSources.Keys.ToArray();
+
+    public bool IsKeyPressed(int virtualKeyCode) => _pressedRawKeys.ContainsKey(virtualKeyCode);
+
+    public void StartRemapping(RemapProfile profile)
+    {
+        UpdateProfileConfig(profile);
+        _pressedSources.Clear();
+        _pressedRawKeys.Clear();
+        _toggleLatch = false;
+        _altTabPassthroughActive = false;
+        _isRemappingActive = true;
+
+        EnsureHooksInstalled();
+        StartFailsafeMonitoring();
+    }
+
+    public void UpdateProfileConfig(RemapProfile profile)
+    {
+        var map = new Dictionary<InputSource, bool>();
+        foreach (var entry in profile.Mappings)
+        {
+            if (map.TryGetValue(entry.Source, out bool existing))
+                map[entry.Source] = existing || entry.SuppressOriginal;
+            else
+                map[entry.Source] = entry.SuppressOriginal;
+        }
+
+        _suppressionMap = map;
+        _suppressMouseMove = profile.MouseAim.Enabled;
+        _hotkey = profile.ToggleHotkey;
+    }
+
+    public void StopRemapping()
+    {
+        _isRemappingActive = false;
+        _toggleLatch = false;
+        _altTabPassthroughActive = false;
+        _pressedSources.Clear();
+        _pressedRawKeys.Clear();
+        StopFailsafeMonitoring();
+
+        // Keep hooks alive only if a UI capture is currently pending.
+        lock (_captureLock)
+        {
+            if (_captureCallback is null)
+                UninstallHooks();
+        }
+    }
+
+    public void StartCapture(Action<InputSource> onCaptured)
+    {
+        lock (_captureLock)
+        {
+            _captureCallback = onCaptured;
+        }
+        EnsureHooksInstalled();
+    }
+
+    public void CancelCapture()
+    {
+        lock (_captureLock)
+        {
+            _captureCallback = null;
+        }
+        if (!_isRemappingActive)
+            UninstallHooks();
+    }
+
+    public void ProcessRawInputMessage(IntPtr lParam)
+    {
+        if (!_isRemappingActive)
+            return;
+
+        if (Win32Input.TryReadRawMouseDelta(lParam, out int dx, out int dy))
+            RawMouseDeltaReceived?.Invoke(dx, dy);
+    }
+
+    private void EnsureHooksInstalled()
+    {
+        using var curProcess = Process.GetCurrentProcess();
+        using var curModule = curProcess.MainModule;
+        IntPtr moduleHandle = Win32Input.GetModuleHandle(curModule?.ModuleName);
+
+        if (_keyboardHookId == IntPtr.Zero)
+            _keyboardHookId = Win32Input.SetWindowsHookEx(Win32Input.WH_KEYBOARD_LL, _keyboardProc, moduleHandle, 0);
+
+        if (_mouseHookId == IntPtr.Zero)
+            _mouseHookId = Win32Input.SetWindowsHookEx(Win32Input.WH_MOUSE_LL, _mouseProc, moduleHandle, 0);
+    }
+
+    private void UninstallHooks()
+    {
+        if (_keyboardHookId != IntPtr.Zero)
+        {
+            Win32Input.UnhookWindowsHookEx(_keyboardHookId);
+            _keyboardHookId = IntPtr.Zero;
+        }
+
+        if (_mouseHookId != IntPtr.Zero)
+        {
+            Win32Input.UnhookWindowsHookEx(_mouseHookId);
+            _mouseHookId = IntPtr.Zero;
+        }
+    }
+
+    private void StartFailsafeMonitoring()
+    {
+        if (!_sessionHooked)
+        {
+            SystemEvents.SessionSwitch += OnSessionSwitch;
+            _sessionHooked = true;
+        }
+
+        _desktopWatchdog?.Dispose();
+        _desktopWatchdog = new System.Threading.Timer(_ =>
+        {
+            if (!_isRemappingActive || !_hotkey.AutoDisableOnDesktopSwitch)
+                return;
+
+            if (!Win32Input.IsOnDefaultInputDesktop())
+                EmergencyStopTriggered?.Invoke("Secure Desktop / Ctrl+Alt+Del detected — virtual controller stopped.");
+        }, null, 150, 150);
+    }
+
+    private void StopFailsafeMonitoring()
+    {
+        _desktopWatchdog?.Dispose();
+        _desktopWatchdog = null;
+
+        if (_sessionHooked)
+        {
+            SystemEvents.SessionSwitch -= OnSessionSwitch;
+            _sessionHooked = false;
+        }
+    }
+
+    private void OnSessionSwitch(object? sender, SessionSwitchEventArgs e)
+    {
+        if (!_isRemappingActive || !_hotkey.AutoDisableOnDesktopSwitch)
+            return;
+
+        if (e.Reason is SessionSwitchReason.SessionLock
+            or SessionSwitchReason.ConsoleDisconnect
+            or SessionSwitchReason.RemoteDisconnect)
+        {
+            EmergencyStopTriggered?.Invoke($"Windows session switch ({e.Reason}) — virtual controller stopped.");
+        }
+    }
+
+    private IntPtr KeyboardHookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0)
+        {
+            var hookStruct = Marshal.PtrToStructure<Win32Input.KBDLLHOOKSTRUCT>(lParam);
+            if ((hookStruct.flags & Win32Input.LLKHF_INJECTED) == 0)
+            {
+                int msg = wParam.ToInt32();
+                bool isDown = msg is Win32Input.WM_KEYDOWN or Win32Input.WM_SYSKEYDOWN;
+                bool isUp = msg is Win32Input.WM_KEYUP or Win32Input.WM_SYSKEYUP;
+                int vk = (int)hookStruct.vkCode;
+
+                Action<InputSource>? capture = null;
+                lock (_captureLock)
+                {
+                    if (_captureCallback is not null && isDown)
+                    {
+                        capture = _captureCallback;
+                        _captureCallback = null;
+                    }
+                }
+
+                if (capture is not null)
+                {
+                    var captured = InputSource.FromKey(vk);
+                    if (!_isRemappingActive)
+                        UninstallHooks();
+                    capture.Invoke(captured);
+                    return (IntPtr)1;
+                }
+
+                if (_isRemappingActive)
+                {
+                    if (isDown) _pressedRawKeys[vk] = 1;
+                    else if (isUp) _pressedRawKeys.TryRemove(vk, out _);
+
+                    // Always evaluate toggle hotkey first and never suppress it.
+                    if (isDown && IsToggleHotkeyPressed(vk))
+                    {
+                        if (!_toggleLatch)
+                        {
+                            _toggleLatch = true;
+                            ToggleHotkeyTriggered?.Invoke();
+                        }
+                        return Win32Input.CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
+                    }
+
+                    if (isUp && vk == _hotkey.VirtualKeyCode)
+                        _toggleLatch = false;
+
+                    if (_hotkey.AllowAltTab && vk == Win32Input.VK_TAB)
+                    {
+                        var tabSource = InputSource.FromKey(Win32Input.VK_TAB);
+                        if (isDown && IsAltDown(hookStruct.flags))
+                        {
+                            _altTabPassthroughActive = true;
+                            _pressedSources.TryRemove(tabSource, out _);
+                            return Win32Input.CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
+                        }
+
+                        if (isUp && _altTabPassthroughActive)
+                        {
+                            _altTabPassthroughActive = false;
+                            _pressedSources.TryRemove(tabSource, out _);
+                            return Win32Input.CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
+                        }
+                    }
+
+                    var source = InputSource.FromKey(vk);
+                    // Also check generic Shift/Ctrl/Alt keys in case user bound LShift vs Shift.
+                    if (_suppressionMap.TryGetValue(source, out bool suppress))
+                    {
+                        if (isDown) _pressedSources[source] = 1;
+                        else if (isUp) _pressedSources.TryRemove(source, out _);
+
+                        if (suppress)
+                            return (IntPtr)1;
+                    }
+                    else
+                    {
+                        // Track unmapped keys if needed, or clean up on keyup.
+                        if (isUp) _pressedSources.TryRemove(source, out _);
+                    }
+                }
+            }
+        }
+
+        return Win32Input.CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
+    }
+
+    private IntPtr MouseHookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0)
+        {
+            var hookStruct = Marshal.PtrToStructure<Win32Input.MSLLHOOKSTRUCT>(lParam);
+            if ((hookStruct.flags & Win32Input.LLMHF_INJECTED) == 0)
+            {
+                int msg = wParam.ToInt32();
+
+                if (msg == Win32Input.WM_MOUSEMOVE)
+                {
+                    if (_isRemappingActive && _suppressMouseMove)
+                        return (IntPtr)1;
+
+                    return Win32Input.CallNextHookEx(_mouseHookId, nCode, wParam, lParam);
+                }
+
+                if (TryParseMouseButton(msg, hookStruct.mouseData, out var button, out bool isDown))
+                {
+                    Action<InputSource>? capture = null;
+                    lock (_captureLock)
+                    {
+                        if (_captureCallback is not null && isDown)
+                        {
+                            capture = _captureCallback;
+                            _captureCallback = null;
+                        }
+                    }
+
+                    if (capture is not null)
+                    {
+                        var captured = InputSource.FromMouse(button);
+                        if (!_isRemappingActive)
+                            UninstallHooks();
+                        capture.Invoke(captured);
+                        return (IntPtr)1;
+                    }
+
+                    if (_isRemappingActive)
+                    {
+                        var source = InputSource.FromMouse(button);
+                        if (_suppressionMap.TryGetValue(source, out bool suppress))
+                        {
+                            if (isDown) _pressedSources[source] = 1;
+                            else _pressedSources.TryRemove(source, out _);
+
+                            if (suppress)
+                                return (IntPtr)1;
+                        }
+                    }
+                }
+            }
+        }
+
+        return Win32Input.CallNextHookEx(_mouseHookId, nCode, wParam, lParam);
+    }
+
+    private static bool IsAltDown(uint flags) =>
+        (flags & Win32Input.LLKHF_ALTDOWN) != 0 ||
+        Win32Input.IsKeyDownAsync(Win32Input.VK_MENU) ||
+        Win32Input.IsKeyDownAsync(Win32Input.VK_LMENU) ||
+        Win32Input.IsKeyDownAsync(Win32Input.VK_RMENU);
+
+    private bool IsToggleHotkeyPressed(int currentVk)
+    {
+        var cfg = _hotkey;
+        if (currentVk != cfg.VirtualKeyCode)
+            return false;
+
+        bool ctrlOk = !cfg.RequireCtrl ||
+                      Win32Input.IsKeyDownAsync(Win32Input.VK_CONTROL) ||
+                      Win32Input.IsKeyDownAsync(Win32Input.VK_LCONTROL) ||
+                      Win32Input.IsKeyDownAsync(Win32Input.VK_RCONTROL);
+
+        bool altOk = !cfg.RequireAlt ||
+                     Win32Input.IsKeyDownAsync(Win32Input.VK_MENU) ||
+                     Win32Input.IsKeyDownAsync(Win32Input.VK_LMENU) ||
+                     Win32Input.IsKeyDownAsync(Win32Input.VK_RMENU);
+
+        bool shiftOk = !cfg.RequireShift ||
+                       Win32Input.IsKeyDownAsync(Win32Input.VK_SHIFT) ||
+                       Win32Input.IsKeyDownAsync(Win32Input.VK_LSHIFT) ||
+                       Win32Input.IsKeyDownAsync(Win32Input.VK_RSHIFT);
+
+        return ctrlOk && altOk && shiftOk;
+    }
+
+    private static bool TryParseMouseButton(int msg, uint mouseData, out MouseButtonKind button, out bool isDown)
+    {
+        switch (msg)
+        {
+            case Win32Input.WM_LBUTTONDOWN:
+                button = MouseButtonKind.Left; isDown = true; return true;
+            case Win32Input.WM_LBUTTONUP:
+                button = MouseButtonKind.Left; isDown = false; return true;
+            case Win32Input.WM_RBUTTONDOWN:
+                button = MouseButtonKind.Right; isDown = true; return true;
+            case Win32Input.WM_RBUTTONUP:
+                button = MouseButtonKind.Right; isDown = false; return true;
+            case Win32Input.WM_MBUTTONDOWN:
+                button = MouseButtonKind.Middle; isDown = true; return true;
+            case Win32Input.WM_MBUTTONUP:
+                button = MouseButtonKind.Middle; isDown = false; return true;
+            case Win32Input.WM_XBUTTONDOWN:
+                button = ((mouseData >> 16) & 0xFFFF) == 1 ? MouseButtonKind.XButton1 : MouseButtonKind.XButton2;
+                isDown = true; return true;
+            case Win32Input.WM_XBUTTONUP:
+                button = ((mouseData >> 16) & 0xFFFF) == 1 ? MouseButtonKind.XButton1 : MouseButtonKind.XButton2;
+                isDown = false; return true;
+            default:
+                button = MouseButtonKind.None; isDown = false; return false;
+        }
+    }
+
+    public void Dispose()
+    {
+        StopRemapping();
+        UninstallHooks();
+    }
+}
