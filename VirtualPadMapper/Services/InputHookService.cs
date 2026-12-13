@@ -28,8 +28,13 @@ public sealed class InputHookService : IDisposable
     private volatile bool _suppressMouseMove;
     private volatile HotkeyConfig _hotkey = new();
     private volatile Dictionary<InputSource, bool> _suppressionMap = new();
+    private volatile string? _selectedKeyboardId;
+    private volatile string? _selectedMouseId;
+    private volatile string? _selectedHidGamepadId;
 
     private Action<InputSource>? _captureCallback;
+    private InputDeviceKind? _detectKind;
+    private Action<string>? _detectCallback;
     private readonly object _captureLock = new();
 
     private System.Threading.Timer? _desktopWatchdog;
@@ -127,6 +132,9 @@ public sealed class InputHookService : IDisposable
         _suppressionMap = map;
         _suppressMouseMove = profile.Direction == RemapDirection.KeyboardMouseToVirtualPad && profile.MouseAim.Enabled;
         _hotkey = profile.ToggleHotkey;
+        _selectedKeyboardId = profile.Devices.SelectedKeyboardId;
+        _selectedMouseId = profile.Devices.SelectedMouseId;
+        _selectedHidGamepadId = profile.Devices.SelectedHidGamepadId;
     }
 
     public void StopRemapping()
@@ -167,21 +175,118 @@ public sealed class InputHookService : IDisposable
             UninstallHooks();
     }
 
+    public void StartDeviceDetect(InputDeviceKind kind, Action<string> onDetected)
+    {
+        lock (_captureLock)
+        {
+            _detectKind = kind;
+            _detectCallback = onDetected;
+        }
+    }
+
+    public void CancelDeviceDetect()
+    {
+        lock (_captureLock)
+        {
+            _detectKind = null;
+            _detectCallback = null;
+        }
+    }
+
     public void ProcessRawInputMessage(IntPtr lParam)
     {
+        if (!Win32Input.TryReadRawInputEvent(lParam, out var packet) || packet is null)
+            return;
+
+        // Device auto-detect works even when remapping is inactive.
+        Action<string>? detectCb = null;
+        lock (_captureLock)
+        {
+            if (_detectCallback is not null && _detectKind is InputDeviceKind expectedKind)
+            {
+                bool kindMatches = expectedKind switch
+                {
+                    InputDeviceKind.Keyboard => packet.DeviceType == Win32Input.RIM_TYPEKEYBOARD,
+                    InputDeviceKind.Mouse => packet.DeviceType == Win32Input.RIM_TYPEMOUSE,
+                    InputDeviceKind.HidGamepad => packet.DeviceType == Win32Input.RIM_TYPEHID,
+                    _ => false
+                };
+
+                if (kindMatches && !string.IsNullOrWhiteSpace(packet.DeviceId))
+                {
+                    detectCb = _detectCallback;
+                    _detectCallback = null;
+                    _detectKind = null;
+                }
+            }
+        }
+
+        if (detectCb is not null)
+        {
+            detectCb.Invoke(packet.DeviceId);
+            return;
+        }
+
         if (!_isRemappingActive || _isSuspendedByFocus)
             return;
 
-        if (Win32Input.TryReadRawMouseDelta(lParam, out int dx, out int dy))
+        if (packet.DeviceType == Win32Input.RIM_TYPEMOUSE)
         {
-            RawMouseDeltaReceived?.Invoke(dx, dy);
+            if (!DeviceSelectionSettings.MatchesDevice(_selectedMouseId, packet.DeviceId))
+                return;
+
+            if (packet.IsRelativeMouseMove && (packet.MouseDx != 0 || packet.MouseDy != 0))
+                RawMouseDeltaReceived?.Invoke(packet.MouseDx, packet.MouseDy);
+
+            if (!string.IsNullOrWhiteSpace(_selectedMouseId))
+                ApplyRawMouseButtons(packet.MouseButtonFlags, packet.MouseWheelDelta);
             return;
         }
 
-        if (Win32Input.TryReadRawHidReport(lParam, out ushort vid, out ushort pid, out byte[] report))
+        if (packet.DeviceType == Win32Input.RIM_TYPEKEYBOARD)
         {
-            RawHidReportReceived?.Invoke(vid, pid, report);
+            if (!string.IsNullOrWhiteSpace(_selectedKeyboardId) &&
+                DeviceSelectionSettings.MatchesDevice(_selectedKeyboardId, packet.DeviceId))
+            {
+                if (packet.IsKeyDown) _pressedRawKeys[packet.VirtualKeyCode] = 1;
+                else _pressedRawKeys.TryRemove(packet.VirtualKeyCode, out _);
+
+                var source = InputSource.FromKey(packet.VirtualKeyCode);
+                if (packet.IsKeyDown) _pressedSources[source] = 1;
+                else _pressedSources.TryRemove(source, out _);
+            }
+            return;
         }
+
+        if (packet.DeviceType == Win32Input.RIM_TYPEHID &&
+            DeviceSelectionSettings.MatchesDevice(_selectedHidGamepadId, packet.DeviceId))
+        {
+            RawHidReportReceived?.Invoke(packet.HidVendorId, packet.HidProductId, packet.HidReport);
+        }
+    }
+
+    private void ApplyRawMouseButtons(ushort flags, short wheelDelta)
+    {
+        UpdateRawMouseButton(flags, Win32Input.RI_MOUSE_LEFT_BUTTON_DOWN, Win32Input.RI_MOUSE_LEFT_BUTTON_UP, MouseButtonKind.Left);
+        UpdateRawMouseButton(flags, Win32Input.RI_MOUSE_RIGHT_BUTTON_DOWN, Win32Input.RI_MOUSE_RIGHT_BUTTON_UP, MouseButtonKind.Right);
+        UpdateRawMouseButton(flags, Win32Input.RI_MOUSE_MIDDLE_BUTTON_DOWN, Win32Input.RI_MOUSE_MIDDLE_BUTTON_UP, MouseButtonKind.Middle);
+        UpdateRawMouseButton(flags, Win32Input.RI_MOUSE_BUTTON_4_DOWN, Win32Input.RI_MOUSE_BUTTON_4_UP, MouseButtonKind.XButton1);
+        UpdateRawMouseButton(flags, Win32Input.RI_MOUSE_BUTTON_5_DOWN, Win32Input.RI_MOUSE_BUTTON_5_UP, MouseButtonKind.XButton2);
+
+        if ((flags & Win32Input.RI_MOUSE_WHEEL) != 0 && wheelDelta != 0)
+        {
+            var wheelSource = InputSource.FromMouse(wheelDelta > 0 ? MouseButtonKind.WheelUp : MouseButtonKind.WheelDown);
+            _pulsedUntilTick[wheelSource] = Environment.TickCount64 + 55;
+        }
+    }
+
+    private void UpdateRawMouseButton(ushort flags, ushort downFlag, ushort upFlag, MouseButtonKind button)
+    {
+        var source = InputSource.FromMouse(button);
+        if ((flags & downFlag) != 0)
+            _pressedSources[source] = 1;
+        else if ((flags & upFlag) != 0)
+            _pressedSources.TryRemove(source, out _);
     }
 
     private void EnsureHooksInstalled()
@@ -328,9 +433,12 @@ public sealed class InputHookService : IDisposable
                     }
 
                     var source = InputSource.FromKey(vk);
-                    // Track all physical keys so shift modifiers work even when unsuppressed.
-                    if (isDown) _pressedSources[source] = 1;
-                    else if (isUp) _pressedSources.TryRemove(source, out _);
+                    // Only track via LL hook when listening to all keyboards; specific keyboard is tracked via WM_INPUT.
+                    if (string.IsNullOrWhiteSpace(_selectedKeyboardId))
+                    {
+                        if (isDown) _pressedSources[source] = 1;
+                        else if (isUp) _pressedSources.TryRemove(source, out _);
+                    }
 
                     if (_suppressionMap.TryGetValue(source, out bool suppress) && suppress)
                         return (IntPtr)1;
@@ -386,7 +494,8 @@ public sealed class InputHookService : IDisposable
                         if (_isRemappingActive && !_isSuspendedByFocus)
                         {
                             var source = InputSource.FromMouse(wheelButton);
-                            _pulsedUntilTick[source] = Environment.TickCount64 + 55;
+                            if (string.IsNullOrWhiteSpace(_selectedMouseId))
+                                _pulsedUntilTick[source] = Environment.TickCount64 + 55;
                             if (_suppressionMap.TryGetValue(source, out bool suppress) && suppress)
                                 return (IntPtr)1;
                         }
@@ -419,8 +528,11 @@ public sealed class InputHookService : IDisposable
                     if (_isRemappingActive && !_isSuspendedByFocus)
                     {
                         var source = InputSource.FromMouse(button);
-                        if (isDown) _pressedSources[source] = 1;
-                        else _pressedSources.TryRemove(source, out _);
+                        if (string.IsNullOrWhiteSpace(_selectedMouseId))
+                        {
+                            if (isDown) _pressedSources[source] = 1;
+                            else _pressedSources.TryRemove(source, out _);
+                        }
 
                         if (_suppressionMap.TryGetValue(source, out bool suppress) && suppress)
                             return (IntPtr)1;

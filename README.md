@@ -26,6 +26,7 @@ Switch **UI Mode → Advanced** in the top header bar to reveal additional tabs 
 - **Smart Activators, Partial Triggers & Ramp-Up**: Per-mapping **`SingleTap`**, **`DoubleTap`**, and **`LongPress`** activators, partial trigger **Depth** (`0.1–1.0`), and smooth WASD **Analog Ramp-Up** (`0–300 ms`).
 - **On-Screen Radial Menu (`Radial Menu` tab)**: Hold a trigger (e.g., Middle Mouse) to pop up a translucent radial wheel around your cursor and pick from 8+ gamepad actions.
 - **DualSense / DualShock Gyro Aiming (`Controller Input` tab)**: Read Sony HID gyroscope reports to steer Right Stick or Mouse Cursor while holding `LT/L2` or always on.
+- **Multi-Device Selection & Auto-Detect (`Devices` tab)**: Choose which specific physical Keyboard, Mouse, XInput Controller slot (`#1–#4`), or HID Gyro Controller drives the profile — or click **Detect** and press/move that hardware device.
 
 ## Prerequisites
 

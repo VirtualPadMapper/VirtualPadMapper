@@ -136,6 +136,10 @@ public class AdvancedFeaturesTests
             profile.Gyro.Enabled = true;
             profile.Gyro.Output = GyroOutputMode.MouseCursor;
             profile.RadialMenu.Enabled = true;
+            profile.Devices.SelectedKeyboardId = @"\\?\HID#VID_046D&PID_C547#0001";
+            profile.Devices.SelectedMouseId = @"\\?\HID#VID_1532&PID_0084#0002";
+            profile.Devices.SelectedXInputSlot = 1;
+            profile.Devices.SelectedHidGamepadId = @"\\?\HID#VID_054C&PID_0CE6#0003";
             profile.Combos.Add(new ComboEntry
             {
                 Name = "Test Chord",
@@ -154,6 +158,10 @@ public class AdvancedFeaturesTests
             Assert.True(loaded.Gyro.Enabled);
             Assert.Equal(GyroOutputMode.MouseCursor, loaded.Gyro.Output);
             Assert.True(loaded.RadialMenu.Enabled);
+            Assert.Equal(@"\\?\HID#VID_046D&PID_C547#0001", loaded.Devices.SelectedKeyboardId);
+            Assert.Equal(@"\\?\HID#VID_1532&PID_0084#0002", loaded.Devices.SelectedMouseId);
+            Assert.Equal(1, loaded.Devices.SelectedXInputSlot);
+            Assert.Equal(@"\\?\HID#VID_054C&PID_0CE6#0003", loaded.Devices.SelectedHidGamepadId);
             Assert.Single(loaded.Combos);
             Assert.Equal(2, loaded.Combos[0].Steps.Count);
         }
@@ -162,5 +170,36 @@ public class AdvancedFeaturesTests
             if (Directory.Exists(tempDir))
                 Directory.Delete(tempDir, recursive: true);
         }
+    }
+
+    [Theory]
+    [InlineData(null, @"\\?\HID#VID_046D&PID_C547", true)]
+    [InlineData("", @"\\?\HID#VID_046D&PID_C547", true)]
+    [InlineData(@"\\?\HID#VID_046D&PID_C547", @"\\?\hid#vid_046d&pid_c547", true)]
+    [InlineData(@"\\?\HID#VID_046D&PID_C547", @"\\?\HID#VID_1532&PID_0084", false)]
+    [InlineData(@"\\?\HID#VID_046D&PID_C547", null, false)]
+    public void DeviceSelectionSettings_MatchesDevice_HandlesWildcardsAndCase(
+        string? selectedId,
+        string? actualId,
+        bool expected)
+    {
+        Assert.Equal(expected, DeviceSelectionSettings.MatchesDevice(selectedId, actualId));
+    }
+
+    [Fact]
+    public void DeviceDiscoveryService_BuildFriendlyName_ParsesVendorsAndTypes()
+    {
+        Assert.Equal(
+            "Keyboard #1 (Logitech • 046D:C547)",
+            DeviceDiscoveryService.BuildFriendlyName(@"\\?\HID#VID_046D&PID_C547&MI_00#7&1234", InputDeviceKind.Keyboard, 1));
+        Assert.Equal(
+            "Mouse #2 (Razer • 1532:0084)",
+            DeviceDiscoveryService.BuildFriendlyName(@"\\?\HID#VID_1532&PID_0084#7&5678", InputDeviceKind.Mouse, 2));
+        Assert.Equal(
+            "HID Controller #1 (Sony • 054C:0CE6)",
+            DeviceDiscoveryService.BuildFriendlyName(@"\\?\HID#VID_054C&PID_0CE6#7&9999", InputDeviceKind.HidGamepad, 1));
+        Assert.Equal(
+            "Keyboard #1 (Built-in / PS2)",
+            DeviceDiscoveryService.BuildFriendlyName(@"\\?\ACPI#PNP0303#4&123", InputDeviceKind.Keyboard, 1));
     }
 }

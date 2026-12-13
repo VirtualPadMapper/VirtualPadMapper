@@ -10,11 +10,14 @@ public sealed class PhysicalGamepadService
 {
     public int ConnectedUserIndex { get; private set; } = -1;
 
-    public bool TryReadState(double stickDeadzone, double stickCurve, out VirtualGamepadState state)
+    public bool TryReadState(double stickDeadzone, double stickCurve, out VirtualGamepadState state, int preferredSlot = -1)
     {
         state = new VirtualGamepadState();
 
-        for (int i = 0; i < 4; i++)
+        int start = preferredSlot is >= 0 and <= 3 ? preferredSlot : 0;
+        int end = preferredSlot is >= 0 and <= 3 ? preferredSlot : 3;
+
+        for (int i = start; i <= end; i++)
         {
             if (!Win32XInput.TryReadGamepad(i, out var pad))
                 continue;

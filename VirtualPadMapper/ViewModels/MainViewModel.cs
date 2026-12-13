@@ -89,6 +89,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ObservableCollection<GamepadToKbmEntry> PadToKbmBindings { get; } = [];
     public ObservableCollection<PadToPadOverride> PadToPadOverrides { get; } = [];
     public ObservableCollection<RadialSlice> RadialSlices { get; } = [];
+    public ObservableCollection<InputDeviceInfo> Keyboards { get; } = [];
+    public ObservableCollection<InputDeviceInfo> Mice { get; } = [];
+    public ObservableCollection<InputDeviceInfo> HidGamepads { get; } = [];
+    public ObservableCollection<XInputSlotOption> XInputSlots { get; } = [];
 
     public IReadOnlyList<ControllerTypeOption> ControllerTypeOptions { get; } =
     [
@@ -181,6 +185,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand AddRadialSliceCommand { get; }
     public ICommand RemoveRadialSliceCommand { get; }
     public ICommand PreviewRadialMenuCommand { get; }
+    public ICommand RefreshDevicesCommand { get; }
+    public ICommand DetectKeyboardCommand { get; }
+    public ICommand DetectMouseCommand { get; }
+    public ICommand DetectHidGamepadCommand { get; }
 
     public MainViewModel()
     {
@@ -221,12 +229,18 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         RemoveRadialSliceCommand = new RelayCommand(p => RemoveRadialSlice(p as RadialSlice));
         PreviewRadialMenuCommand = new RelayCommand(() => PreviewRadialMenuRequested?.Invoke());
 
+        RefreshDevicesCommand = new RelayCommand(RefreshDevices);
+        DetectKeyboardCommand = new RelayCommand(() => BeginDeviceDetect(InputDeviceKind.Keyboard));
+        DetectMouseCommand = new RelayCommand(() => BeginDeviceDetect(InputDeviceKind.Mouse));
+        DetectHidGamepadCommand = new RelayCommand(() => BeginDeviceDetect(InputDeviceKind.HidGamepad));
+
         _engine.ActiveStateChanged += OnEngineActiveStateChanged;
         _engine.StateUpdated += OnEngineStateUpdated;
         _engine.RadialMenuOpenRequested += () => DispatchToUi(() => RadialMenuOpenRequested?.Invoke());
         _engine.RadialMenuCloseRequested += () => DispatchToUi(() => RadialMenuCloseRequested?.Invoke());
 
         PopulateInputSourceOptions();
+        RefreshDevices();
         LoadProfiles();
         RefreshDriverStatus();
         RefreshRunningProcesses();
@@ -707,6 +721,31 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         set { _currentProfile.RadialMenu.Trigger = value; OnPropertyChanged(); SyncEngineProfile(); }
     }
 
+    // Multi-Device Selection
+    public string? SelectedKeyboardId
+    {
+        get => _currentProfile.Devices.SelectedKeyboardId;
+        set { _currentProfile.Devices.SelectedKeyboardId = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public string? SelectedMouseId
+    {
+        get => _currentProfile.Devices.SelectedMouseId;
+        set { _currentProfile.Devices.SelectedMouseId = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public int SelectedXInputSlot
+    {
+        get => _currentProfile.Devices.SelectedXInputSlot;
+        set { _currentProfile.Devices.SelectedXInputSlot = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
+    public string? SelectedHidGamepadId
+    {
+        get => _currentProfile.Devices.SelectedHidGamepadId;
+        set { _currentProfile.Devices.SelectedHidGamepadId = value; OnPropertyChanged(); SyncEngineProfile(); }
+    }
+
     public void TriggerRadialSlice(RadialSlice slice) => _engine.TriggerRadialSlice(slice);
 
     // Live Visualizer Properties
@@ -793,6 +832,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             RadialSlices.Add(slice);
 
         EnsureInputSourceOption(profile.RadialMenu.Trigger);
+        EnsureSavedDevicesInLists(profile.Devices);
 
         OnPropertyChanged(string.Empty);
         MouseAimVersion++;
@@ -1076,11 +1116,101 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void CancelCapture()
     {
         _engine.CancelCapture();
+        _engine.CancelDeviceDetect();
         IsCapturing = false;
         CaptureBannerText = string.Empty;
         _capturingRow = null;
         _capturingTargetFromDiagram = null;
         _isAddingNewMapping = false;
+    }
+
+    private void RefreshDevices()
+    {
+        Keyboards.Clear();
+        foreach (var kb in DeviceDiscoveryService.GetKeyboards())
+            Keyboards.Add(kb);
+
+        Mice.Clear();
+        foreach (var mouse in DeviceDiscoveryService.GetMice())
+            Mice.Add(mouse);
+
+        HidGamepads.Clear();
+        foreach (var pad in DeviceDiscoveryService.GetHidGamepads())
+            HidGamepads.Add(pad);
+
+        XInputSlots.Clear();
+        foreach (var slot in DeviceDiscoveryService.GetXInputSlots())
+            XInputSlots.Add(slot);
+
+        EnsureSavedDevicesInLists(_currentProfile.Devices);
+        OnPropertyChanged(nameof(SelectedKeyboardId));
+        OnPropertyChanged(nameof(SelectedMouseId));
+        OnPropertyChanged(nameof(SelectedXInputSlot));
+        OnPropertyChanged(nameof(SelectedHidGamepadId));
+    }
+
+    private void EnsureSavedDevicesInLists(DeviceSelectionSettings devices)
+    {
+        EnsureDeviceInCollection(Keyboards, devices.SelectedKeyboardId, InputDeviceKind.Keyboard);
+        EnsureDeviceInCollection(Mice, devices.SelectedMouseId, InputDeviceKind.Mouse);
+        EnsureDeviceInCollection(HidGamepads, devices.SelectedHidGamepadId, InputDeviceKind.HidGamepad);
+    }
+
+    private static void EnsureDeviceInCollection(
+        ObservableCollection<InputDeviceInfo> collection,
+        string? deviceId,
+        InputDeviceKind kind)
+    {
+        if (string.IsNullOrWhiteSpace(deviceId))
+            return;
+
+        if (!collection.Any(d => string.Equals(d.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase)))
+        {
+            string name = DeviceDiscoveryService.BuildFriendlyName(deviceId, kind, collection.Count);
+            collection.Add(new InputDeviceInfo(deviceId, name, kind, IntPtr.Zero));
+        }
+    }
+
+    private void BeginDeviceDetect(InputDeviceKind kind)
+    {
+        _isAddingNewMapping = false;
+        _capturingRow = null;
+        _capturingTargetFromDiagram = null;
+        IsCapturing = true;
+        CaptureBannerText = kind switch
+        {
+            InputDeviceKind.Keyboard => "Press any key on the physical Keyboard you want to use...",
+            InputDeviceKind.Mouse => "Move or click the physical Mouse you want to use...",
+            _ => "Move sticks or press any button on the DualSense/DualShock HID controller..."
+        };
+
+        _engine.StartDeviceDetect(kind, detectedId =>
+        {
+            DispatchToUi(() =>
+            {
+                IsCapturing = false;
+                CaptureBannerText = string.Empty;
+
+                switch (kind)
+                {
+                    case InputDeviceKind.Keyboard:
+                        EnsureDeviceInCollection(Keyboards, detectedId, InputDeviceKind.Keyboard);
+                        SelectedKeyboardId = detectedId;
+                        AddLog($"Selected keyboard: {Keyboards.FirstOrDefault(d => string.Equals(d.DeviceId, detectedId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? detectedId}");
+                        break;
+                    case InputDeviceKind.Mouse:
+                        EnsureDeviceInCollection(Mice, detectedId, InputDeviceKind.Mouse);
+                        SelectedMouseId = detectedId;
+                        AddLog($"Selected mouse: {Mice.FirstOrDefault(d => string.Equals(d.DeviceId, detectedId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? detectedId}");
+                        break;
+                    case InputDeviceKind.HidGamepad:
+                        EnsureDeviceInCollection(HidGamepads, detectedId, InputDeviceKind.HidGamepad);
+                        SelectedHidGamepadId = detectedId;
+                        AddLog($"Selected HID controller: {HidGamepads.FirstOrDefault(d => string.Equals(d.DeviceId, detectedId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? detectedId}");
+                        break;
+                }
+            });
+        });
     }
 
     private void RemoveMapping(MappingRowViewModel? row)

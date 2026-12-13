@@ -69,6 +69,7 @@ public partial class MainWindow : Window
         {
             _hwndSource.AddHook(WndProc);
             Win32Input.RegisterMouseRawInput(helper.Handle);
+            Win32Input.RegisterKeyboardRawInput(helper.Handle);
             Win32Input.RegisterGamepadRawInput(helper.Handle);
         }
     }

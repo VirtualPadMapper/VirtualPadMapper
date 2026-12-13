@@ -90,6 +90,10 @@ public sealed class RemapEngine : IDisposable
 
     public void CancelCapture() => _hooks.CancelCapture();
 
+    public void StartDeviceDetect(InputDeviceKind kind, Action<string> onDetected) => _hooks.StartDeviceDetect(kind, onDetected);
+
+    public void CancelDeviceDetect() => _hooks.CancelDeviceDetect();
+
     public void ProcessRawInputMessage(IntPtr lParam) => _hooks.ProcessRawInputMessage(lParam);
 
     public void TriggerRadialSlice(RadialSlice slice)
@@ -362,7 +366,7 @@ public sealed class RemapEngine : IDisposable
 
     private VirtualGamepadState StepPhysicalPadToKbm(RemapProfile profile, long nowMs)
     {
-        if (!_physicalPad.TryReadState(profile.PadToKbm.StickDeadzone, 1.0, out var phys))
+        if (!_physicalPad.TryReadState(profile.PadToKbm.StickDeadzone, 1.0, out var phys, profile.Devices.SelectedXInputSlot))
         {
             _kbmOutput.ReleaseAll();
             return new VirtualGamepadState();
@@ -378,7 +382,7 @@ public sealed class RemapEngine : IDisposable
 
     private VirtualGamepadState StepPhysicalPadToVirtualPad(RemapProfile profile, long nowMs)
     {
-        if (!_physicalPad.TryReadState(profile.PadToPad.StickDeadzone, profile.PadToPad.StickCurve, out var phys))
+        if (!_physicalPad.TryReadState(profile.PadToPad.StickDeadzone, profile.PadToPad.StickCurve, out var phys, profile.Devices.SelectedXInputSlot))
             return new VirtualGamepadState();
 
         var state = new VirtualGamepadState

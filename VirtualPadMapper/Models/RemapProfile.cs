@@ -20,6 +20,7 @@ public sealed class RemapProfile
     public PadToPadSettings PadToPad { get; set; } = new();
     public GyroSettings Gyro { get; set; } = new();
     public RadialMenuSettings RadialMenu { get; set; } = new();
+    public DeviceSelectionSettings Devices { get; set; } = new();
 
     public static RemapProfile CreateDefaultFpsProfile() => new()
     {
