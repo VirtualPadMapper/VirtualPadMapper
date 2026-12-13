@@ -1,5 +1,5 @@
 (() => {
-  const REPO = "reddote/VirtualPadMapper";
+  const REPO = "VirtualPadMapper/VirtualPadMapper";
   const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/latest`;
 
   // 1. Fetch latest GitHub Release tag & .exe asset

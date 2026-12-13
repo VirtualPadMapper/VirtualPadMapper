@@ -2,7 +2,7 @@
 
 A lightweight **WPF** virtual gamepad remapper for Windows that translates physical **keyboard keys and mouse inputs** into a virtual **Xbox 360** or **DualShock 4** controller via **ViGEmBus** — built for PC gaming, Xbox Remote Play, and PlayStation Remote Play / Chiaki.
 
-**[Documentation & Website](https://reddote.github.io/VirtualPadMapper/)** • **[Download Latest Release](https://github.com/reddote/VirtualPadMapper/releases/latest)**
+**[Documentation & Website](https://virtualpadmapper.github.io/VirtualPadMapper/)** • **[Download Latest Release](https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest)**
 
 ![VirtualPadMapper Main Window](docs/assets/screenshot-mappings.png)
 
@@ -41,7 +41,7 @@ A lightweight **WPF** virtual gamepad remapper for Windows that translates physi
 Requires **.NET 10 SDK** (or Visual Studio 2026 with .NET desktop development):
 
 ```powershell
-git clone https://github.com/reddote/VirtualPadMapper.git
+git clone https://github.com/VirtualPadMapper/VirtualPadMapper.git
 cd VirtualPadMapper
 dotnet test VirtualPadMapper.sln -c Release
 dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release
