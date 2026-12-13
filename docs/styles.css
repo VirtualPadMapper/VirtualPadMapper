@@ -53,6 +53,14 @@ code {
   padding: 2px 6px;
   font-size: 0.88em;
   color: #e2e8f0;
+  white-space: nowrap;
+}
+
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  white-space: pre;
 }
 
 .container {
@@ -288,16 +296,22 @@ h1 {
 }
 
 .card-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.25);
   color: var(--cyan);
-  font-weight: 700;
   margin-bottom: 14px;
+}
+
+.card-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 
 .card h3 {
