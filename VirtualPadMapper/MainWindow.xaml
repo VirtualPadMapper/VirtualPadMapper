@@ -29,7 +29,8 @@
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="16,10">
-            <Grid>
+            <StackPanel>
+                <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -62,13 +63,13 @@
                     <Border Width="1" Height="24" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,14,0"/>
 
                     <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
-                    <ComboBox Width="158"
+                    <ComboBox Width="138"
                               ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding SelectedProfile}"
                               DisplayMemberPath="DisplayLabel"
                               VerticalAlignment="Center"
                               Margin="0,0,6,0"/>
-                    <TextBox Width="114"
+                    <TextBox Width="100"
                              Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Edit current profile name (updates live; click Save to store)"
                              VerticalAlignment="Center"
@@ -135,15 +136,6 @@
                         </ToggleButton.Style>
                     </ToggleButton>
 
-                    <!-- Advanced Direction -->
-                    <ComboBox Width="216"
-                              Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"
-                              ItemsSource="{Binding DirectionOptions}"
-                              SelectedValuePath="Direction"
-                              DisplayMemberPath="Label"
-                              SelectedValue="{Binding SelectedDirection}"
-                              Margin="0,0,10,0"/>
-
                     <!-- Emergency Keycap Pill -->
                     <Border Background="{StaticResource BgCanvasBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -165,6 +157,24 @@
                             Padding="16,8"/>
                 </StackPanel>
             </Grid>
+
+                <!-- Advanced Signal Direction Sub-Bar -->
+                <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="0,1,0,0"
+                        Margin="0,8,0,0"
+                        Padding="0,8,0,0"
+                        Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Signal Direction" Foreground="{StaticResource AccentAmberBrightBrush}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox Width="240"
+                                  ItemsSource="{Binding DirectionOptions}"
+                                  SelectedValuePath="Direction"
+                                  DisplayMemberPath="Label"
+                                  SelectedValue="{Binding SelectedDirection}"
+                                  VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Border>
 
         <!-- Row 1: Driver Alert & Live Key Capture Banners -->
