@@ -91,7 +91,7 @@ public partial class RadialMenuWindow : Window
                 Y1 = cy + Math.Sin(dividerAngle) * innerR,
                 X2 = cx + Math.Cos(dividerAngle) * outerR,
                 Y2 = cy + Math.Sin(dividerAngle) * outerR,
-                Stroke = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55)),
+                Stroke = new SolidColorBrush(Color.FromRgb(0x2A, 0x2A, 0x33)),
                 StrokeThickness = 1.2
             });
 
@@ -101,15 +101,15 @@ public partial class RadialMenuWindow : Window
 
             var badge = new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x25, 0x33)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0x36, 0x41, 0x56)),
+                Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x24)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x34, 0x34, 0x3E)),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(6, 3, 6, 3),
+                Padding = new Thickness(7, 3.5, 7, 3.5),
                 Child = new TextBlock
                 {
                     Text = _slices[i].Label,
-                    Foreground = Brushes.White,
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF6)),
                     FontSize = 10,
                     FontWeight = FontWeights.SemiBold,
                     MaxWidth = 74,
@@ -140,11 +140,11 @@ public partial class RadialMenuWindow : Window
         {
             bool selected = i == _selectedIndex;
             _sliceBadges[i].Background = new SolidColorBrush(selected
-                ? Color.FromRgb(0x1D, 0x4E, 0xD8)
-                : Color.FromRgb(0x1E, 0x25, 0x33));
+                ? Color.FromRgb(0x2B, 0x21, 0x10)
+                : Color.FromRgb(0x1E, 0x1E, 0x24));
             _sliceBadges[i].BorderBrush = new SolidColorBrush(selected
-                ? Color.FromRgb(0x38, 0xBD, 0xF8)
-                : Color.FromRgb(0x36, 0x41, 0x56));
+                ? Color.FromRgb(0xF5, 0x9E, 0x0B)
+                : Color.FromRgb(0x34, 0x34, 0x3E));
         }
 
         CenterSelectionText.Text = _selectedIndex >= 0 ? _slices[_selectedIndex].Label : "Select";

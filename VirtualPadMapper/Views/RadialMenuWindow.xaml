@@ -13,19 +13,20 @@
         ShowActivated="False">
     <Grid Width="290" Height="290">
         <Ellipse Width="274" Height="274"
-                 Fill="#E6101622"
-                 Stroke="#38BDF8"
-                 StrokeThickness="2"/>
+                 Fill="#ED121215"
+                 Stroke="#34343E"
+                 StrokeThickness="1.8"/>
         <Canvas x:Name="WheelCanvas" Width="290" Height="290"/>
-        <Ellipse Width="58" Height="58"
-                 Fill="#1E293B"
-                 Stroke="#475569"
-                 StrokeThickness="1.5"/>
+        <Ellipse Width="62" Height="62"
+                 Fill="#1E1E24"
+                 Stroke="#F59E0B"
+                 StrokeThickness="1.4"/>
         <TextBlock x:Name="CenterSelectionText"
                    Text="Select"
-                   Foreground="#F8FAFC"
+                   Foreground="#F4F4F6"
+                   FontFamily="Segoe UI Variable Text, Segoe UI"
                    FontSize="10.5"
-                   FontWeight="Bold"
+                   FontWeight="SemiBold"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    TextAlignment="Center"

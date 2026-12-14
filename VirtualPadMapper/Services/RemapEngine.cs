@@ -46,6 +46,7 @@ public sealed class RemapEngine : IDisposable
 
     public event Action<bool, string>? ActiveStateChanged;
     public event Action<VirtualGamepadState>? StateUpdated;
+    public event Action<int>? QuickSwitchHotkeyTriggered;
     public event Action? RadialMenuOpenRequested;
     public event Action? RadialMenuCloseRequested;
 
@@ -54,6 +55,7 @@ public sealed class RemapEngine : IDisposable
         _hooks.RawMouseDeltaReceived += OnRawMouseDelta;
         _hooks.RawHidReportReceived += OnRawHidReport;
         _hooks.ToggleHotkeyTriggered += OnToggleHotkeyTriggered;
+        _hooks.QuickSwitchHotkeyTriggered += slot => QuickSwitchHotkeyTriggered?.Invoke(slot);
         _hooks.EmergencyStopTriggered += OnEmergencyStopTriggered;
         _controller.RumbleReceived += OnVirtualRumbleReceived;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
@@ -96,6 +98,8 @@ public sealed class RemapEngine : IDisposable
         _hooks.SetCaptureExcludeRect(left, top, right, bottom);
 
     public void ClearCaptureExcludeRect() => _hooks.ClearCaptureExcludeRect();
+
+    public void SetQuickSwitchSlots(IEnumerable<int> functionKeySlots) => _hooks.SetQuickSwitchSlots(functionKeySlots);
 
     public void StartDeviceDetect(InputDeviceKind kind, Action<string> onDetected) => _hooks.StartDeviceDetect(kind, onDetected);
 

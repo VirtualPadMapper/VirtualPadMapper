@@ -11,23 +11,25 @@
         SizeToContent="WidthAndHeight"
         Focusable="False"
         ShowActivated="False">
-    <Border Background="#CC0F172A"
-            BorderBrush="#4438BDF8"
+    <Border Background="#E6121215"
+            BorderBrush="#34343E"
             BorderThickness="1"
-            CornerRadius="14"
+            CornerRadius="12"
             Padding="12,6"
             Margin="4">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#64748B" Margin="0,0,8,0"/>
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#71717A" Margin="0,0,8,0"/>
             <TextBlock x:Name="StatusTitle"
                        Text="VirtualPadMapper: INACTIVE"
-                       Foreground="#F8FAFC"
+                       Foreground="#F4F4F6"
+                       FontFamily="Segoe UI Variable Text, Segoe UI"
                        FontSize="11.5"
                        FontWeight="SemiBold"/>
             <TextBlock x:Name="ModifiersText"
                        Text=""
-                       Foreground="#38BDF8"
-                       FontSize="11"
+                       Foreground="#FBBF24"
+                       FontFamily="Cascadia Mono, Consolas"
+                       FontSize="10.5"
                        FontWeight="Bold"
                        Margin="8,0,0,0"
                        Visibility="Collapsed"/>

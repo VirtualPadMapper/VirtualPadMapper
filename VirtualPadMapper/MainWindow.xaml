@@ -3,31 +3,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:VirtualPadMapper.Controls"
         xmlns:vm="clr-namespace:VirtualPadMapper.ViewModels"
-        Title="VirtualPadMapper — Virtual Xbox &amp; DualShock Remapper"
-        Width="1280" Height="820"
-        MinWidth="1060" MinHeight="690"
-        Background="#11141B"
-        Foreground="#F1F5F9"
+        Title="VirtualPadMapper — Hardware Remapping Studio"
+        Width="1340" Height="850"
+        MinWidth="1100" MinHeight="700"
+        FontFamily="{StaticResource UiFontFamily}"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="XboxAccentBrush" Color="#22C55E"/>
-        <SolidColorBrush x:Key="PsAccentBrush" Color="#3B82F6"/>
         <vm:BindingProxy x:Key="VmProxy" Data="{Binding}"/>
-
-        <Style x:Key="MappingsColumnHeaderStyle" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#1E2533"/>
-            <Setter Property="Foreground" Value="#CBD5E1"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="8,8"/>
-            <Setter Property="BorderBrush" Value="#2A3142"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
-            <Setter Property="ToolTipService.ShowDuration" Value="12000"/>
-        </Style>
     </Window.Resources>
 
-    <Grid Margin="16">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -35,125 +23,153 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header Bar -->
-        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
-            <StackPanel>
-                <!-- Row 0: Branding, Virtual Pad Switcher, Basic/Advanced Switch, Emergency Hotkey & Start/Stop -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+        <!-- Row 0: Top Command Bar -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BgRailBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="VirtualPadMapper" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC"/>
-                        <TextBlock Text="Virtual Xbox &amp; DualShock Remapper" FontSize="11" Foreground="#94A3B8"/>
+                <!-- Left: Identity + Profile Deck -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="30" Height="30"
+                            Background="{StaticResource BgElevatedBrush}"
+                            BorderBrush="{StaticResource BorderStrongBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Margin="0,0,10,0">
+                        <Path Data="M 6,9 C 4,9 3,11 3,14 L 2.5,18.5 C 2.3,20 3.5,21 4.8,20.2 L 7.5,18 L 16.5,18 L 19.2,20.2 C 20.5,21 21.7,20 21.5,18.5 L 21,14 C 21,11 20,9 18,9 Z M 7,12.5 L 9,12.5 M 8,11.5 L 8,13.5 M 16.5,12.2 A 0.7,0.7 0 1 1 16.5,13.6 M 18.3,13.8 A 0.7,0.7 0 1 1 18.3,15.2"
+                              Stretch="Uniform"
+                              Width="18" Height="14"
+                              Stroke="{StaticResource AccentAmberBrush}"
+                              StrokeThickness="1.5"
+                              StrokeLineJoin="Round"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"/>
+                    </Border>
+
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="VirtualPadMapper" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Xbox &amp; DualShock Studio" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="Virtual Pad:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,8,0"/>
-                        <ComboBox Width="140"
-                                  ItemsSource="{Binding ControllerTypeOptions}"
-                                  SelectedValuePath="Type"
-                                  DisplayMemberPath="Label"
-                                  SelectedValue="{Binding SelectedControllerType}"
-                                  VerticalAlignment="Center"
-                                  Margin="0,0,16,0"/>
+                    <Border Width="1" Height="24" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,14,0"/>
 
-                        <TextBlock Text="UI Mode:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,8,0"/>
-                        <ToggleButton IsChecked="{Binding IsAdvancedMode, Mode=TwoWay}"
-                                      Cursor="Hand"
-                                      Padding="12,5">
-                            <ToggleButton.Style>
-                                <Style TargetType="ToggleButton">
-                                    <Setter Property="Background" Value="#1E293B"/>
-                                    <Setter Property="Foreground" Value="#CBD5E1"/>
-                                    <Setter Property="BorderBrush" Value="#334155"/>
-                                    <Setter Property="BorderThickness" Value="1"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
-                                    <Setter Property="Content" Value="Basic"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ToggleButton">
-                                                <Border Background="{TemplateBinding Background}"
-                                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                                        CornerRadius="6"
-                                                        Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter Property="Background" Value="#1D4ED8"/>
-                                            <Setter Property="BorderBrush" Value="#38BDF8"/>
-                                            <Setter Property="Foreground" Value="#FFFFFF"/>
-                                            <Setter Property="Content" Value="Advanced"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ToggleButton.Style>
-                        </ToggleButton>
-                    </StackPanel>
+                    <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
+                    <ComboBox Width="158"
+                              ItemsSource="{Binding Profiles}"
+                              SelectedItem="{Binding SelectedProfile}"
+                              DisplayMemberPath="DisplayLabel"
+                              VerticalAlignment="Center"
+                              Margin="0,0,6,0"/>
+                    <TextBox Width="114"
+                             Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Edit current profile name (updates live; click Save to store)"
+                             VerticalAlignment="Center"
+                             Margin="0,0,8,0"/>
+                    <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
+                    <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
+                    <Button Content="Copy" Command="{Binding DuplicateProfileCommand}" Style="{StaticResource CompactButtonStyle}" ToolTip="Create a new profile copied from the currently selected profile." Margin="0,0,4,0"/>
+                    <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
+                    <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                </StackPanel>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,10,0">
-                            <StackPanel>
-                                <TextBlock Text="EMERGENCY STOP HOTKEY" FontSize="9" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding HotkeyDisplayName}" FontSize="12" FontWeight="Bold" Foreground="#38BDF8"/>
-                            </StackPanel>
-                        </Border>
+                <!-- Right: Pad Type, UI Mode, Direction, Emergency Hotkey, Start/Stop -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Pad" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="12,0,6,0"/>
+                    <ComboBox Width="116"
+                              ItemsSource="{Binding ControllerTypeOptions}"
+                              SelectedValuePath="Type"
+                              DisplayMemberPath="Label"
+                              SelectedValue="{Binding SelectedControllerType}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,12,0"/>
 
-                        <Button Content="{Binding ToggleButtonLabel}"
-                                Command="{Binding ToggleRemappingCommand}"
-                                Style="{StaticResource PrimaryAccentButtonStyle}"
-                                FontSize="13"
-                                Padding="18,10"/>
-                    </StackPanel>
-                </Grid>
+                    <!-- UI Mode Segmented Toggle -->
+                    <ToggleButton IsChecked="{Binding IsAdvancedMode, Mode=TwoWay}"
+                                  Cursor="Hand"
+                                  Padding="10,5"
+                                  ToolTip="Switch between Basic mode and full Advanced features (Combos, Pad-to-KBM, Gyro, Radial Menu, Multi-Device)."
+                                  Margin="0,0,10,0">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton">
+                                <Setter Property="Background" Value="{StaticResource BgElevatedBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="FontSize" Value="11.5"/>
+                                <Setter Property="Content" Value="UI: Basic"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="6"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="Background" Value="#2A2214"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentAmberBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource AccentAmberBrightBrush}"/>
+                                        <Setter Property="Content" Value="UI: Advanced"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                    </ToggleButton>
 
-                <!-- Row 1: Profile Bar + Advanced Direction Indicator -->
-                <Border BorderBrush="#232B3A" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,10,0,0">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                                    Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Direction:" VerticalAlignment="Center" Foreground="#38BDF8" FontWeight="SemiBold" Margin="0,0,8,0"/>
-                            <ComboBox Width="250"
-                                      ItemsSource="{Binding DirectionOptions}"
-                                      SelectedValuePath="Direction"
-                                      DisplayMemberPath="Label"
-                                      SelectedValue="{Binding SelectedDirection}"/>
+                    <!-- Advanced Direction -->
+                    <ComboBox Width="216"
+                              Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"
+                              ItemsSource="{Binding DirectionOptions}"
+                              SelectedValuePath="Direction"
+                              DisplayMemberPath="Label"
+                              SelectedValue="{Binding SelectedDirection}"
+                              Margin="0,0,10,0"/>
+
+                    <!-- Emergency Keycap Pill -->
+                    <Border Background="{StaticResource BgCanvasBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="9,4"
+                            Margin="0,0,10,0"
+                            ToolTip="Start / Stop &amp; Emergency Exit Hotkey (configure in Safety &amp; Focus)">
+                        <StackPanel>
+                            <TextBlock Text="STOP HOTKEY" FontSize="8.5" Foreground="{StaticResource TextMutedBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding HotkeyDisplayName}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrightBrush}"/>
                         </StackPanel>
+                    </Border>
 
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Profile:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                            <ComboBox Width="175"
-                                      ItemsSource="{Binding Profiles}"
-                                      SelectedItem="{Binding SelectedProfile}"
-                                      DisplayMemberPath="Name"
-                                      VerticalAlignment="Center"
-                                      Margin="0,0,8,0"/>
-                            <TextBox Width="140"
-                                     Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="Edit current profile name"
-                                     VerticalAlignment="Center"
-                                     Margin="0,0,8,0"/>
-                            <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                            <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                            <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                            <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
-            </StackPanel>
+                    <Button Content="{Binding ToggleButtonLabel}"
+                            Command="{Binding ToggleRemappingCommand}"
+                            Style="{StaticResource PrimaryAccentButtonStyle}"
+                            FontSize="12.5"
+                            Padding="16,8"/>
+                </StackPanel>
+            </Grid>
         </Border>
 
-        <!-- ViGEmBus Driver Status & Capture Banner -->
-        <StackPanel Grid.Row="1" Margin="0,0,0,10">
-            <Border Background="#3B1D1D" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+        <!-- Row 1: Driver Alert & Live Key Capture Banners -->
+        <StackPanel Grid.Row="1">
+            <Border Background="#261315" BorderBrush="#7F1D1D" BorderThickness="0,0,0,1" Padding="18,9">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Visible"/>
@@ -166,292 +182,289 @@
                 </Border.Style>
                 <DockPanel LastChildFill="True">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Content="Install ViGEmBus" Command="{Binding InstallDriverCommand}" Style="{StaticResource ModernButtonStyle}" Background="#B91C1C" BorderBrush="#EF4444" Margin="0,0,6,0"/>
-                        <Button Content="Re-check" Command="{Binding RefreshDriverCommand}" Style="{StaticResource ModernButtonStyle}"/>
+                        <Button Content="Install ViGEmBus" Command="{Binding InstallDriverCommand}" Style="{StaticResource CompactButtonStyle}" Background="#991B1B" BorderBrush="#EF4444" Margin="0,0,6,0"/>
+                        <Button Content="Re-check" Command="{Binding RefreshDriverCommand}" Style="{StaticResource CompactButtonStyle}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding DriverStatusText}" Foreground="#FECACA" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding DriverStatusText}" Foreground="#FECACA" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
                 </DockPanel>
             </Border>
 
-            <Border Background="#1E3A5F" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="8" Padding="12,8"
+            <Border Background="#231D11" BorderBrush="{StaticResource AccentAmberBrush}" BorderThickness="0,0,0,1" Padding="18,9"
                     Visibility="{Binding IsCapturing, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
-                    <Button x:Name="CancelCaptureButton" DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCaptureCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                    <TextBlock Text="{Binding CaptureBannerText}" Foreground="#E0F2FE" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button x:Name="CancelCaptureButton" DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCaptureCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentAmberBrightBrush}" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding CaptureBannerText}" Foreground="#FEF3C7" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </DockPanel>
             </Border>
         </StackPanel>
 
-        <!-- Main Workspace: 2 Columns -->
+        <!-- Row 2: Main 3-Pane Studio Workbench -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.58*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="0.92*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="320"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left Column: Tabs -->
-            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="10">
-                <TabControl Background="Transparent" BorderThickness="0" Foreground="#F1F5F9">
-                    <TabControl.Resources>
-                        <Style TargetType="TabItem">
-                            <Setter Property="Background" Value="#11151E"/>
-                            <Setter Property="Foreground" Value="#94A3B8"/>
-                            <Setter Property="Padding" Value="12,8"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="TabItem">
-                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="#2A3142" BorderThickness="1,1,1,0" CornerRadius="6,6,0,0" Padding="{TemplateBinding Padding}" Margin="0,0,4,0">
-                                            <ContentPresenter ContentSource="Header"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#252D3D"/>
-                                                <Setter Property="Foreground" Value="#F8FAFC"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </TabControl.Resources>
+            <!-- Left + Center: Left Navigation Rail + Active Page -->
+            <TabControl Grid.Column="0" Style="{StaticResource StudioNavTabControlStyle}">
+                <!-- Tab 1: Mappings -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 2,3 H 14 M 2,8 H 14 M 2,13 H 14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Mappings" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                    <!-- Tab 1: Key & Mouse Mappings -->
-                    <TabItem Header="Mappings">
-                        <Grid Margin="0,10,0,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button Content="+ Add Mapping" Command="{Binding AddMappingCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,8,0"/>
+                                <Button Content="Reset FPS Defaults" Command="{Binding ResetFpsDefaultsCommand}" Style="{StaticResource ModernButtonStyle}"/>
+                            </StackPanel>
 
-                            <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                    <Button Content="+ Add Mapping" Command="{Binding AddMappingCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,8,0"/>
-                                    <Button Content="Reset FPS Defaults" Command="{Binding ResetFpsDefaultsCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,14,0"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0"
+                                            ToolTip="Assign F1–F8 to switch directly to this profile anytime (even while remapping is active).">
+                                    <TextBlock Text="Profile Hotkey" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <ComboBox Width="86"
+                                              ItemsSource="{Binding QuickSwitchSlotOptions}"
+                                              SelectedValuePath="Slot"
+                                              DisplayMemberPath="Label"
+                                              SelectedValue="{Binding SelectedQuickSwitchSlot, Mode=TwoWay}"/>
                                 </StackPanel>
 
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
                                             ToolTip="Optional modifier key. Hold this key to switch to bindings marked with Shift.">
-                                    <TextBlock Text="Shift Layer Key:" Foreground="#38BDF8" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <ComboBox Width="150"
+                                    <TextBlock Text="Shift Layer Key" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox Width="152"
                                               ItemsSource="{Binding ShiftModifierOptions}"
                                               SelectedItem="{Binding SelectedShiftModifier}"
                                               DisplayMemberPath="Label"/>
                                 </StackPanel>
-                            </DockPanel>
+                            </StackPanel>
+                        </DockPanel>
 
-                            <DataGrid Grid.Row="1"
-                                      ItemsSource="{Binding Mappings}"
-                                      AutoGenerateColumns="False"
-                                      CanUserAddRows="False"
-                                      HeadersVisibility="Column"
-                                      GridLinesVisibility="Horizontal"
-                                      HorizontalGridLinesBrush="#232A38"
-                                      Background="#11151E"
-                                      Foreground="#F1F5F9"
-                                      RowBackground="#151A24"
-                                      AlternatingRowBackground="#19202C"
-                                      BorderBrush="#2A3142"
-                                      BorderThickness="1"
-                                      ColumnHeaderStyle="{StaticResource MappingsColumnHeaderStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="Physical Input" Width="1.2*">
-                                        <DataGridTemplateColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="The real keyboard key, mouse button, or scroll wheel direction you press."/>
-                                            </Style>
-                                        </DataGridTemplateColumn.HeaderStyle>
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.InputSourceOptions, Source={StaticResource VmProxy}}"
-                                                          DisplayMemberPath="DisplayName"
-                                                          SelectedItem="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          ToolTip="Choose the physical keyboard key, mouse button, or wheel input."
-                                                          Margin="3,3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding Mappings}"
+                                  Style="{StaticResource StudioDataGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Physical Input" Width="1.15*">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="The real keyboard key, mouse button, or scroll wheel direction you press."/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding Data.InputSourceOptions, Source={StaticResource VmProxy}}"
+                                                      DisplayMemberPath="DisplayName"
+                                                      SelectedItem="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="Choose the physical keyboard key, mouse button, or wheel input."
+                                                      Margin="3,3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                                    <DataGridTemplateColumn Header="Gamepad Output" Width="1.2*">
-                                        <DataGridTemplateColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="The virtual Xbox or DualShock button, trigger, or stick direction sent to the game."/>
-                                            </Style>
-                                        </DataGridTemplateColumn.HeaderStyle>
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
-                                                          SelectedValuePath="Target"
-                                                          DisplayMemberPath="Label"
-                                                          SelectedValue="{Binding Target, UpdateSourceTrigger=PropertyChanged}"
-                                                          ToolTip="Choose the virtual gamepad button, trigger, or stick output."
-                                                          Margin="3,3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Gamepad Output" Width="1.15*">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="The virtual Xbox or DualShock button, trigger, or stick direction sent to the game."/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
+                                                      SelectedValuePath="Target"
+                                                      DisplayMemberPath="Label"
+                                                      SelectedValue="{Binding Target, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="Choose the virtual gamepad button, trigger, or stick output."
+                                                      Margin="3,3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                                    <DataGridTemplateColumn Header="Mode" Width="156">
-                                        <DataGridTemplateColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Press &amp; Hold: active only while the key is held down (normal behavior).&#10;Latch On/Off (Toggle): tap once to keep the button held ON, tap again to turn it OFF.&#10;Rapid Fire (Turbo): rapidly taps the button at the Hz speed while held."/>
-                                            </Style>
-                                        </DataGridTemplateColumn.HeaderStyle>
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.BindingModeOptions, Source={StaticResource VmProxy}}"
-                                                          SelectedValuePath="Mode"
-                                                          DisplayMemberPath="Label"
-                                                          SelectedValue="{Binding Mode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          ToolTip="Press &amp; Hold = active while held (standard). Latch On/Off (Toggle) = tap once to hold ON, tap again to release. Rapid Fire (Turbo) = rapid taps while held."
-                                                          Margin="3,3">
-                                                    <ComboBox.ItemContainerStyle>
-                                                        <Style TargetType="ComboBoxItem">
-                                                            <Setter Property="ToolTip" Value="{Binding Description}"/>
-                                                        </Style>
-                                                    </ComboBox.ItemContainerStyle>
-                                                </ComboBox>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Mode" Width="162">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="Press &amp; Hold: active only while the key is held down (normal behavior).&#10;Latch On/Off (Toggle): tap once to keep the button held ON, tap again to turn it OFF.&#10;Rapid Fire (Turbo): rapidly taps the button at the Hz speed while held."/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding Data.BindingModeOptions, Source={StaticResource VmProxy}}"
+                                                      SelectedValuePath="Mode"
+                                                      DisplayMemberPath="Label"
+                                                      SelectedValue="{Binding Mode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="Press &amp; Hold = active while held (standard). Latch On/Off (Toggle) = tap once to hold ON, tap again to release. Rapid Fire (Turbo) = rapid taps while held."
+                                                      Margin="3,3">
+                                                <ComboBox.ItemContainerStyle>
+                                                    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                                        <Setter Property="ToolTip" Value="{Binding Description}"/>
+                                                    </Style>
+                                                </ComboBox.ItemContainerStyle>
+                                            </ComboBox>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                                    <!-- Advanced Columns (Hidden in Basic Mode) -->
-                                    <DataGridTemplateColumn Header="Activator" Width="96"
-                                                            Visibility="{Binding Data.IsAdvancedMode, Source={StaticResource VmProxy}, Converter={StaticResource BoolToVis}}">
-                                        <DataGridTemplateColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Normal: immediate press. SingleTap: quick tap &amp; release. DoubleTap: press twice quickly. LongPress: hold 350ms+."/>
-                                            </Style>
-                                        </DataGridTemplateColumn.HeaderStyle>
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.ActivatorTypes, Source={StaticResource VmProxy}}"
-                                                          SelectedItem="{Binding Activator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          ToolTip="Choose when this binding triggers: Normal, SingleTap, DoubleTap, or LongPress."
-                                                          Margin="3,3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-
-                                    <DataGridTextColumn Header="Depth" Binding="{Binding TriggerDepth, UpdateSourceTrigger=PropertyChanged}" Width="54"
+                                <!-- Advanced Columns -->
+                                <DataGridTemplateColumn Header="Activator" Width="104"
                                                         Visibility="{Binding Data.IsAdvancedMode, Source={StaticResource VmProxy}, Converter={StaticResource BoolToVis}}">
-                                        <DataGridTextColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Analog trigger pull depth (0.1 to 1.0) for LT/L2 and RT/R2 (e.g., 0.5 = half throttle)."/>
-                                            </Style>
-                                        </DataGridTextColumn.HeaderStyle>
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="ToolTip" Value="Trigger pull depth (0.1 to 1.0) when bound to LT/L2 or RT/R2."/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="Normal: immediate press. SingleTap: quick tap &amp; release. DoubleTap: press twice quickly. LongPress: hold 350ms+."/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding Data.ActivatorTypes, Source={StaticResource VmProxy}}"
+                                                      SelectedItem="{Binding Activator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="Choose when this binding triggers: Normal, SingleTap, DoubleTap, or LongPress."
+                                                      Margin="3,3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                                    <DataGridTextColumn Header="Hz" Binding="{Binding TurboRateHz, UpdateSourceTrigger=PropertyChanged}" Width="42">
-                                        <DataGridTextColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Turbo rapid-fire speed in presses per second (1–30 Hz). Used only when Mode is set to Turbo."/>
-                                            </Style>
-                                        </DataGridTextColumn.HeaderStyle>
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="ToolTip" Value="Turbo speed (1–30 presses/sec). Active when Mode = Turbo."/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
+                                <DataGridTextColumn Header="Depth" Binding="{Binding TriggerDepth, UpdateSourceTrigger=PropertyChanged}" Width="56"
+                                                    Visibility="{Binding Data.IsAdvancedMode, Source={StaticResource VmProxy}, Converter={StaticResource BoolToVis}}">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="Analog trigger pull depth (0.1 to 1.0) for LT/L2 and RT/R2 (e.g., 0.5 = half throttle)."/>
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}"/>
+                                            <Setter Property="ToolTip" Value="Trigger pull depth (0.1 to 1.0) when bound to LT/L2 or RT/R2."/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
-                                    <DataGridCheckBoxColumn Header="Shift" Binding="{Binding ShiftLayerOnly, UpdateSourceTrigger=PropertyChanged}" Width="48">
-                                        <DataGridCheckBoxColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="When checked, this binding only triggers while your Shift Layer Key is held (overrides base bindings on the same key)."/>
-                                            </Style>
-                                        </DataGridCheckBoxColumn.HeaderStyle>
-                                        <DataGridCheckBoxColumn.ElementStyle>
-                                            <Style TargetType="CheckBox">
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                <Setter Property="ToolTip" Value="Only active while Shift Layer Key is held."/>
-                                            </Style>
-                                        </DataGridCheckBoxColumn.ElementStyle>
-                                    </DataGridCheckBoxColumn>
+                                <DataGridTextColumn Header="Hz" Binding="{Binding TurboRateHz, UpdateSourceTrigger=PropertyChanged}" Width="44">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="Turbo rapid-fire speed in presses per second (1–30 Hz). Used only when Mode is set to Rapid Fire (Turbo)."/>
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}"/>
+                                            <Setter Property="ToolTip" Value="Turbo speed (1–30 presses/sec). Active when Mode = Rapid Fire (Turbo)."/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
-                                    <DataGridCheckBoxColumn Header="Suppress" Binding="{Binding SuppressOriginal, UpdateSourceTrigger=PropertyChanged}" Width="68">
-                                        <DataGridCheckBoxColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Blocks the real key or mouse click from reaching Windows/games so they only see the virtual controller."/>
-                                            </Style>
-                                        </DataGridCheckBoxColumn.HeaderStyle>
-                                        <DataGridCheckBoxColumn.ElementStyle>
-                                            <Style TargetType="CheckBox">
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                <Setter Property="ToolTip" Value="Block original Windows key/click so games only receive the virtual pad."/>
-                                            </Style>
-                                        </DataGridCheckBoxColumn.ElementStyle>
-                                    </DataGridCheckBoxColumn>
+                                <DataGridCheckBoxColumn Header="Shift" Binding="{Binding ShiftLayerOnly, UpdateSourceTrigger=PropertyChanged}" Width="50">
+                                    <DataGridCheckBoxColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="When checked, this binding only triggers while your Shift Layer Key is held (overrides base bindings on the same key)."/>
+                                        </Style>
+                                    </DataGridCheckBoxColumn.HeaderStyle>
+                                    <DataGridCheckBoxColumn.ElementStyle>
+                                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="ToolTip" Value="Only active while Shift Layer Key is held."/>
+                                        </Style>
+                                    </DataGridCheckBoxColumn.ElementStyle>
+                                </DataGridCheckBoxColumn>
 
-                                    <DataGridTemplateColumn Header="Actions" Width="144">
-                                        <DataGridTemplateColumn.HeaderStyle>
-                                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Rebind by pressing any physical key/mouse button, or remove this mapping row."/>
-                                            </Style>
-                                        </DataGridTemplateColumn.HeaderStyle>
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" Margin="3,3">
-                                                    <Button Content="Rebind"
-                                                            Command="{Binding Data.RebindMappingCommand, Source={StaticResource VmProxy}}"
-                                                            CommandParameter="{Binding}"
-                                                            Style="{StaticResource ModernButtonStyle}"
-                                                            ToolTip="Click Rebind to listen for and record a new keyboard key, mouse button, or scroll wheel for this row."
-                                                            Padding="7,3"
-                                                            Margin="0,0,5,0"/>
-                                                    <Button Content="Remove"
-                                                            Command="{Binding Data.RemoveMappingCommand, Source={StaticResource VmProxy}}"
-                                                            CommandParameter="{Binding}"
-                                                            Style="{StaticResource ModernButtonStyle}"
-                                                            ToolTip="Delete this mapping row."
-                                                            Padding="7,3"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
-                    </TabItem>
+                                <DataGridCheckBoxColumn Header="Suppress" Binding="{Binding SuppressOriginal, UpdateSourceTrigger=PropertyChanged}" Width="68">
+                                    <DataGridCheckBoxColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="Blocks the real key or mouse click from reaching Windows/games so they only see the virtual controller."/>
+                                        </Style>
+                                    </DataGridCheckBoxColumn.HeaderStyle>
+                                    <DataGridCheckBoxColumn.ElementStyle>
+                                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="ToolTip" Value="Block original Windows key/click so games only receive the virtual pad."/>
+                                        </Style>
+                                    </DataGridCheckBoxColumn.ElementStyle>
+                                </DataGridCheckBoxColumn>
 
-                    <!-- Tab 2: Interactive Controller Map -->
-                    <TabItem Header="Controller Map">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
-                            <controls:ControllerDiagram x:Name="ControllerDiagramControl"
-                                                        ControllerType="{Binding SelectedControllerType}"
-                                                        Mappings="{Binding Mappings}"
-                                                        ActiveTargets="{Binding ActiveTargets}"
-                                                        CapturingTarget="{Binding CapturingDiagramTarget}"/>
-                        </ScrollViewer>
-                    </TabItem>
+                                <DataGridTemplateColumn Header="Actions" Width="136">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
+                                            <Setter Property="ToolTip" Value="Rebind by pressing any physical key/mouse button, or remove this mapping row."/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="3,3">
+                                                <Button Content="Rebind"
+                                                        Command="{Binding Data.RebindMappingCommand, Source={StaticResource VmProxy}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource CompactButtonStyle}"
+                                                        ToolTip="Click Rebind to listen for and record a new keyboard key, mouse button, or scroll wheel for this row."
+                                                        Margin="0,0,5,0"/>
+                                                <Button Content="Remove"
+                                                        Command="{Binding Data.RemoveMappingCommand, Source={StaticResource VmProxy}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource DangerGhostButtonStyle}"
+                                                        ToolTip="Delete this mapping row."/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
 
-                    <!-- Tab 3: Mouse Aim & Deadzones -->
-                    <TabItem Header="Mouse Aim &amp; Deadzones">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
-                            <StackPanel>
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                                    <StackPanel>
-                                        <CheckBox Content="Enable Mouse-to-Analog Stick Aiming (suppresses Windows cursor while active)"
-                                                  IsChecked="{Binding MouseAimEnabled}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Anti-Deadzone boosts small mouse movements past the game's internal stick deadzone. ADS multiplier slows aiming while holding Left Trigger (LT/L2)."
-                                                   TextWrapping="Wrap" Foreground="#94A3B8" FontSize="12"/>
-                                    </StackPanel>
-                                </Border>
+                <!-- Tab 2: Interactive Controller Map -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 3,5 C 1.5,5 1,6.8 1,9 L 0.5,12.5 C 0.4,13.5 1.4,14 2.2,13.4 L 4.5,11.5 L 11.5,11.5 L 13.8,13.4 C 14.6,14 15.6,13.5 15.5,12.5 L 15,9 C 15,6.8 14.5,5 13,5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Controller Map" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <controls:ControllerDiagram x:Name="ControllerDiagramControl"
+                                                    ControllerType="{Binding SelectedControllerType}"
+                                                    Mappings="{Binding Mappings}"
+                                                    ActiveTargets="{Binding ActiveTargets}"
+                                                    CapturingTarget="{Binding CapturingDiagramTarget}"/>
+                    </ScrollViewer>
+                </TabItem>
 
-                                <Grid Margin="4,0">
+                <!-- Tab 3: Mouse Aim & Deadzones -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 8,1 A 7,7 0 1 0 8,15 A 7,7 0 1 0 8,1 Z M 8,4 L 8,0 M 8,16 L 8,12 M 4,8 L 0,8 M 16,8 L 12,8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Mouse Aim" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <CheckBox Content="Enable Mouse-to-Analog Stick Aiming (suppresses Windows cursor while active)"
+                                              IsChecked="{Binding MouseAimEnabled}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Text="Anti-Deadzone boosts small mouse movements past the game's internal stick deadzone. ADS multiplier slows aiming while holding Left Trigger (LT/L2)."
+                                               TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}">
+                                <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="185"/>
+                                        <ColumnDefinition Width="180"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="68"/>
                                     </Grid.ColumnDefinitions>
@@ -469,550 +482,569 @@
                                         <RowDefinition Height="34"/>
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Target Stick" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Target Stick" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding StickTargets}" SelectedItem="{Binding MouseTargetStick}" Width="180" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Deadzone Shape" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Deadzone Shape" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding DeadzoneShapes}" SelectedItem="{Binding MouseDeadzoneShape}" Width="180" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Anti-Deadzone Boost" VerticalAlignment="Center" Foreground="#38BDF8" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Anti-Deadzone Boost" VerticalAlignment="Center" Foreground="{StaticResource AccentAmberBrightBrush}" FontWeight="SemiBold"/>
                                     <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="0.50" TickFrequency="0.01" Value="{Binding MouseAntiDeadzone}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding MouseAntiDeadzonePercent}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas" Foreground="#38BDF8"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding MouseAntiDeadzonePercent}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}" Foreground="{StaticResource AccentAmberBrightBrush}"/>
 
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Sensitivity X" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Sensitivity X" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="3" Grid.Column="1" Minimum="0.2" Maximum="4.0" TickFrequency="0.1" Value="{Binding MouseSensitivityX}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding MouseSensitivityX, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding MouseSensitivityX, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Sensitivity Y" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Sensitivity Y" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="4" Grid.Column="1" Minimum="0.2" Maximum="4.0" TickFrequency="0.1" Value="{Binding MouseSensitivityY}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding MouseSensitivityY, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding MouseSensitivityY, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="ADS Sensitivity (LT/L2)" VerticalAlignment="Center" Foreground="#38BDF8" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="ADS Sensitivity (LT/L2)" VerticalAlignment="Center" Foreground="{StaticResource AccentAmberBrightBrush}" FontWeight="SemiBold"/>
                                     <CheckBox Grid.Row="5" Grid.Column="1" Content="Apply sensitivity multiplier while aiming (LT/L2 held)" IsChecked="{Binding AdsSensitivityEnabled}" VerticalAlignment="Center"/>
 
-                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="ADS Multiplier" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="ADS Multiplier" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="6" Grid.Column="1" Minimum="0.2" Maximum="1.5" TickFrequency="0.05" Value="{Binding AdsSensitivityMultiplier}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="6" Grid.Column="2" Text="{Binding AdsMultiplierLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas" Foreground="#38BDF8"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="2" Text="{Binding AdsMultiplierLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}" Foreground="{StaticResource AccentAmberBrightBrush}"/>
 
-                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Response Curve" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Response Curve" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="7" Grid.Column="1" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" Value="{Binding MouseResponseCurve}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="7" Grid.Column="2" Text="{Binding MouseResponseCurve, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Row="7" Grid.Column="2" Text="{Binding MouseResponseCurve, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Smoothing / Decay" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Smoothing / Decay" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="8" Grid.Column="1" Minimum="0" Maximum="0.80" TickFrequency="0.05" Value="{Binding MouseSmoothing}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="8" Grid.Column="2" Text="{Binding MouseSmoothing, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Row="8" Grid.Column="2" Text="{Binding MouseSmoothing, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                                    <TextBlock Grid.Row="9" Grid.Column="0" Text="Full Deflection Speed" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="9" Grid.Column="0" Text="Full Deflection Speed" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="9" Grid.Column="1" Minimum="10" Maximum="120" TickFrequency="5" Value="{Binding MouseMaxDelta}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="9" Grid.Column="2" Text="{Binding MouseMaxDelta, StringFormat=F0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                    <TextBlock Grid.Row="9" Grid.Column="2" Text="{Binding MouseMaxDelta, StringFormat=F0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                                    <TextBlock Grid.Row="10" Grid.Column="0" Text="Invert Y-Axis" VerticalAlignment="Center" Foreground="#CBD5E1"/>
+                                    <TextBlock Grid.Row="10" Grid.Column="0" Text="Invert Y-Axis" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <CheckBox Grid.Row="10" Grid.Column="1" Content="Invert vertical mouse aiming" IsChecked="{Binding MouseInvertY}" VerticalAlignment="Center"/>
                                 </Grid>
+                            </Border>
 
-                                <controls:AimTestPad Settings="{Binding CurrentMouseAimSettings}"
-                                                     SettingsVersion="{Binding MouseAimVersion}"/>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
+                            <controls:AimTestPad Settings="{Binding CurrentMouseAimSettings}"
+                                                 SettingsVersion="{Binding MouseAimVersion}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
-                    <!-- Tab 4: Safety, Window Focus & Overlay -->
-                    <TabItem Header="Safety &amp; Focus">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
-                            <StackPanel>
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="Auto-Pause on Alt+Tab / Target Window Focus" FontSize="14" FontWeight="Bold" Foreground="#22C55E" Margin="0,0,0,6"/>
-                                        <CheckBox Content="Automatically pause remapping when a target window is not in focus"
-                                                  IsChecked="{Binding AutoPauseWhenUnfocused}"
-                                                  FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Target process names (comma-separated, without .exe):" Foreground="#94A3B8" FontSize="12" Margin="0,0,0,4"/>
-                                        <TextBox Text="{Binding TargetProcessNames, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Add running app:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                                            <ComboBox Width="180" ItemsSource="{Binding RunningProcesses}" SelectedItem="{Binding SelectedRunningProcess}" Margin="0,0,6,0"/>
-                                            <Button Content="Add" Command="{Binding AddTargetProcessCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                                            <Button Content="Refresh" Command="{Binding RefreshProcessesCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                                        </StackPanel>
+                <!-- Tab 4: Safety & Focus -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 8,1 L 14,3.5 V 7.5 C 14,11.2 11.4,13.9 8,15 C 4.6,13.9 2,11.2 2,7.5 V 3.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Safety &amp; Focus" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Auto-Pause on Alt+Tab / Target Window Focus" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
+                                    <CheckBox Content="Automatically pause remapping when a target window is not in focus"
+                                              IsChecked="{Binding AutoPauseWhenUnfocused}"
+                                              FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Target process names (comma-separated, without .exe):" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding TargetProcessNames, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Add running app:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                                        <ComboBox Width="190" ItemsSource="{Binding RunningProcesses}" SelectedItem="{Binding SelectedRunningProcess}" Margin="0,0,6,0"/>
+                                        <Button Content="Add" Command="{Binding AddTargetProcessCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0"/>
+                                        <Button Content="Refresh" Command="{Binding RefreshProcessesCommand}" Style="{StaticResource CompactButtonStyle}"/>
                                     </StackPanel>
-                                </Border>
+                                </StackPanel>
+                            </Border>
 
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="Start / Stop &amp; Emergency Exit Hotkey" FontSize="14" FontWeight="Bold" Margin="0,0,0,6"/>
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                            <CheckBox Content="Ctrl" IsChecked="{Binding HotkeyRequireCtrl}" Margin="0,0,16,0"/>
-                                            <CheckBox Content="Alt" IsChecked="{Binding HotkeyRequireAlt}" Margin="0,0,16,0"/>
-                                            <CheckBox Content="Shift" IsChecked="{Binding HotkeyRequireShift}" Margin="0,0,16,0"/>
-                                            <TextBlock Text="Key:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                                            <ComboBox Width="130"
-                                                      ItemsSource="{Binding HotkeyChoices}"
-                                                      SelectedValuePath="VirtualKeyCode"
-                                                      DisplayMemberPath="Label"
-                                                      SelectedValue="{Binding HotkeyVirtualKeyCode}"/>
-                                        </StackPanel>
-
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Quick Presets:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,8,0"/>
-                                            <Button Content="Ctrl + Alt + End" Command="{Binding PresetCtrlAltEndCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                                            <Button Content="Ctrl + Alt + Backspace" Command="{Binding PresetCtrlAltBackspaceCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                                            <Button Content="F12" Command="{Binding PresetF12Command}" Style="{StaticResource ModernButtonStyle}"/>
-                                        </StackPanel>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Start / Stop &amp; Emergency Exit Hotkey" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <CheckBox Content="Ctrl" IsChecked="{Binding HotkeyRequireCtrl}" Margin="0,0,16,0"/>
+                                        <CheckBox Content="Alt" IsChecked="{Binding HotkeyRequireAlt}" Margin="0,0,16,0"/>
+                                        <CheckBox Content="Shift" IsChecked="{Binding HotkeyRequireShift}" Margin="0,0,16,0"/>
+                                        <TextBlock Text="Key:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                                        <ComboBox Width="136"
+                                                  ItemsSource="{Binding HotkeyChoices}"
+                                                  SelectedValuePath="VirtualKeyCode"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValue="{Binding HotkeyVirtualKeyCode}"/>
                                     </StackPanel>
-                                </Border>
 
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="System Failsafes &amp; Tray / HUD" FontSize="14" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
-                                        <CheckBox Content="Automatically stop remapping when Ctrl+Alt+Del or Windows Lock/UAC desktop opens"
-                                                  IsChecked="{Binding AutoDisableOnDesktopSwitch}"
-                                                  FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                        <CheckBox Content="Allow Alt+Tab window switching while remapping is active (even when Tab is mapped)"
-                                                  IsChecked="{Binding AllowAltTab}"
-                                                  FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                        <CheckBox Content="Show click-through On-Screen HUD status pill in top-right corner"
-                                                  IsChecked="{Binding ShowHudOverlay}"
-                                                  FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                        <CheckBox Content="Minimize to System Tray instead of cluttering the taskbar"
-                                                  IsChecked="{Binding MinimizeToTray}"
-                                                  FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Quick Presets:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                                        <Button Content="Ctrl + Alt + End" Command="{Binding PresetCtrlAltEndCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0"/>
+                                        <Button Content="Ctrl + Alt + Backspace" Command="{Binding PresetCtrlAltBackspaceCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0"/>
+                                        <Button Content="F12" Command="{Binding PresetF12Command}" Style="{StaticResource CompactButtonStyle}"/>
                                     </StackPanel>
-                                </Border>
+                                </StackPanel>
+                            </Border>
 
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14">
-                                    <StackPanel>
-                                        <TextBlock Text="Keyboard Stick Deflection (WASD)" FontSize="14" FontWeight="Bold" Margin="0,0,0,8"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="170"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="60"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="34"/>
-                                                <RowDefinition Height="34"/>
-                                                <RowDefinition Height="34"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="System Failsafes &amp; Tray / HUD" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
+                                    <CheckBox Content="Automatically stop remapping when Ctrl+Alt+Del or Windows Lock/UAC desktop opens"
+                                              IsChecked="{Binding AutoDisableOnDesktopSwitch}"
+                                              Margin="0,0,0,8"/>
+                                    <CheckBox Content="Allow Alt+Tab window switching while remapping is active (even when Tab is mapped)"
+                                              IsChecked="{Binding AllowAltTab}"
+                                              Margin="0,0,0,8"/>
+                                    <CheckBox Content="Show click-through On-Screen HUD status pill in top-right corner"
+                                              IsChecked="{Binding ShowHudOverlay}"
+                                              Margin="0,0,0,8"/>
+                                    <CheckBox Content="Minimize to System Tray instead of cluttering the taskbar"
+                                              IsChecked="{Binding MinimizeToTray}"/>
+                                </StackPanel>
+                            </Border>
 
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Normal Deflection" VerticalAlignment="Center" Foreground="#CBD5E1"/>
-                                            <Slider Grid.Row="0" Grid.Column="1" Minimum="0.2" Maximum="1.0" TickFrequency="0.05" Value="{Binding LeftStickDeflection}" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding LeftStickDeflection, StringFormat=P0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Keyboard Stick Deflection (WASD)" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="64"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="34"/>
+                                            <RowDefinition Height="34"/>
+                                            <RowDefinition Height="34"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Walk Modifier Key" VerticalAlignment="Center" Foreground="#CBD5E1"/>
-                                            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding WalkModifierChoices}" SelectedValuePath="VirtualKeyCode" DisplayMemberPath="Label" SelectedValue="{Binding WalkModifierKey}" Width="190" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Normal Deflection" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <Slider Grid.Row="0" Grid.Column="1" Minimum="0.2" Maximum="1.0" TickFrequency="0.05" Value="{Binding LeftStickDeflection}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding LeftStickDeflection, StringFormat=P0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Walk Deflection" VerticalAlignment="Center" Foreground="#CBD5E1"/>
-                                            <Slider Grid.Row="2" Grid.Column="1" Minimum="0.15" Maximum="0.85" TickFrequency="0.05" Value="{Binding WalkDeflection}" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding WalkDeflection, StringFormat=P0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Walk Modifier Key" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding WalkModifierChoices}" SelectedValuePath="VirtualKeyCode" DisplayMemberPath="Label" SelectedValue="{Binding WalkModifierKey}" Width="190" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Analog Ramp-Up (ms)" VerticalAlignment="Center" Foreground="#38BDF8" Margin="0,6,0,0"
-                                                       Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"/>
-                                            <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="300" TickFrequency="10" Value="{Binding LeftStickRampUpMs}" VerticalAlignment="Center" Margin="0,6,0,0"
-                                                    Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"/>
-                                            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding LeftStickRampUpMs, StringFormat={}{0} ms}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas" Foreground="#38BDF8" Margin="0,6,0,0"
-                                                       Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Walk Deflection" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <Slider Grid.Row="2" Grid.Column="1" Minimum="0.15" Maximum="0.85" TickFrequency="0.05" Value="{Binding WalkDeflection}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding WalkDeflection, StringFormat=P0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
 
-                    <!-- Advanced Tab 5: Combos & Chords -->
-                    <TabItem Header="Combos &amp; Chords"
-                             Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
-                        <Grid Margin="0,10,0,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="1*"/>
-                                <RowDefinition Height="10"/>
-                                <RowDefinition Height="1*"/>
-                            </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Analog Ramp-Up (ms)" VerticalAlignment="Center" Foreground="{StaticResource AccentAmberBrightBrush}" Margin="0,6,0,0"
+                                                   Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"/>
+                                        <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="300" TickFrequency="10" Value="{Binding LeftStickRampUpMs}" VerticalAlignment="Center" Margin="0,6,0,0"
+                                                Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding LeftStickRampUpMs, StringFormat={}{0} ms}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}" Foreground="{StaticResource AccentAmberBrightBrush}" Margin="0,6,0,0"
+                                                   Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
-                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                <Button Content="+ New Combo" Command="{Binding AddComboCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                                <Button Content="+ Ultimate Chord (F → LB+RB)" Command="{Binding AddChordPresetCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                                <Button Content="+ Reload Macro (T → X, Y)" Command="{Binding AddComboPresetCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                            </StackPanel>
+                <!-- Advanced Tab 5: Combos & Chords -->
+                <TabItem Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 9,1 L 3,9 H 8 L 7,15 L 13,7 H 8 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Combos &amp; Chords" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="1*"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="1*"/>
+                        </Grid.RowDefinitions>
 
-                            <DataGrid Grid.Row="1"
-                                      ItemsSource="{Binding Combos}"
-                                      SelectedItem="{Binding SelectedCombo}"
-                                      ColumnHeaderStyle="{StaticResource MappingsColumnHeaderStyle}"
-                                      AutoGenerateColumns="False"
-                                      CanUserAddRows="False"
-                                      Background="#11151E" Foreground="#F1F5F9"
-                                      RowBackground="#151A24" AlternatingRowBackground="#19202C"
-                                      BorderBrush="#2A3142" BorderThickness="1">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Combo Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="1.3*"/>
-                                    <DataGridTemplateColumn Header="Trigger Key/Btn" Width="1.1*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.InputSourceOptions, Source={StaticResource VmProxy}}"
-                                                          DisplayMemberPath="DisplayName"
-                                                          SelectedItem="{Binding Trigger, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          Margin="3,3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridCheckBoxColumn Header="Chord (Simultaneous)" Binding="{Binding SimultaneousChord, UpdateSourceTrigger=PropertyChanged}" Width="130"/>
-                                    <DataGridCheckBoxColumn Header="Suppress" Binding="{Binding SuppressOriginal, UpdateSourceTrigger=PropertyChanged}" Width="75"/>
-                                    <DataGridTemplateColumn Header="Remove" Width="85">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Button Content="Remove"
-                                                        Command="{Binding Data.RemoveComboCommand, Source={StaticResource VmProxy}}"
-                                                        CommandParameter="{Binding}"
-                                                        Style="{StaticResource ModernButtonStyle}" Padding="6,3" Margin="3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="+ New Combo" Command="{Binding AddComboCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
+                            <Button Content="+ Ultimate Chord (F → LB+RB)" Command="{Binding AddChordPresetCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
+                            <Button Content="+ Reload Macro (T → X, Y)" Command="{Binding AddComboPresetCommand}" Style="{StaticResource ModernButtonStyle}"/>
+                        </StackPanel>
 
-                            <Border Grid.Row="3" Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="10">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
-                                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                                        <Button DockPanel.Dock="Right" Content="+ Add Step" Command="{Binding AddComboStepCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                                        <TextBlock Text="Selected Combo / Chord Output Steps" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding Combos}"
+                                  SelectedItem="{Binding SelectedCombo}"
+                                  Style="{StaticResource StudioDataGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Combo Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="1.3*"/>
+                                <DataGridTemplateColumn Header="Trigger Key/Btn" Width="1.1*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding Data.InputSourceOptions, Source={StaticResource VmProxy}}"
+                                                      DisplayMemberPath="DisplayName"
+                                                      SelectedItem="{Binding Trigger, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Margin="3,3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridCheckBoxColumn Header="Chord (Simultaneous)" Binding="{Binding SimultaneousChord, UpdateSourceTrigger=PropertyChanged}" Width="136">
+                                    <DataGridCheckBoxColumn.ElementStyle>
+                                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridCheckBoxColumn.ElementStyle>
+                                </DataGridCheckBoxColumn>
+                                <DataGridCheckBoxColumn Header="Suppress" Binding="{Binding SuppressOriginal, UpdateSourceTrigger=PropertyChanged}" Width="75">
+                                    <DataGridCheckBoxColumn.ElementStyle>
+                                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridCheckBoxColumn.ElementStyle>
+                                </DataGridCheckBoxColumn>
+                                <DataGridTemplateColumn Header="Remove" Width="88">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Remove"
+                                                    Command="{Binding Data.RemoveComboCommand, Source={StaticResource VmProxy}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource DangerGhostButtonStyle}" Margin="3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Row="3" Style="{StaticResource SettingsGroupBorderStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Content="+ Add Step" Command="{Binding AddComboStepCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                                    <TextBlock Text="Selected Combo / Chord Output Steps" Style="{StaticResource SectionHeaderStyle}" Foreground="{StaticResource AccentAmberBrightBrush}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <DataGrid Grid.Row="1"
+                                          ItemsSource="{Binding SelectedComboSteps}"
+                                          Style="{StaticResource StudioDataGridStyle}">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Gamepad Output" Width="1.4*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
+                                                              SelectedValuePath="Target"
+                                                              DisplayMemberPath="Label"
+                                                              SelectedValue="{Binding Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              Margin="3,3"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Hold (ms)" Binding="{Binding HoldMs, UpdateSourceTrigger=PropertyChanged}" Width="84"/>
+                                        <DataGridTextColumn Header="Delay After (ms)" Binding="{Binding DelayAfterMs, UpdateSourceTrigger=PropertyChanged}" Width="114"/>
+                                        <DataGridTemplateColumn Header="Remove" Width="88">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="Remove"
+                                                            Command="{Binding Data.RemoveComboStepCommand, Source={StaticResource VmProxy}}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource DangerGhostButtonStyle}" Margin="3"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- Advanced Tab 6: Physical Controller Input -->
+                <TabItem Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 1,8 H 15 M 10,3 L 15,8 L 10,13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Controller Input" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                        <StackPanel>
+                            <!-- Controller -> KBM -->
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Content="+ Add Pad → Key" Command="{Binding AddPadToKbmCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                                        <TextBlock Text="Physical Controller → Keyboard &amp; Mouse" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center"/>
                                     </DockPanel>
-                                    <DataGrid Grid.Row="1"
-                                              ItemsSource="{Binding SelectedComboSteps}"
-                                              ColumnHeaderStyle="{StaticResource MappingsColumnHeaderStyle}"
-                                              AutoGenerateColumns="False"
-                                              CanUserAddRows="False"
-                                              Background="#0D1118" Foreground="#F1F5F9"
-                                              RowBackground="#151A24" AlternatingRowBackground="#19202C"
-                                              BorderBrush="#2A3142" BorderThickness="1">
+                                    <WrapPanel Margin="0,0,0,10">
+                                        <CheckBox Content="Stick → Mouse Cursor" IsChecked="{Binding StickToMouseEnabled}" Margin="0,0,16,4"/>
+                                        <CheckBox Content="Left Stick → WASD" IsChecked="{Binding LeftStickToWasd}" Margin="0,0,16,4"/>
+                                        <TextBlock Text="Mouse Stick:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <ComboBox Width="118" ItemsSource="{Binding StickTargets}" SelectedItem="{Binding PadMouseStick}" Margin="0,0,14,0"/>
+                                        <TextBlock Text="Speed:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Slider Width="110" Minimum="3" Maximum="35" Value="{Binding PadMouseSpeed}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding PadMouseSpeed, StringFormat=F1}" FontFamily="{StaticResource MonoFontFamily}" VerticalAlignment="Center"/>
+                                    </WrapPanel>
+                                    <DataGrid ItemsSource="{Binding PadToKbmBindings}"
+                                              Style="{StaticResource StudioDataGridStyle}"
+                                              MaxHeight="195">
                                         <DataGrid.Columns>
-                                            <DataGridTemplateColumn Header="Gamepad Output" Width="1.4*">
+                                            <DataGridTemplateColumn Header="Physical Controller Button" Width="1.2*">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
-                                                                  SelectedValuePath="Target"
-                                                                  DisplayMemberPath="Label"
-                                                                  SelectedValue="{Binding Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                  Margin="3,3"/>
+                                                                  SelectedValuePath="Target" DisplayMemberPath="Label"
+                                                                  SelectedValue="{Binding PhysicalButton, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
-                                            <DataGridTextColumn Header="Hold (ms)" Binding="{Binding HoldMs, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
-                                            <DataGridTextColumn Header="Delay After (ms)" Binding="{Binding DelayAfterMs, UpdateSourceTrigger=PropertyChanged}" Width="110"/>
-                                            <DataGridTemplateColumn Header="Remove" Width="85">
+                                            <DataGridTemplateColumn Header="Windows Key / Mouse Output" Width="1.3*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding Data.InputSourceOptions, Source={StaticResource VmProxy}}"
+                                                                  DisplayMemberPath="DisplayName"
+                                                                  SelectedItem="{Binding Output, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Remove" Width="88">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <Button Content="Remove"
-                                                                Command="{Binding Data.RemoveComboStepCommand, Source={StaticResource VmProxy}}"
-                                                                CommandParameter="{Binding}"
-                                                                Style="{StaticResource ModernButtonStyle}" Padding="6,3" Margin="3"/>
+                                                                Command="{Binding Data.RemovePadToKbmCommand, Source={StaticResource VmProxy}}"
+                                                                CommandParameter="{Binding}" Style="{StaticResource DangerGhostButtonStyle}" Margin="3"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Controller -> Virtual Pad -->
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Content="+ Add Button Swap" Command="{Binding AddPadOverrideCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                                        <TextBlock Text="Physical Controller → Virtual Pad (Curves &amp; Rumble)" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <WrapPanel Margin="0,0,0,10">
+                                        <CheckBox Content="Forward Rumble / Vibration" IsChecked="{Binding ForwardRumble}" Margin="0,0,16,4"/>
+                                        <TextBlock Text="Stick Deadzone:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Slider Width="100" Minimum="0" Maximum="0.4" TickFrequency="0.02" Value="{Binding PadToPadDeadzone}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding PadToPadDeadzone, StringFormat=F2}" FontFamily="{StaticResource MonoFontFamily}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <TextBlock Text="Curve:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Slider Width="100" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" Value="{Binding PadToPadCurve}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding PadToPadCurve, StringFormat=F2}" FontFamily="{StaticResource MonoFontFamily}" VerticalAlignment="Center"/>
+                                    </WrapPanel>
+                                    <DataGrid ItemsSource="{Binding PadToPadOverrides}"
+                                              Style="{StaticResource StudioDataGridStyle}"
+                                              MaxHeight="140">
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Header="Source Physical Button" Width="1.2*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
+                                                                  SelectedValuePath="Target" DisplayMemberPath="Label"
+                                                                  SelectedValue="{Binding SourceButton, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Output Virtual Button" Width="1.2*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
+                                                                  SelectedValuePath="Target" DisplayMemberPath="Label"
+                                                                  SelectedValue="{Binding TargetButton, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Remove" Width="88">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="Remove"
+                                                                Command="{Binding Data.RemovePadOverrideCommand, Source={StaticResource VmProxy}}"
+                                                                CommandParameter="{Binding}" Style="{StaticResource DangerGhostButtonStyle}" Margin="3"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Gyro Aiming -->
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="DualSense / DualShock Gyroscope Aiming" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <CheckBox Content="Enable Gyro Aim" IsChecked="{Binding GyroEnabled}" FontWeight="SemiBold" Margin="0,0,14,4"/>
+                                        <TextBlock Text="When:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <ComboBox Width="138" ItemsSource="{Binding GyroActivationModes}" SelectedItem="{Binding GyroActivation}" Margin="0,0,12,0"/>
+                                        <TextBlock Text="Output:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <ComboBox Width="122" ItemsSource="{Binding GyroOutputModes}" SelectedItem="{Binding GyroOutput}"/>
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <TextBlock Text="Sens X:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Slider Width="95" Minimum="0.2" Maximum="3.0" Value="{Binding GyroSensitivityX}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Sens Y:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Slider Width="95" Minimum="0.2" Maximum="3.0" Value="{Binding GyroSensitivityY}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <CheckBox Content="Invert X" IsChecked="{Binding GyroInvertX}" Margin="0,0,10,0"/>
+                                        <CheckBox Content="Invert Y" IsChecked="{Binding GyroInvertY}"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Advanced Tab 7: Radial Menu -->
+                <TabItem Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 8,1 A 7,7 0 1 0 8,15 A 7,7 0 1 0 8,1 Z M 8,5 A 3,3 0 1 0 8,11 A 3,3 0 1 0 8,5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Radial Menu" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Test Wheel" Command="{Binding PreviewRadialMenuCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0"/>
+                                    <Button Content="+ Add Slice" Command="{Binding AddRadialSliceCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox Content="Enable Radial Menu" IsChecked="{Binding RadialMenuEnabled}" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                                    <TextBlock Text="Hold Trigger:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <ComboBox Width="168"
+                                              ItemsSource="{Binding InputSourceOptions}"
+                                              DisplayMemberPath="DisplayName"
+                                              SelectedItem="{Binding RadialTriggerSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding RadialSlices}"
+                                  Style="{StaticResource StudioDataGridStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Slice Label" Binding="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Width="1.2*"/>
+                                <DataGridTemplateColumn Header="Gamepad Output" Width="1.3*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
+                                                      SelectedValuePath="Target" DisplayMemberPath="Label"
+                                                      SelectedValue="{Binding Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Pulse (ms)" Binding="{Binding HoldMs, UpdateSourceTrigger=PropertyChanged}" Width="88"/>
+                                <DataGridTemplateColumn Header="Remove" Width="88">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Remove"
+                                                    Command="{Binding Data.RemoveRadialSliceCommand, Source={StaticResource VmProxy}}"
+                                                    CommandParameter="{Binding}" Style="{StaticResource DangerGhostButtonStyle}" Margin="3"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <!-- Advanced Tab 8: Multi-Device Selection -->
+                <TabItem Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M 5,2 V 6 M 11,2 V 6 M 3,6 H 13 V 9 C 13,11.5 11,13 8,13 C 5,13 3,11.5 3,9 Z M 8,13 V 15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <TextBlock Text="Devices" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <Button DockPanel.Dock="Right" Content="Refresh Devices" Command="{Binding RefreshDevicesCommand}" Style="{StaticResource CompactButtonStyle}"/>
+                                        <TextBlock Text="Multi-Device Selection (Keyboard, Mouse &amp; Controller)" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="If you have multiple keyboards, mice, or controllers plugged in, pick which hardware device drives this profile or click Detect and press/move that device."
+                                               TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="165"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="90"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="42"/>
+                                        <RowDefinition Height="42"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Active Keyboard" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1"
+                                              ItemsSource="{Binding Keyboards}"
+                                              SelectedValuePath="DeviceId"
+                                              DisplayMemberPath="DisplayName"
+                                              SelectedValue="{Binding SelectedKeyboardId, Mode=TwoWay}"
+                                              VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Grid.Row="0" Grid.Column="2" Content="Detect" Command="{Binding DetectKeyboardCommand}" Style="{StaticResource CompactButtonStyle}" VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Active Mouse" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1"
+                                              ItemsSource="{Binding Mice}"
+                                              SelectedValuePath="DeviceId"
+                                              DisplayMemberPath="DisplayName"
+                                              SelectedValue="{Binding SelectedMouseId, Mode=TwoWay}"
+                                              VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Grid.Row="1" Grid.Column="2" Content="Detect" Command="{Binding DetectMouseCommand}" Style="{StaticResource CompactButtonStyle}" VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
-                        </Grid>
-                    </TabItem>
 
-                    <!-- Advanced Tab 6: Physical Controller Input (Pad -> KBM, Pad -> Pad, Gyro) -->
-                    <TabItem Header="Controller Input"
-                             Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
-                            <StackPanel>
-                                <!-- Controller -> KBM -->
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Content="+ Add Pad → Key" Command="{Binding AddPadToKbmCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                                            <TextBlock Text="Physical Controller → Keyboard &amp; Mouse" FontSize="14" FontWeight="Bold" Foreground="#22C55E" VerticalAlignment="Center"/>
-                                        </DockPanel>
-                                        <WrapPanel Margin="0,0,0,8">
-                                            <CheckBox Content="Stick → Mouse Cursor" IsChecked="{Binding StickToMouseEnabled}" Margin="0,0,16,4"/>
-                                            <CheckBox Content="Left Stick → WASD" IsChecked="{Binding LeftStickToWasd}" Margin="0,0,16,4"/>
-                                            <TextBlock Text="Mouse Stick:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <ComboBox Width="115" ItemsSource="{Binding StickTargets}" SelectedItem="{Binding PadMouseStick}" Margin="0,0,14,0"/>
-                                            <TextBlock Text="Speed:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Slider Width="110" Minimum="3" Maximum="35" Value="{Binding PadMouseSpeed}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding PadMouseSpeed, StringFormat=F1}" FontFamily="Consolas" VerticalAlignment="Center"/>
-                                        </WrapPanel>
-                                        <DataGrid ItemsSource="{Binding PadToKbmBindings}"
-                                                  ColumnHeaderStyle="{StaticResource MappingsColumnHeaderStyle}"
-                                                  AutoGenerateColumns="False" CanUserAddRows="False" MaxHeight="190"
-                                                  Background="#0D1118" Foreground="#F1F5F9"
-                                                  RowBackground="#151A24" AlternatingRowBackground="#19202C"
-                                                  BorderBrush="#2A3142" BorderThickness="1">
-                                            <DataGrid.Columns>
-                                                <DataGridTemplateColumn Header="Physical Controller Button" Width="1.2*">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
-                                                                      SelectedValuePath="Target" DisplayMemberPath="Label"
-                                                                      SelectedValue="{Binding PhysicalButton, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="Windows Key / Mouse Output" Width="1.3*">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <ComboBox ItemsSource="{Binding Data.InputSourceOptions, Source={StaticResource VmProxy}}"
-                                                                      DisplayMemberPath="DisplayName"
-                                                                      SelectedItem="{Binding Output, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="Remove" Width="85">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <Button Content="Remove"
-                                                                    Command="{Binding Data.RemovePadToKbmCommand, Source={StaticResource VmProxy}}"
-                                                                    CommandParameter="{Binding}" Style="{StaticResource ModernButtonStyle}" Padding="6,3" Margin="3"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
-                                    </StackPanel>
-                                </Border>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="165"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="90"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="42"/>
+                                        <RowDefinition Height="42"/>
+                                    </Grid.RowDefinitions>
 
-                                <!-- Controller -> Virtual Pad -->
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Content="+ Add Button Swap" Command="{Binding AddPadOverrideCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                                            <TextBlock Text="Physical Controller → Virtual Pad (Curves &amp; Rumble)" FontSize="14" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                        </DockPanel>
-                                        <WrapPanel Margin="0,0,0,8">
-                                            <CheckBox Content="Forward Rumble / Vibration" IsChecked="{Binding ForwardRumble}" Margin="0,0,16,4"/>
-                                            <TextBlock Text="Stick Deadzone:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Slider Width="100" Minimum="0" Maximum="0.4" TickFrequency="0.02" Value="{Binding PadToPadDeadzone}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding PadToPadDeadzone, StringFormat=F2}" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                            <TextBlock Text="Curve:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Slider Width="100" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" Value="{Binding PadToPadCurve}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding PadToPadCurve, StringFormat=F2}" FontFamily="Consolas" VerticalAlignment="Center"/>
-                                        </WrapPanel>
-                                        <DataGrid ItemsSource="{Binding PadToPadOverrides}"
-                                                  ColumnHeaderStyle="{StaticResource MappingsColumnHeaderStyle}"
-                                                  AutoGenerateColumns="False" CanUserAddRows="False" MaxHeight="135"
-                                                  Background="#0D1118" Foreground="#F1F5F9"
-                                                  RowBackground="#151A24" AlternatingRowBackground="#19202C"
-                                                  BorderBrush="#2A3142" BorderThickness="1">
-                                            <DataGrid.Columns>
-                                                <DataGridTemplateColumn Header="Source Physical Button" Width="1.2*">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
-                                                                      SelectedValuePath="Target" DisplayMemberPath="Label"
-                                                                      SelectedValue="{Binding SourceButton, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="Output Virtual Button" Width="1.2*">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
-                                                                      SelectedValuePath="Target" DisplayMemberPath="Label"
-                                                                      SelectedValue="{Binding TargetButton, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="Remove" Width="85">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <Button Content="Remove"
-                                                                    Command="{Binding Data.RemovePadOverrideCommand, Source={StaticResource VmProxy}}"
-                                                                    CommandParameter="{Binding}" Style="{StaticResource ModernButtonStyle}" Padding="6,3" Margin="3"/>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
-                                    </StackPanel>
-                                </Border>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="XInput Controller Slot" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1"
+                                              ItemsSource="{Binding XInputSlots}"
+                                              SelectedValuePath="SlotIndex"
+                                              DisplayMemberPath="Label"
+                                              SelectedValue="{Binding SelectedXInputSlot, Mode=TwoWay}"
+                                              VerticalAlignment="Center" Margin="0,0,8,0"/>
 
-                                <!-- Gyro Aiming -->
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock Text="DualSense / DualShock Gyroscope Aiming" FontSize="14" FontWeight="Bold" Margin="0,0,0,6"/>
-                                        <WrapPanel Margin="0,0,0,8">
-                                            <CheckBox Content="Enable Gyro Aim" IsChecked="{Binding GyroEnabled}" FontWeight="SemiBold" Margin="0,0,14,4"/>
-                                            <TextBlock Text="When:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <ComboBox Width="135" ItemsSource="{Binding GyroActivationModes}" SelectedItem="{Binding GyroActivation}" Margin="0,0,12,0"/>
-                                            <TextBlock Text="Output:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <ComboBox Width="120" ItemsSource="{Binding GyroOutputModes}" SelectedItem="{Binding GyroOutput}"/>
-                                        </WrapPanel>
-                                        <WrapPanel>
-                                            <TextBlock Text="Sens X:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Slider Width="95" Minimum="0.2" Maximum="3.0" Value="{Binding GyroSensitivityX}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                            <TextBlock Text="Sens Y:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Slider Width="95" Minimum="0.2" Maximum="3.0" Value="{Binding GyroSensitivityY}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                            <CheckBox Content="Invert X" IsChecked="{Binding GyroInvertX}" Margin="0,0,10,0"/>
-                                            <CheckBox Content="Invert Y" IsChecked="{Binding GyroInvertY}"/>
-                                        </WrapPanel>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
-
-                    <!-- Advanced Tab 7: Radial Menu -->
-                    <TabItem Header="Radial Menu"
-                             Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
-                        <Grid Margin="0,10,0,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <Border Grid.Row="0" Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                        <Button Content="Test Wheel" Command="{Binding PreviewRadialMenuCommand}" Style="{StaticResource ModernButtonStyle}" Margin="0,0,6,0"/>
-                                        <Button Content="+ Add Slice" Command="{Binding AddRadialSliceCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <CheckBox Content="Enable Radial Menu" IsChecked="{Binding RadialMenuEnabled}" FontWeight="Bold" Margin="0,0,14,0"/>
-                                        <TextBlock Text="Hold Trigger:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                        <ComboBox Width="165"
-                                                  ItemsSource="{Binding InputSourceOptions}"
-                                                  DisplayMemberPath="DisplayName"
-                                                  SelectedItem="{Binding RadialTriggerSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </StackPanel>
-                                </DockPanel>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="HID Gyro Controller" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1"
+                                              ItemsSource="{Binding HidGamepads}"
+                                              SelectedValuePath="DeviceId"
+                                              DisplayMemberPath="DisplayName"
+                                              SelectedValue="{Binding SelectedHidGamepadId, Mode=TwoWay}"
+                                              VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Grid.Row="1" Grid.Column="2" Content="Detect" Command="{Binding DetectHidGamepadCommand}" Style="{StaticResource CompactButtonStyle}" VerticalAlignment="Center"/>
+                                </Grid>
                             </Border>
 
-                            <DataGrid Grid.Row="1"
-                                      ItemsSource="{Binding RadialSlices}"
-                                      ColumnHeaderStyle="{StaticResource MappingsColumnHeaderStyle}"
-                                      AutoGenerateColumns="False" CanUserAddRows="False"
-                                      Background="#11151E" Foreground="#F1F5F9"
-                                      RowBackground="#151A24" AlternatingRowBackground="#19202C"
-                                      BorderBrush="#2A3142" BorderThickness="1">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Slice Label" Binding="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Width="1.2*"/>
-                                    <DataGridTemplateColumn Header="Gamepad Output" Width="1.3*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.TargetOptions, Source={StaticResource VmProxy}}"
-                                                          SelectedValuePath="Target" DisplayMemberPath="Label"
-                                                          SelectedValue="{Binding Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Pulse (ms)" Binding="{Binding HoldMs, UpdateSourceTrigger=PropertyChanged}" Width="85"/>
-                                    <DataGridTemplateColumn Header="Remove" Width="85">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Button Content="Remove"
-                                                        Command="{Binding Data.RemoveRadialSliceCommand, Source={StaticResource VmProxy}}"
-                                                        CommandParameter="{Binding}" Style="{StaticResource ModernButtonStyle}" Padding="6,3" Margin="3"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
-                    </TabItem>
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}">
+                                <TextBlock Text="Note (Zero-Driver Mode): Only your selected keyboard/mouse/controller triggers the virtual gamepad or cursor. If 'Suppress' is enabled on a key or mouse move, Windows low-level hooks block that key/move globally across all keyboards/mice—turn Suppress off if you want to type normally on a second keyboard at the same time."
+                                           TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
 
-                    <!-- Advanced Tab 8: Multi-Device Selection -->
-                    <TabItem Header="Devices"
-                             Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
-                            <StackPanel>
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Content="Refresh Devices" Command="{Binding RefreshDevicesCommand}" Style="{StaticResource ModernButtonStyle}"/>
-                                            <TextBlock Text="Multi-Device Selection (Keyboard, Mouse &amp; Controller)" FontSize="14" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                        </DockPanel>
-                                        <TextBlock Text="If you have multiple keyboards, mice, or controllers plugged in, pick which hardware device drives this profile or click Detect and press/move that device."
-                                                   TextWrapping="Wrap" Foreground="#94A3B8" FontSize="12"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Keyboard & Mouse Selection -->
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="165"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="90"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="42"/>
-                                            <RowDefinition Height="42"/>
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Active Keyboard" VerticalAlignment="Center" Foreground="#CBD5E1" FontWeight="SemiBold"/>
-                                        <ComboBox Grid.Row="0" Grid.Column="1"
-                                                  ItemsSource="{Binding Keyboards}"
-                                                  SelectedValuePath="DeviceId"
-                                                  DisplayMemberPath="DisplayName"
-                                                  SelectedValue="{Binding SelectedKeyboardId, Mode=TwoWay}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <Button Grid.Row="0" Grid.Column="2" Content="Detect" Command="{Binding DetectKeyboardCommand}" Style="{StaticResource ModernButtonStyle}" VerticalAlignment="Center"/>
-
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Active Mouse" VerticalAlignment="Center" Foreground="#CBD5E1" FontWeight="SemiBold"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="1"
-                                                  ItemsSource="{Binding Mice}"
-                                                  SelectedValuePath="DeviceId"
-                                                  DisplayMemberPath="DisplayName"
-                                                  SelectedValue="{Binding SelectedMouseId, Mode=TwoWay}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <Button Grid.Row="1" Grid.Column="2" Content="Detect" Command="{Binding DetectMouseCommand}" Style="{StaticResource ModernButtonStyle}" VerticalAlignment="Center"/>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Controller Selection -->
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="165"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="90"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="42"/>
-                                            <RowDefinition Height="42"/>
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="XInput Controller Slot" VerticalAlignment="Center" Foreground="#CBD5E1" FontWeight="SemiBold"/>
-                                        <ComboBox Grid.Row="0" Grid.Column="1"
-                                                  ItemsSource="{Binding XInputSlots}"
-                                                  SelectedValuePath="SlotIndex"
-                                                  DisplayMemberPath="Label"
-                                                  SelectedValue="{Binding SelectedXInputSlot, Mode=TwoWay}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="HID Gyro Controller" VerticalAlignment="Center" Foreground="#CBD5E1" FontWeight="SemiBold"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="1"
-                                                  ItemsSource="{Binding HidGamepads}"
-                                                  SelectedValuePath="DeviceId"
-                                                  DisplayMemberPath="DisplayName"
-                                                  SelectedValue="{Binding SelectedHidGamepadId, Mode=TwoWay}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <Button Grid.Row="1" Grid.Column="2" Content="Detect" Command="{Binding DetectHidGamepadCommand}" Style="{StaticResource ModernButtonStyle}" VerticalAlignment="Center"/>
-                                    </Grid>
-                                </Border>
-
-                                <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="12">
-                                    <TextBlock Text="Note (Zero-Driver Mode): Only your selected keyboard/mouse/controller triggers the virtual gamepad or cursor. If 'Suppress' is enabled on a key or mouse move, Windows low-level hooks block that key/move globally across all keyboards/mice—turn Suppress off if you want to type normally on a second keyboard at the same time."
-                                               TextWrapping="Wrap" Foreground="#94A3B8" FontSize="11.5"/>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
-                </TabControl>
-            </Border>
-
-            <!-- Right Column: Live Virtual Controller Monitor -->
-            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <!-- Right Column: Live Virtual Telemetry Deck -->
+            <Border Grid.Column="1"
+                    Background="{StaticResource BgRailBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1,0,0,0"
+                    Padding="14">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -1022,40 +1054,44 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
+                    <!-- Telemetry Header -->
                     <DockPanel Grid.Row="0" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Border Background="#1E3A5F" CornerRadius="10" Padding="8,3" Margin="0,0,6,0"
+                            <Border Background="#2A2214" BorderBrush="{StaticResource AccentAmberBrush}" BorderThickness="1" CornerRadius="10" Padding="7,2" Margin="0,0,5,0"
                                     Visibility="{Binding IsAdsActive, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="ADS" FontSize="10" FontWeight="Bold" Foreground="#38BDF8"/>
+                                <TextBlock Text="ADS" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentAmberBrightBrush}"/>
                             </Border>
-                            <Border Background="#3B2A14" CornerRadius="10" Padding="8,3" Margin="0,0,6,0"
+                            <Border Background="#2A2214" BorderBrush="{StaticResource AccentAmberBrush}" BorderThickness="1" CornerRadius="10" Padding="7,2" Margin="0,0,5,0"
                                     Visibility="{Binding IsShiftLayerActive, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="SHIFT" FontSize="10" FontWeight="Bold" Foreground="#FBBF24"/>
+                                <TextBlock Text="SHIFT" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentAmberBrightBrush}"/>
                             </Border>
-                            <Border CornerRadius="12" Padding="10,4">
+                            <Border CornerRadius="10" Padding="9,3" BorderThickness="1">
                                 <Border.Style>
                                     <Style TargetType="Border">
-                                        <Setter Property="Background" Value="#1E293B"/>
+                                        <Setter Property="Background" Value="{StaticResource BgElevatedBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                <Setter Property="Background" Value="#14532D"/>
+                                                <Setter Property="Background" Value="#0A291E"/>
+                                                <Setter Property="BorderBrush" Value="#10B981"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding IsPausedByFocus}" Value="True">
-                                                <Setter Property="Background" Value="#78350F"/>
+                                                <Setter Property="Background" Value="#2A1D0D"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentAmberBrush}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBlock Text="{Binding MonitorStateLabel}" FontSize="11" FontWeight="Bold">
+                                <TextBlock Text="{Binding MonitorStateLabel}" FontSize="10" FontWeight="Bold">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="#94A3B8"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                    <Setter Property="Foreground" Value="#4ADE80"/>
+                                                    <Setter Property="Foreground" Value="#34D399"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsPausedByFocus}" Value="True">
-                                                    <Setter Property="Foreground" Value="#FCD34D"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource AccentAmberBrightBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -1064,53 +1100,71 @@
                             </Border>
                         </StackPanel>
 
-                        <TextBlock Text="Live Virtual Controller" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Text="LIVE TELEMETRY" Style="{StaticResource EyebrowLabelStyle}" VerticalAlignment="Center"/>
                     </DockPanel>
 
-                    <Grid Grid.Row="1" Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- Dual Stick Vector Gauges -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BgCanvasBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="6,10"
+                            Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <controls:StickVisualizer Grid.Column="0"
-                                                  Title="LEFT STICK (MOVE)"
-                                                  StickX="{Binding LeftStickX}"
-                                                  StickY="{Binding LeftStickY}"
-                                                  AntiDeadzone="0"
-                                                  DeadzoneShape="{Binding MouseDeadzoneShape}">
-                            <controls:StickVisualizer.Style>
-                                <Style TargetType="controls:StickVisualizer">
-                                    <Setter Property="AccentBrush" Value="{StaticResource XboxAccentBrush}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsPlayStationMode}" Value="True">
-                                            <Setter Property="AccentBrush" Value="{StaticResource PsAccentBrush}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </controls:StickVisualizer.Style>
-                        </controls:StickVisualizer>
+                            <controls:StickVisualizer Grid.Column="0"
+                                                      Width="138" Height="170"
+                                                      Title="LEFT STICK"
+                                                      StickX="{Binding LeftStickX}"
+                                                      StickY="{Binding LeftStickY}"
+                                                      AntiDeadzone="0"
+                                                      DeadzoneShape="{Binding MouseDeadzoneShape}">
+                                <controls:StickVisualizer.Style>
+                                    <Style TargetType="controls:StickVisualizer">
+                                        <Setter Property="AccentBrush" Value="{StaticResource AccentXboxBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayStationMode}" Value="True">
+                                                <Setter Property="AccentBrush" Value="{StaticResource AccentPsBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </controls:StickVisualizer.Style>
+                            </controls:StickVisualizer>
 
-                        <controls:StickVisualizer Grid.Column="1"
-                                                  Title="RIGHT STICK (AIM)"
-                                                  StickX="{Binding RightStickX}"
-                                                  StickY="{Binding RightStickY}"
-                                                  AntiDeadzone="{Binding MouseAntiDeadzone}"
-                                                  DeadzoneShape="{Binding MouseDeadzoneShape}">
-                            <controls:StickVisualizer.Style>
-                                <Style TargetType="controls:StickVisualizer">
-                                    <Setter Property="AccentBrush" Value="{StaticResource XboxAccentBrush}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsPlayStationMode}" Value="True">
-                                            <Setter Property="AccentBrush" Value="{StaticResource PsAccentBrush}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </controls:StickVisualizer.Style>
-                        </controls:StickVisualizer>
-                    </Grid>
+                            <controls:StickVisualizer Grid.Column="1"
+                                                      Width="138" Height="170"
+                                                      Title="RIGHT STICK"
+                                                      StickX="{Binding RightStickX}"
+                                                      StickY="{Binding RightStickY}"
+                                                      AntiDeadzone="{Binding MouseAntiDeadzone}"
+                                                      DeadzoneShape="{Binding MouseDeadzoneShape}">
+                                <controls:StickVisualizer.Style>
+                                    <Style TargetType="controls:StickVisualizer">
+                                        <Setter Property="AccentBrush" Value="{StaticResource AccentXboxBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayStationMode}" Value="True">
+                                                <Setter Property="AccentBrush" Value="{StaticResource AccentPsBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </controls:StickVisualizer.Style>
+                            </controls:StickVisualizer>
+                        </Grid>
+                    </Border>
 
-                    <Border Grid.Row="2" Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                    <!-- Analog Trigger Meters -->
+                    <Border Grid.Row="2"
+                            Background="{StaticResource BgCanvasBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,9"
+                            Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -1119,50 +1173,68 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="LT / L2" FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding LeftTrigger}" FontSize="11" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                                <DockPanel Margin="0,0,0,5">
+                                    <TextBlock Text="LT / L2" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding LeftTrigger}" FontSize="10.5" FontFamily="{StaticResource MonoFontFamily}" HorizontalAlignment="Right" Foreground="{StaticResource TextPrimaryBrush}"/>
                                 </DockPanel>
-                                <ProgressBar Minimum="0" Maximum="255" Value="{Binding LeftTrigger, Mode=OneWay}" Height="8" Background="#1E293B" Foreground="#38BDF8" BorderThickness="0"/>
+                                <ProgressBar Minimum="0" Maximum="255" Value="{Binding LeftTrigger, Mode=OneWay}" Foreground="{StaticResource AccentAmberBrush}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="RT / R2" FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding RightTrigger}" FontSize="11" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                                <DockPanel Margin="0,0,0,5">
+                                    <TextBlock Text="RT / R2" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding RightTrigger}" FontSize="10.5" FontFamily="{StaticResource MonoFontFamily}" HorizontalAlignment="Right" Foreground="{StaticResource TextPrimaryBrush}"/>
                                 </DockPanel>
-                                <ProgressBar Minimum="0" Maximum="255" Value="{Binding RightTrigger, Mode=OneWay}" Height="8" Background="#1E293B" Foreground="#22C55E" BorderThickness="0"/>
+                                <ProgressBar Minimum="0" Maximum="255" Value="{Binding RightTrigger, Mode=OneWay}" Foreground="{StaticResource AccentXboxBrush}"/>
                             </StackPanel>
                         </Grid>
                     </Border>
 
-                    <Border Grid.Row="3" Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                    <!-- Active Outputs Readout -->
+                    <Border Grid.Row="3"
+                            Background="{StaticResource BgCanvasBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8"
+                            Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="ACTIVE OUTPUTS" FontSize="10" Foreground="#94A3B8" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding ActiveButtonsSummary}" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" TextWrapping="Wrap"/>
+                            <TextBlock Text="ACTIVE OUTPUTS" Style="{StaticResource EyebrowLabelStyle}" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding ActiveButtonsSummary}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="4" Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="10">
+                    <!-- Monospace Event Stream -->
+                    <Border Grid.Row="4"
+                            Background="{StaticResource BgCanvasBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="EVENT LOG" FontSize="10" Foreground="#94A3B8" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBlock DockPanel.Dock="Top" Text="EVENT LOG" Style="{StaticResource EyebrowLabelStyle}" Margin="0,0,0,6"/>
                             <ListBox ItemsSource="{Binding ActivityLog}"
                                      Background="Transparent"
                                      BorderThickness="0"
-                                     Foreground="#CBD5E1"
-                                     FontFamily="Consolas"
-                                     FontSize="11"/>
+                                     Foreground="{StaticResource TextSecondaryBrush}"
+                                     FontFamily="{StaticResource MonoFontFamily}"
+                                     FontSize="10.5"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
                         </DockPanel>
                     </Border>
                 </Grid>
             </Border>
         </Grid>
 
-        <!-- Footer Status Bar -->
-        <Border Grid.Row="3" Margin="0,10,0,0" Padding="4,2">
+        <!-- Row 3: Footer Status Strip -->
+        <Border Grid.Row="3"
+                Background="{StaticResource BgCanvasBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,6">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding DriverStatusText}" Foreground="#94A3B8" FontSize="11"/>
-                <TextBlock Text="{Binding StatusMessage}" Foreground="#CBD5E1" FontSize="11" FontWeight="SemiBold"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding DriverStatusText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold"/>
             </DockPanel>
         </Border>
     </Grid>

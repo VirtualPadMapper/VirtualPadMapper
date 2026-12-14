@@ -33,7 +33,7 @@ public partial class HudOverlayWindow : Window
 
         if (!isActive)
         {
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(0x71, 0x71, 0x7A));
             StatusTitle.Text = $"VirtualPadMapper: OFF ({profileName})";
         }
         else if (isPausedByFocus)
@@ -43,7 +43,7 @@ public partial class HudOverlayWindow : Window
         }
         else
         {
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
             StatusTitle.Text = $"VirtualPadMapper: ACTIVE [{padLabel}]";
         }
 

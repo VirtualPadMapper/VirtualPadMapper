@@ -31,6 +31,11 @@ public sealed record BindingModeOption(BindingMode Mode, string Label, string De
     public override string ToString() => Label;
 }
 
+public sealed record QuickSwitchSlotOption(int Slot, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed class ShiftModifierOption : IEquatable<ShiftModifierOption>
 {
     public InputSource? Source { get; }
@@ -53,8 +58,9 @@ public sealed class ShiftModifierOption : IEquatable<ShiftModifierOption>
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly RemapEngine _engine = new();
-    private readonly ProfileStorageService _storage = new();
+    private readonly ProfileStorageService _storage;
     private readonly SynchronizationContext? _uiContext;
+    private readonly Dictionary<RemapProfile, string> _persistedProfileNames = new(ReferenceEqualityComparer.Instance);
 
     private RemapProfile _currentProfile = RemapProfile.CreateDefaultFpsProfile();
     private MappingRowViewModel? _capturingRow;
@@ -164,6 +170,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         new(0x14, "CapsLock")
     ];
 
+    public IReadOnlyList<QuickSwitchSlotOption> QuickSwitchSlotOptions { get; } =
+    [
+        new(0, "None"),
+        new(1, "F1"),
+        new(2, "F2"),
+        new(3, "F3"),
+        new(4, "F4"),
+        new(5, "F5"),
+        new(6, "F6"),
+        new(7, "F7"),
+        new(8, "F8")
+    ];
+
     public event Action? BindingsChanged;
     public event Action? OverlayConfigChanged;
     public event Action? ProfilesListChanged;
@@ -179,6 +198,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ResetFpsDefaultsCommand { get; }
     public ICommand SaveProfileCommand { get; }
     public ICommand NewProfileCommand { get; }
+    public ICommand DuplicateProfileCommand { get; }
     public ICommand ImportProfileCommand { get; }
     public ICommand ExportProfileCommand { get; }
     public ICommand RefreshDriverCommand { get; }
@@ -206,8 +226,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand DetectMouseCommand { get; }
     public ICommand DetectHidGamepadCommand { get; }
 
-    public MainViewModel()
+    public MainViewModel() : this(null)
     {
+    }
+
+    public MainViewModel(string? profilesDirectory)
+    {
+        _storage = new ProfileStorageService(profilesDirectory);
         _uiContext = SynchronizationContext.Current;
 
         ToggleRemappingCommand = new RelayCommand(ToggleRemapping);
@@ -218,6 +243,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ResetFpsDefaultsCommand = new RelayCommand(ResetToFpsDefaults);
         SaveProfileCommand = new RelayCommand(SaveCurrentProfile);
         NewProfileCommand = new RelayCommand(CreateNewProfile);
+        DuplicateProfileCommand = new RelayCommand(DuplicateCurrentProfile);
         ImportProfileCommand = new RelayCommand(ImportProfile);
         ExportProfileCommand = new RelayCommand(ExportProfile);
         RefreshDriverCommand = new RelayCommand(RefreshDriverStatus);
@@ -252,6 +278,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         _engine.ActiveStateChanged += OnEngineActiveStateChanged;
         _engine.StateUpdated += OnEngineStateUpdated;
+        _engine.QuickSwitchHotkeyTriggered += OnQuickSwitchHotkeyTriggered;
         _engine.RadialMenuOpenRequested += () => DispatchToUi(() => RadialMenuOpenRequested?.Invoke());
         _engine.RadialMenuCloseRequested += () => DispatchToUi(() => RadialMenuCloseRequested?.Invoke());
 
@@ -293,6 +320,36 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 ProfilesListChanged?.Invoke();
                 OverlayConfigChanged?.Invoke();
             }
+        }
+    }
+
+    public int SelectedQuickSwitchSlot
+    {
+        get => _currentProfile.QuickSwitchFunctionKey ?? 0;
+        set
+        {
+            int? normalized = value is >= 1 and <= 8 ? value : null;
+            if (_currentProfile.QuickSwitchFunctionKey == normalized)
+                return;
+
+            if (normalized is int slot)
+            {
+                foreach (var other in Profiles)
+                {
+                    if (!ReferenceEquals(other, _currentProfile) && other.QuickSwitchFunctionKey == slot)
+                    {
+                        other.QuickSwitchFunctionKey = null;
+                        if (_persistedProfileNames.ContainsKey(other))
+                            _storage.SaveProfile(other);
+                    }
+                }
+            }
+
+            _currentProfile.QuickSwitchFunctionKey = normalized;
+            OnPropertyChanged();
+            SyncQuickSwitchSlots();
+            ProfilesListChanged?.Invoke();
+            OverlayConfigChanged?.Invoke();
         }
     }
 
@@ -826,11 +883,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void LoadProfiles()
     {
         Profiles.Clear();
+        _persistedProfileNames.Clear();
         foreach (var profile in _storage.LoadAllProfiles())
+        {
             Profiles.Add(profile);
+            _persistedProfileNames[profile] = profile.Name;
+        }
 
         _currentProfile = Profiles[0];
         LoadProfileIntoEditor(_currentProfile);
+        SyncQuickSwitchSlots();
         OnPropertyChanged(nameof(SelectedProfile));
         ProfilesListChanged?.Invoke();
     }
@@ -1296,7 +1358,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void SaveCurrentProfile()
     {
         SyncEngineProfile();
+
+        if (_persistedProfileNames.TryGetValue(_currentProfile, out string? oldName) &&
+            !string.Equals(oldName, _currentProfile.Name, StringComparison.OrdinalIgnoreCase) &&
+            !Profiles.Any(p => !ReferenceEquals(p, _currentProfile) && string.Equals(p.Name, oldName, StringComparison.OrdinalIgnoreCase)))
+        {
+            _storage.DeleteProfile(oldName);
+        }
+
         _storage.SaveProfile(_currentProfile);
+        _persistedProfileNames[_currentProfile] = _currentProfile.Name;
+        SyncQuickSwitchSlots();
         StatusMessage = $"Saved profile '{_currentProfile.Name}'.";
         AddLog(StatusMessage);
         ProfilesListChanged?.Invoke();
@@ -1313,9 +1385,40 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         newProfile.Name = $"{baseName} {index}";
         newProfile.ControllerType = SelectedControllerType;
         _storage.SaveProfile(newProfile);
+        _persistedProfileNames[newProfile] = newProfile.Name;
         Profiles.Add(newProfile);
         SelectedProfile = newProfile;
+        SyncQuickSwitchSlots();
         AddLog($"Created profile '{newProfile.Name}'.");
+    }
+
+    private void DuplicateCurrentProfile()
+    {
+        SyncEngineProfile();
+        string sourceName = _currentProfile.Name;
+
+        string json = ProfileStorageService.SerializeProfile(_currentProfile);
+        var clone = ProfileStorageService.DeserializeProfile(json) ?? RemapProfile.CreateDefaultFpsProfile();
+
+        string copyBase = $"{sourceName} (Copy)";
+        string candidate = copyBase;
+        int copyIndex = 2;
+        while (Profiles.Any(p => string.Equals(p.Name, candidate, StringComparison.OrdinalIgnoreCase)))
+        {
+            candidate = $"{sourceName} (Copy {copyIndex})";
+            copyIndex++;
+        }
+
+        clone.Name = candidate;
+        clone.QuickSwitchFunctionKey = null;
+
+        _storage.SaveProfile(clone);
+        _persistedProfileNames[clone] = clone.Name;
+        Profiles.Add(clone);
+        SelectedProfile = clone;
+        SyncQuickSwitchSlots();
+        StatusMessage = $"Copied profile '{sourceName}' -> '{clone.Name}'.";
+        AddLog(StatusMessage);
     }
 
     private void ImportProfile()
@@ -1332,8 +1435,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 var imported = _storage.ImportProfile(dialog.FileName);
                 _storage.SaveProfile(imported);
+                _persistedProfileNames[imported] = imported.Name;
                 Profiles.Add(imported);
                 SelectedProfile = imported;
+                SyncQuickSwitchSlots();
                 AddLog($"Imported profile '{imported.Name}'.");
             }
             catch (Exception ex)
@@ -1341,6 +1446,59 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 MessageBox.Show($"Could not import profile: {ex.Message}", "Import Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+    }
+
+    private void SyncQuickSwitchSlots()
+    {
+        _engine.SetQuickSwitchSlots(Profiles
+            .Where(p => p.QuickSwitchFunctionKey is >= 1 and <= 8)
+            .Select(p => p.QuickSwitchFunctionKey!.Value));
+    }
+
+    public bool SwitchProfileByFunctionKey(int slot)
+    {
+        var target = Profiles.FirstOrDefault(p => p.QuickSwitchFunctionKey == slot);
+        if (target is null)
+            return false;
+
+        if (!ReferenceEquals(target, _currentProfile))
+        {
+            if (IsActive)
+            {
+                bool seamlessHotSwap = _currentProfile.ControllerType == target.ControllerType &&
+                                       _currentProfile.Direction == target.Direction;
+                if (seamlessHotSwap)
+                {
+                    _currentProfile = target;
+                    LoadProfileIntoEditor(_currentProfile);
+                }
+                else
+                {
+                    _engine.Stop($"Switching to '{target.Name}'...");
+                    _currentProfile = target;
+                    LoadProfileIntoEditor(_currentProfile);
+                    _engine.Start(out _);
+                }
+            }
+            else
+            {
+                _currentProfile = target;
+                LoadProfileIntoEditor(_currentProfile);
+            }
+
+            OnPropertyChanged(nameof(SelectedProfile));
+            ProfilesListChanged?.Invoke();
+            OverlayConfigChanged?.Invoke();
+        }
+
+        StatusMessage = $"Switched to '{target.Name}' (F{slot}).";
+        AddLog(StatusMessage);
+        return true;
+    }
+
+    private void OnQuickSwitchHotkeyTriggered(int slot)
+    {
+        DispatchToUi(() => SwitchProfileByFunctionKey(slot));
     }
 
     private void ExportProfile()
@@ -1497,6 +1655,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         _engine.ActiveStateChanged -= OnEngineActiveStateChanged;
         _engine.StateUpdated -= OnEngineStateUpdated;
+        _engine.QuickSwitchHotkeyTriggered -= OnQuickSwitchHotkeyTriggered;
         _engine.Dispose();
     }
 }

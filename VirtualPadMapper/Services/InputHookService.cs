@@ -28,6 +28,8 @@ public sealed class InputHookService : IDisposable
     private volatile bool _suppressMouseMove;
     private volatile HotkeyConfig _hotkey = new();
     private volatile Dictionary<InputSource, bool> _suppressionMap = new();
+    private volatile HashSet<int> _quickSwitchVirtualKeys = [];
+    private readonly ConcurrentDictionary<int, byte> _quickSwitchDownKeys = new();
     private volatile string? _selectedKeyboardId;
     private volatile string? _selectedMouseId;
     private volatile string? _selectedHidGamepadId;
@@ -50,6 +52,7 @@ public sealed class InputHookService : IDisposable
     public event Action<int, int>? RawMouseDeltaReceived;
     public event Action<ushort, ushort, byte[]>? RawHidReportReceived;
     public event Action? ToggleHotkeyTriggered;
+    public event Action<int>? QuickSwitchHotkeyTriggered;
     public event Action<string>? EmergencyStopTriggered;
 
     public InputHookService()
@@ -100,6 +103,7 @@ public sealed class InputHookService : IDisposable
         _pressedSources.Clear();
         _pulsedUntilTick.Clear();
         _pressedRawKeys.Clear();
+        _quickSwitchDownKeys.Clear();
         _toggleLatch = false;
         _altTabPassthroughActive = false;
         _isSuspendedByFocus = false;
@@ -151,6 +155,7 @@ public sealed class InputHookService : IDisposable
         _pressedSources.Clear();
         _pulsedUntilTick.Clear();
         _pressedRawKeys.Clear();
+        _quickSwitchDownKeys.Clear();
         StopFailsafeMonitoring();
 
         // Keep hooks alive only if a UI capture is currently pending.
@@ -159,6 +164,17 @@ public sealed class InputHookService : IDisposable
             if (_captureCallback is null)
                 UninstallHooks();
         }
+    }
+
+    public void SetQuickSwitchSlots(IEnumerable<int> functionKeySlots)
+    {
+        var next = new HashSet<int>();
+        foreach (int slot in functionKeySlots)
+        {
+            if (slot is >= 1 and <= 8)
+                next.Add(0x6F + slot); // 0x70 = VK_F1 .. 0x77 = VK_F8
+        }
+        _quickSwitchVirtualKeys = next;
     }
 
     public void StartCapture(Action<InputSource> onCaptured)
@@ -297,6 +313,29 @@ public sealed class InputHookService : IDisposable
         {
             if (TryCompleteCapture(InputSource.FromKey(packet.VirtualKeyCode)))
                 return;
+        }
+
+        if (!_isRemappingActive &&
+            packet.DeviceType == Win32Input.RIM_TYPEKEYBOARD &&
+            _quickSwitchVirtualKeys.Contains(packet.VirtualKeyCode))
+        {
+            bool capturePending;
+            lock (_captureLock)
+                capturePending = _captureCallback is not null;
+
+            if (!capturePending)
+            {
+                if (packet.IsKeyDown)
+                {
+                    if (_quickSwitchDownKeys.TryAdd(packet.VirtualKeyCode, 1))
+                        QuickSwitchHotkeyTriggered?.Invoke(packet.VirtualKeyCode - 0x6F);
+                }
+                else
+                {
+                    _quickSwitchDownKeys.TryRemove(packet.VirtualKeyCode, out _);
+                }
+                return;
+            }
         }
 
         if (!_isRemappingActive || _isSuspendedByFocus)
@@ -475,6 +514,21 @@ public sealed class InputHookService : IDisposable
 
                     if (_isSuspendedByFocus)
                         return Win32Input.CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
+
+                    if (_quickSwitchVirtualKeys.Contains(vk))
+                    {
+                        if (isDown)
+                        {
+                            if (_quickSwitchDownKeys.TryAdd(vk, 1))
+                                QuickSwitchHotkeyTriggered?.Invoke(vk - 0x6F);
+                            return (IntPtr)1;
+                        }
+                        if (isUp)
+                        {
+                            _quickSwitchDownKeys.TryRemove(vk, out _);
+                            return (IntPtr)1;
+                        }
+                    }
 
                     if (_hotkey.AllowAltTab && vk == Win32Input.VK_TAB)
                     {

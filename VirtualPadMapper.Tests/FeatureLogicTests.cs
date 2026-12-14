@@ -1,3 +1,4 @@
+using System.IO;
 using VirtualPadMapper.Models;
 using VirtualPadMapper.Services;
 using VirtualPadMapper.ViewModels;
@@ -137,5 +138,85 @@ public class FeatureLogicTests
     public void InputSource_GetKeyName_SupportsExtendedKeys(int vk, string expectedName)
     {
         Assert.Equal(expectedName, InputSource.GetKeyName(vk));
+    }
+
+    [Fact]
+    public void RemapProfile_RaisesPropertyChangedForNameAndDisplayLabel()
+    {
+        var profile = new RemapProfile();
+        var changed = new List<string?>();
+        profile.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        profile.Name = "Sniper";
+        profile.QuickSwitchFunctionKey = 3;
+
+        Assert.Contains(nameof(RemapProfile.Name), changed);
+        Assert.Contains(nameof(RemapProfile.QuickSwitchFunctionKey), changed);
+        Assert.Contains(nameof(RemapProfile.DisplayLabel), changed);
+        Assert.Equal("[F3] Sniper", profile.DisplayLabel);
+    }
+
+    [Fact]
+    public void MainViewModel_DuplicateProfile_DeepClonesAndAssignsUniqueCopyName()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"vpm_test_{Guid.NewGuid():N}");
+        var previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try
+        {
+            using var vm = new MainViewModel(tempDir);
+            var original = vm.SelectedProfile;
+            vm.MouseSensitivityX = 2.4;
+            vm.SelectedQuickSwitchSlot = 1;
+            vm.SaveProfileCommand.Execute(null);
+
+            int initialCount = vm.Profiles.Count;
+            vm.DuplicateProfileCommand.Execute(null);
+
+            Assert.Equal(initialCount + 1, vm.Profiles.Count);
+            Assert.NotSame(original, vm.SelectedProfile);
+            Assert.Equal($"{original.Name} (Copy)", vm.SelectedProfile.Name);
+            Assert.Equal(2.4, vm.MouseSensitivityX);
+            Assert.Equal(0, vm.SelectedQuickSwitchSlot);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void MainViewModel_QuickSwitchSlot_ReassignsAndSwitchesProfiles()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"vpm_test_{Guid.NewGuid():N}");
+        var previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try
+        {
+            using var vm = new MainViewModel(tempDir);
+            var first = vm.SelectedProfile;
+            vm.SelectedQuickSwitchSlot = 2;
+
+            vm.DuplicateProfileCommand.Execute(null);
+            var second = vm.SelectedProfile;
+            vm.SelectedQuickSwitchSlot = 2; // Steals F2 cleanly from first profile
+
+            Assert.Null(first.QuickSwitchFunctionKey);
+            Assert.Equal(2, second.QuickSwitchFunctionKey);
+
+            first.QuickSwitchFunctionKey = 1;
+            Assert.True(vm.SwitchProfileByFunctionKey(1));
+            Assert.Same(first, vm.SelectedProfile);
+            Assert.True(vm.SwitchProfileByFunctionKey(2));
+            Assert.Same(second, vm.SelectedProfile);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
     }
 }

@@ -1,11 +1,50 @@
+using System.ComponentModel;
+using System.Text.Json.Serialization;
+
 namespace VirtualPadMapper.Models;
 
 /// <summary>
 /// Complete saved remapping configuration including controller target, bindings, mouse aim, and hotkeys.
 /// </summary>
-public sealed class RemapProfile
+public sealed class RemapProfile : INotifyPropertyChanged
 {
-    public string Name { get; set; } = "Default FPS";
+    private string _name = "Default FPS";
+    private int? _quickSwitchFunctionKey;
+
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            if (_name != value)
+            {
+                _name = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayLabel)));
+            }
+        }
+    }
+
+    public int? QuickSwitchFunctionKey
+    {
+        get => _quickSwitchFunctionKey;
+        set
+        {
+            int? normalized = value is >= 1 and <= 8 ? value : null;
+            if (_quickSwitchFunctionKey != normalized)
+            {
+                _quickSwitchFunctionKey = normalized;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuickSwitchFunctionKey)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayLabel)));
+            }
+        }
+    }
+
+    [JsonIgnore]
+    public string DisplayLabel => QuickSwitchFunctionKey is >= 1 and <= 8
+        ? $"[F{QuickSwitchFunctionKey}] {Name}"
+        : Name;
+
     public RemapDirection Direction { get; set; } = RemapDirection.KeyboardMouseToVirtualPad;
     public ControllerType ControllerType { get; set; } = ControllerType.Xbox360;
     public List<MappingEntry> Mappings { get; set; } = [];
@@ -21,6 +60,8 @@ public sealed class RemapProfile
     public GyroSettings Gyro { get; set; } = new();
     public RadialMenuSettings RadialMenu { get; set; } = new();
     public DeviceSelectionSettings Devices { get; set; } = new();
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     public static RemapProfile CreateDefaultFpsProfile() => new()
     {

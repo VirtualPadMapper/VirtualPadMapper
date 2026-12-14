@@ -1,15 +1,16 @@
 <UserControl x:Class="VirtualPadMapper.Controls.ControllerDiagram"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             MinHeight="380">
+             MinHeight="430">
     <UserControl.Resources>
         <Style x:Key="DiagramPadButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#1E2533"/>
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="BorderBrush" Value="#364156"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Background" Value="#1E1E24"/>
+            <Setter Property="Foreground" Value="#F4F4F6"/>
+            <Setter Property="BorderBrush" Value="#32323C"/>
+            <Setter Property="BorderThickness" Value="1.4"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -17,17 +18,69 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
+                                CornerRadius="7"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#38BDF8"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#273247"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F59E0B"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#26262E"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#162032"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#151519"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DiagramShoulderButtonStyle" TargetType="Button" BasedOn="{StaticResource DiagramPadButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12,12,6,6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F59E0B"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#26262E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#151519"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DiagramRoundButtonStyle" TargetType="Button" BasedOn="{StaticResource DiagramPadButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="34"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F59E0B"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#26262E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#151519"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -36,123 +89,104 @@
         </Style>
     </UserControl.Resources>
 
-    <Border Background="#0E121A" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="12" Padding="14">
+    <Border Background="#121215" BorderBrush="#24242B" BorderThickness="1" CornerRadius="10" Padding="18">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Top Instruction -->
+            <!-- Top Instruction Bar -->
             <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                <TextBlock x:Name="LayoutTitleText" Text="XBOX LAYOUT" FontSize="12" FontWeight="Bold" Foreground="#22C55E" VerticalAlignment="Center"/>
-                <TextBlock Text="Click any button on the controller to bind a physical key or mouse button"
-                           FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LayoutTitleText" Text="XBOX LAYOUT (XINPUT)" FontSize="11.5" FontWeight="Bold" Foreground="#10B981" VerticalAlignment="Center"/>
+                <TextBlock Text="Click any hardware control on the gamepad, then press a key, mouse button, or scroll wheel to bind"
+                           FontSize="11.5" Foreground="#71717A" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </DockPanel>
 
-            <!-- Triggers & Bumpers Row -->
-            <Grid Grid.Row="1" Margin="0,0,0,12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="36"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Responsive Ergonomic Gamepad Vector Diagram -->
+            <Viewbox Grid.Row="1" Stretch="Uniform" MaxHeight="530" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Canvas x:Name="ControllerCanvas" Width="760" Height="470">
+                    <!-- Triggers & Bumpers Above Shoulders -->
+                    <Button x:Name="BtnLT" Canvas.Left="112" Canvas.Top="8" Width="104" Height="34"
+                            Style="{StaticResource DiagramShoulderButtonStyle}" Click="OnTargetButtonClick" Tag="LeftTrigger"/>
+                    <Button x:Name="BtnLB" Canvas.Left="100" Canvas.Top="48" Width="128" Height="32"
+                            Style="{StaticResource DiagramShoulderButtonStyle}" Click="OnTargetButtonClick" Tag="LeftBumper"/>
 
-                <Button x:Name="BtnLT" Grid.Column="0" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftTrigger"/>
-                <Button x:Name="BtnLB" Grid.Column="2" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftBumper"/>
-                <Button x:Name="BtnRB" Grid.Column="4" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="RightBumper"/>
-                <Button x:Name="BtnRT" Grid.Column="6" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="RightTrigger"/>
-            </Grid>
+                    <Button x:Name="BtnRT" Canvas.Left="544" Canvas.Top="8" Width="104" Height="34"
+                            Style="{StaticResource DiagramShoulderButtonStyle}" Click="OnTargetButtonClick" Tag="RightTrigger"/>
+                    <Button x:Name="BtnRB" Canvas.Left="532" Canvas.Top="48" Width="128" Height="32"
+                            Style="{StaticResource DiagramShoulderButtonStyle}" Click="OnTargetButtonClick" Tag="RightBumper"/>
 
-            <!-- Main Controller Shell -->
-            <Border Grid.Row="2" Background="#161C28" BorderBrush="#2D3748" BorderThickness="2" CornerRadius="28" Padding="18">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.15*"/>
-                        <ColumnDefinition Width="1.1*"/>
-                        <ColumnDefinition Width="1.15*"/>
-                    </Grid.ColumnDefinitions>
+                    <!-- Ergonomic Controller Body Silhouette -->
+                    <Path Fill="#16161B"
+                          Stroke="#32323D"
+                          StrokeThickness="2"
+                          StrokeLineJoin="Round"
+                          Data="M 112,76 C 212,68 548,68 648,76 C 696,82 718,136 722,220 C 726,304 714,414 670,446 C 632,468 574,436 538,392 C 516,368 492,362 456,362 C 414,360 346,360 304,362 C 268,362 244,368 222,392 C 186,436 128,468 90,446 C 46,414 34,304 38,220 C 42,136 64,82 112,76 Z"/>
 
-                    <!-- Left Side: D-Pad + Left Stick Click -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Grid Width="156" Height="138" Margin="0,0,0,10">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                    <!-- Subtle Ergonomic Grip Seam Accents -->
+                    <Path Stroke="#22222B" StrokeThickness="1.3" Fill="Transparent" IsHitTestVisible="False"
+                          Data="M 96,240 C 110,300 132,362 172,422"/>
+                    <Path Stroke="#22222B" StrokeThickness="1.3" Fill="Transparent" IsHitTestVisible="False"
+                          Data="M 664,240 C 650,300 628,362 588,422"/>
+                    <Path Stroke="#22222B" StrokeThickness="1.2" Fill="Transparent" IsHitTestVisible="False"
+                          Data="M 284,78 C 330,74 430,74 476,78"/>
 
-                            <Button x:Name="BtnDPadUp" Grid.Row="0" Grid.Column="1" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadUp" Margin="2"/>
-                            <Button x:Name="BtnDPadLeft" Grid.Row="1" Grid.Column="0" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadLeft" Margin="2"/>
-                            <Border Grid.Row="1" Grid.Column="1" Background="#111622" CornerRadius="4" Margin="4"/>
-                            <Button x:Name="BtnDPadRight" Grid.Row="1" Grid.Column="2" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadRight" Margin="2"/>
-                            <Button x:Name="BtnDPadDown" Grid.Row="2" Grid.Column="1" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadDown" Margin="2"/>
-                        </Grid>
+                    <!-- Stick Wells & D-Pad Hub -->
+                    <Ellipse x:Name="LeftStickHousing" Canvas.Left="147" Canvas.Top="122" Width="102" Height="102"
+                             Fill="#101014" Stroke="#272731" StrokeThickness="1.5" IsHitTestVisible="False"/>
+                    <Ellipse x:Name="RightStickHousing" Canvas.Left="436" Canvas.Top="250" Width="96" Height="96"
+                             Fill="#101014" Stroke="#272731" StrokeThickness="1.5" IsHitTestVisible="False"/>
+                    <Border x:Name="DPadCenterHub" Canvas.Left="258" Canvas.Top="286" Width="40" Height="32"
+                            Background="#191920" BorderBrush="#2C2C36" BorderThickness="1" CornerRadius="4" IsHitTestVisible="False"/>
 
-                        <Button x:Name="BtnLS" Width="116" Height="50" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickClick"/>
-                    </StackPanel>
+                    <!-- Left Stick Click & Quick Directions -->
+                    <Button x:Name="BtnLS" Canvas.Left="168" Canvas.Top="143" Width="60" Height="60"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickClick"/>
+                    <Button x:Name="BtnLsUp" Canvas.Left="174" Canvas.Top="102" Width="48" Height="34"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickUp"/>
+                    <Button x:Name="BtnLsDown" Canvas.Left="174" Canvas.Top="210" Width="48" Height="34"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickDown"/>
+                    <Button x:Name="BtnLsLeft" Canvas.Left="114" Canvas.Top="156" Width="48" Height="34"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickLeft"/>
+                    <Button x:Name="BtnLsRight" Canvas.Left="234" Canvas.Top="156" Width="48" Height="34"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickRight"/>
 
-                    <!-- Center: Back/Share, Guide/PS, Start/Options, DS4 Touchpad -->
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Button x:Name="BtnTouchpad"
-                                Width="154" Height="54"
-                                Style="{StaticResource DiagramPadButtonStyle}"
-                                Click="OnTargetButtonClick"
-                                Tag="TouchpadClick"
-                                Margin="0,0,0,12"/>
+                    <!-- D-Pad -->
+                    <Button x:Name="BtnDPadUp" Canvas.Left="256" Canvas.Top="248" Width="44" Height="36"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadUp"/>
+                    <Button x:Name="BtnDPadDown" Canvas.Left="256" Canvas.Top="320" Width="44" Height="36"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadDown"/>
+                    <Button x:Name="BtnDPadLeft" Canvas.Left="214" Canvas.Top="284" Width="44" Height="36"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadLeft"/>
+                    <Button x:Name="BtnDPadRight" Canvas.Left="298" Canvas.Top="284" Width="44" Height="36"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="DPadRight"/>
 
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
-                            <Button x:Name="BtnBack" Width="74" Height="44" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="Back" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnStart" Width="74" Height="44" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="Start"/>
-                        </StackPanel>
+                    <!-- Center Deck: Guide/PS, Back/Share, Start/Options, DualShock Touchpad -->
+                    <Button x:Name="BtnTouchpad" Canvas.Left="304" Canvas.Top="92" Width="152" Height="64"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="TouchpadClick"/>
+                    <Button x:Name="BtnBack" Canvas.Left="298" Canvas.Top="170" Width="74" Height="36"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="Back"/>
+                    <Button x:Name="BtnStart" Canvas.Left="388" Canvas.Top="170" Width="74" Height="36"
+                            Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="Start"/>
+                    <Button x:Name="BtnGuide" Canvas.Left="351" Canvas.Top="98" Width="58" Height="58"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="Guide"/>
 
-                        <Button x:Name="BtnGuide" Width="96" Height="44" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="Guide" HorizontalAlignment="Center"/>
-                    </StackPanel>
+                    <!-- Right Stick -->
+                    <Button x:Name="BtnRS" Canvas.Left="452" Canvas.Top="266" Width="64" Height="64"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="RightStickClick"/>
 
-                    <!-- Right Side: Face Buttons + Right Stick Click -->
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Grid Width="156" Height="138" Margin="0,0,0,10">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Button x:Name="BtnY" Grid.Row="0" Grid.Column="1" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="Y" Margin="2"/>
-                            <Button x:Name="BtnX" Grid.Row="1" Grid.Column="0" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="X" Margin="2"/>
-                            <Button x:Name="BtnB" Grid.Row="1" Grid.Column="2" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="B" Margin="2"/>
-                            <Button x:Name="BtnA" Grid.Row="2" Grid.Column="1" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="A" Margin="2"/>
-                        </Grid>
-
-                        <Button x:Name="BtnRS" Width="116" Height="50" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="RightStickClick"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- Stick Directions Quick-Bind Row -->
-            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                <TextBlock Text="Left Stick WASD:" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <Button x:Name="BtnLsUp" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickUp" Margin="0,0,4,0"/>
-                <Button x:Name="BtnLsDown" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickDown" Margin="0,0,4,0"/>
-                <Button x:Name="BtnLsLeft" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickLeft" Margin="0,0,4,0"/>
-                <Button x:Name="BtnLsRight" Style="{StaticResource DiagramPadButtonStyle}" Click="OnTargetButtonClick" Tag="LeftStickRight"/>
-            </StackPanel>
+                    <!-- Face Button Diamond (Upper-Right) -->
+                    <Button x:Name="BtnY" Canvas.Left="536" Canvas.Top="104" Width="52" Height="52"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="Y"/>
+                    <Button x:Name="BtnX" Canvas.Left="484" Canvas.Top="152" Width="52" Height="52"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="X"/>
+                    <Button x:Name="BtnB" Canvas.Left="588" Canvas.Top="152" Width="52" Height="52"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="B"/>
+                    <Button x:Name="BtnA" Canvas.Left="536" Canvas.Top="200" Width="52" Height="52"
+                            Style="{StaticResource DiagramRoundButtonStyle}" Click="OnTargetButtonClick" Tag="A"/>
+                </Canvas>
+            </Viewbox>
         </Grid>
     </Border>
 </UserControl>

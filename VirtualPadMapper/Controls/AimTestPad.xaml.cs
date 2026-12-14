@@ -66,8 +66,8 @@ public partial class AimTestPad : UserControl
         {
             double gx = w * i / 4.0;
             double gy = h * i / 4.0;
-            CurveCanvas.Children.Add(new Line { X1 = gx, Y1 = 0, X2 = gx, Y2 = h, Stroke = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)), StrokeThickness = 1 });
-            CurveCanvas.Children.Add(new Line { X1 = 0, Y1 = gy, X2 = w, Y2 = gy, Stroke = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)), StrokeThickness = 1 });
+            CurveCanvas.Children.Add(new Line { X1 = gx, Y1 = 0, X2 = gx, Y2 = h, Stroke = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x24)), StrokeThickness = 1 });
+            CurveCanvas.Children.Add(new Line { X1 = 0, Y1 = gy, X2 = w, Y2 = gy, Stroke = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x24)), StrokeThickness = 1 });
         }
 
         // Anti-Deadzone floor shading
@@ -77,7 +77,7 @@ public partial class AimTestPad : UserControl
         {
             Width = w,
             Height = adzHeight,
-            Fill = new SolidColorBrush(Color.FromArgb(0x28, 0x38, 0xBD, 0xF8))
+            Fill = new SolidColorBrush(Color.FromArgb(0x26, 0xF5, 0x9E, 0x0B))
         };
         Canvas.SetLeft(band, 0);
         Canvas.SetTop(band, h - adzHeight);
@@ -87,7 +87,7 @@ public partial class AimTestPad : UserControl
         CurveCanvas.Children.Add(new Line
         {
             X1 = 0, Y1 = h, X2 = w, Y2 = 0,
-            Stroke = new SolidColorBrush(Color.FromRgb(0x47, 0x55, 0x69)),
+            Stroke = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x4A)),
             StrokeDashArray = new DoubleCollection { 3, 3 },
             StrokeThickness = 1
         });
@@ -96,7 +96,7 @@ public partial class AimTestPad : UserControl
         double curve = Math.Clamp(s.ResponseCurve, 0.25, 3.0);
         var polyline = new Polyline
         {
-            Stroke = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)),
+            Stroke = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)),
             StrokeThickness = 2.2
         };
 

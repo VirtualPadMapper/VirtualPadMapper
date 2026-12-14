@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -12,6 +13,11 @@ namespace VirtualPadMapper;
 
 public partial class MainWindow : Window
 {
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaUseImmersiveDarkModeLegacy = 19;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
     private readonly MainViewModel _viewModel;
     private readonly TrayIconService _trayIcon;
     private readonly HudOverlayWindow _hudOverlay;
@@ -134,6 +140,7 @@ public partial class MainWindow : Window
         base.OnSourceInitialized(e);
 
         var helper = new WindowInteropHelper(this);
+        EnableDarkTitleBar(helper.Handle);
         _hwndSource = HwndSource.FromHwnd(helper.Handle);
         if (_hwndSource is not null)
         {
@@ -189,6 +196,21 @@ public partial class MainWindow : Window
         else if (_hudOverlay.IsVisible)
         {
             _hudOverlay.Hide();
+        }
+    }
+
+    private static void EnableDarkTitleBar(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        try
+        {
+            int enabled = 1;
+            if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref enabled, sizeof(int)) != 0)
+                _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeLegacy, ref enabled, sizeof(int));
+        }
+        catch
+        {
+            // Ignore on older Windows versions without dark title bar DWM attribute support.
         }
     }
 
