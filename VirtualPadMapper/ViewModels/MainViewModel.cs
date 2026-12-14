@@ -26,6 +26,11 @@ public sealed record DirectionOption(RemapDirection Direction, string Label)
     public override string ToString() => Label;
 }
 
+public sealed record BindingModeOption(BindingMode Mode, string Label, string Description)
+{
+    public override string ToString() => Label;
+}
+
 public sealed class ShiftModifierOption : IEquatable<ShiftModifierOption>
 {
     public InputSource? Source { get; }
@@ -55,6 +60,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private MappingRowViewModel? _capturingRow;
     private GamepadTarget? _capturingTargetFromDiagram;
     private bool _isAddingNewMapping;
+    private bool _isDeviceDetecting;
+    private long _lastCaptureCompletedTickMs;
 
     private bool _isActive;
     private bool _isPausedByFocus;
@@ -109,6 +116,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public IReadOnlyList<DeadzoneShape> DeadzoneShapes { get; } = [DeadzoneShape.Circular, DeadzoneShape.Axial];
     public IReadOnlyList<StickTarget> StickTargets { get; } = [StickTarget.RightStick, StickTarget.LeftStick];
     public IReadOnlyList<BindingMode> BindingModes { get; } = [BindingMode.Hold, BindingMode.Toggle, BindingMode.Turbo];
+    public IReadOnlyList<BindingModeOption> BindingModeOptions { get; } =
+    [
+        new(BindingMode.Hold, "Press & Hold",
+            "Active only while you hold the key or button down; releases as soon as you let go (normal button behavior)."),
+        new(BindingMode.Toggle, "Latch On/Off (Toggle)",
+            "Tap once to keep the virtual button held ON; tap a second time to release it (useful for sprint, crouch, or ADS)."),
+        new(BindingMode.Turbo, "Rapid Fire (Turbo)",
+            "Repeatedly presses and releases the virtual button at the Hz speed while you hold the key down.")
+    ];
     public IReadOnlyList<ActivatorType> ActivatorTypes { get; } = [ActivatorType.Normal, ActivatorType.SingleTap, ActivatorType.DoubleTap, ActivatorType.LongPress];
     public IReadOnlyList<GyroActivationMode> GyroActivationModes { get; } = [GyroActivationMode.Always, GyroActivationMode.HoldLeftTrigger, GyroActivationMode.HoldCustomKey];
     public IReadOnlyList<GyroOutputMode> GyroOutputModes { get; } = [GyroOutputMode.RightStick, GyroOutputMode.MouseCursor];
@@ -338,7 +354,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string ToggleButtonLabel => IsActive ? "STOP REMAPPING" : "START REMAPPING";
 
-    public bool IsCapturing { get => _isCapturing; private set { if (_isCapturing != value) { _isCapturing = value; OnPropertyChanged(); } } }
+    public bool IsCapturing { get => _isCapturing; private set { if (_isCapturing != value) { _isCapturing = value; OnPropertyChanged(); OnPropertyChanged(nameof(CapturingDiagramTarget)); OnPropertyChanged(nameof(IsBindingCaptureActive)); } } }
+    public GamepadTarget? CapturingDiagramTarget => IsCapturing ? _capturingTargetFromDiagram : null;
+    public bool IsBindingCaptureActive => IsCapturing && !_isDeviceDetecting;
+    public bool ShouldSwallowWpfKey => IsBindingCaptureActive || (Environment.TickCount64 - _lastCaptureCompletedTickMs < 150);
     public string CaptureBannerText { get => _captureBannerText; private set { _captureBannerText = value; OnPropertyChanged(); } }
     public string StatusMessage { get => _statusMessage; private set { _statusMessage = value; OnPropertyChanged(); } }
     public bool IsDriverInstalled { get => _isDriverInstalled; private set { _isDriverInstalled = value; OnPropertyChanged(); } }
@@ -780,13 +799,29 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public void BindTargetFromDiagram(GamepadTarget target)
     {
         _isAddingNewMapping = false;
+        _isDeviceDetecting = false;
         _capturingRow = null;
         _capturingTargetFromDiagram = target;
         IsCapturing = true;
+        OnPropertyChanged(nameof(CapturingDiagramTarget));
+        OnPropertyChanged(nameof(IsBindingCaptureActive));
         string label = GamepadTargetLabels.GetLabel(target, SelectedControllerType);
-        CaptureBannerText = $"Press any keyboard key, mouse button, or scroll wheel to bind [{label}]...";
+        CaptureBannerText = $"Listening for [{label}] — press any keyboard key, mouse button, or scroll wheel (click Cancel to abort)...";
         _engine.StartCapture(OnInputCaptured);
     }
+
+    public bool TryCompleteCaptureFromWpfKey(int virtualKeyCode)
+    {
+        if (!IsBindingCaptureActive || virtualKeyCode <= 0)
+            return false;
+
+        return _engine.TryCompleteCapture(InputSource.FromKey(virtualKeyCode));
+    }
+
+    public void SetCaptureExcludeRect(int left, int top, int right, int bottom) =>
+        _engine.SetCaptureExcludeRect(left, top, right, bottom);
+
+    public void ClearCaptureExcludeRect() => _engine.ClearCaptureExcludeRect();
 
     private void LoadProfiles()
     {
@@ -874,6 +909,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                  {
                      0x20, 0x09, 0x1B, 0x0D, 0x08, // Space, Tab, Escape, Enter, Backspace
                      0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x14, // L/R Shift, Ctrl, Alt, CapsLock
+                     0x5B, 0x5C, 0x5D, 0x13, 0x2C, 0x90, 0x91, // LWin, RWin, Apps, Pause, PrintScreen, NumLock, ScrollLock
                      0x26, 0x28, 0x25, 0x27, // Arrows
                      0x2D, 0x2E, 0x24, 0x23, 0x21, 0x22, // Insert, Delete, Home, End, PageUp, PageDown
                      0xC0, 0xBD, 0xBB, 0xDB, 0xDD, 0xDC, 0xBA, 0xDE, 0xBC, 0xBE, 0xBF // Punctuation
@@ -881,6 +917,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             InputSourceOptions.Add(InputSource.FromKey(vk));
         }
+
+        for (int vk = 0x60; vk <= 0x69; vk++) // Numpad 0-9
+            InputSourceOptions.Add(InputSource.FromKey(vk));
+
+        foreach (int vk in new[] { 0x6A, 0x6B, 0x6D, 0x6E, 0x6F }) // Numpad * + - . /
+            InputSourceOptions.Add(InputSource.FromKey(vk));
 
         for (int vk = 0x70; vk <= 0x7B; vk++) // F1-F12
             InputSourceOptions.Add(InputSource.FromKey(vk));
@@ -1052,10 +1094,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void BeginAddMapping()
     {
         _isAddingNewMapping = true;
+        _isDeviceDetecting = false;
         _capturingRow = null;
         _capturingTargetFromDiagram = null;
         IsCapturing = true;
-        CaptureBannerText = "Press any keyboard key, mouse button, or scroll wheel to add a mapping...";
+        OnPropertyChanged(nameof(CapturingDiagramTarget));
+        OnPropertyChanged(nameof(IsBindingCaptureActive));
+        CaptureBannerText = "Listening — press any keyboard key, mouse button, or scroll wheel to add a mapping (click Cancel to abort)...";
         _engine.StartCapture(OnInputCaptured);
     }
 
@@ -1063,10 +1108,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         if (row is null) return;
         _isAddingNewMapping = false;
+        _isDeviceDetecting = false;
         _capturingTargetFromDiagram = null;
         _capturingRow = row;
         IsCapturing = true;
-        CaptureBannerText = $"Press new key, mouse button, or scroll wheel for [{row.TargetDisplayName}]...";
+        OnPropertyChanged(nameof(CapturingDiagramTarget));
+        OnPropertyChanged(nameof(IsBindingCaptureActive));
+        CaptureBannerText = $"Listening for [{row.TargetDisplayName}] — press any keyboard key, mouse button, or scroll wheel (click Cancel to abort)...";
         _engine.StartCapture(OnInputCaptured);
     }
 
@@ -1074,6 +1122,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         DispatchToUi(() =>
         {
+            _lastCaptureCompletedTickMs = Environment.TickCount64;
+            _isDeviceDetecting = false;
             IsCapturing = false;
             CaptureBannerText = string.Empty;
 
@@ -1109,6 +1159,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _capturingRow = null;
             _capturingTargetFromDiagram = null;
             _isAddingNewMapping = false;
+            OnPropertyChanged(nameof(CapturingDiagramTarget));
+            OnPropertyChanged(nameof(IsBindingCaptureActive));
             SyncEngineProfile();
         });
     }
@@ -1117,11 +1169,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         _engine.CancelCapture();
         _engine.CancelDeviceDetect();
-        IsCapturing = false;
-        CaptureBannerText = string.Empty;
+        _isDeviceDetecting = false;
         _capturingRow = null;
         _capturingTargetFromDiagram = null;
         _isAddingNewMapping = false;
+        IsCapturing = false;
+        CaptureBannerText = string.Empty;
+        OnPropertyChanged(nameof(CapturingDiagramTarget));
+        OnPropertyChanged(nameof(IsBindingCaptureActive));
     }
 
     private void RefreshDevices()
@@ -1174,9 +1229,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private void BeginDeviceDetect(InputDeviceKind kind)
     {
         _isAddingNewMapping = false;
+        _isDeviceDetecting = true;
         _capturingRow = null;
         _capturingTargetFromDiagram = null;
         IsCapturing = true;
+        OnPropertyChanged(nameof(CapturingDiagramTarget));
+        OnPropertyChanged(nameof(IsBindingCaptureActive));
         CaptureBannerText = kind switch
         {
             InputDeviceKind.Keyboard => "Press any key on the physical Keyboard you want to use...",
@@ -1188,8 +1246,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             DispatchToUi(() =>
             {
+                _isDeviceDetecting = false;
                 IsCapturing = false;
                 CaptureBannerText = string.Empty;
+                OnPropertyChanged(nameof(CapturingDiagramTarget));
+                OnPropertyChanged(nameof(IsBindingCaptureActive));
 
                 switch (kind)
                 {
@@ -1367,7 +1428,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(HotkeyVirtualKeyCode));
         OnPropertyChanged(nameof(HotkeyDisplayName));
         SyncEngineProfile();
-        AddLog($"Toggle hotkey set to {HotkeyDisplayName}.");
+        AddLog($"Start/Stop hotkey set to {HotkeyDisplayName}.");
     }
 
     private void OnEngineActiveStateChanged(bool active, string message)

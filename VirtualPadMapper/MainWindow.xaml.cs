@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using VirtualPadMapper.Native;
 using VirtualPadMapper.Services;
 using VirtualPadMapper.ViewModels;
@@ -57,6 +59,74 @@ public partial class MainWindow : Window
 
         _trayIcon.UpdateProfiles(_viewModel.Profiles, _viewModel.SelectedProfile);
         SyncTrayAndOverlay();
+
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        LocationChanged += (_, _) => UpdateCaptureCancelButtonBounds();
+        SizeChanged += (_, _) => UpdateCaptureCancelButtonBounds();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.IsCapturing))
+            UpdateCaptureCancelButtonBounds();
+    }
+
+    private void UpdateCaptureCancelButtonBounds()
+    {
+        if (!_viewModel.IsCapturing)
+        {
+            _viewModel.ClearCaptureExcludeRect();
+            return;
+        }
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (!_viewModel.IsCapturing)
+            {
+                _viewModel.ClearCaptureExcludeRect();
+                return;
+            }
+
+            try
+            {
+                if (CancelCaptureButton.IsVisible &&
+                    CancelCaptureButton.ActualWidth > 0 &&
+                    PresentationSource.FromVisual(CancelCaptureButton) is not null)
+                {
+                    var topLeft = CancelCaptureButton.PointToScreen(new System.Windows.Point(0, 0));
+                    var bottomRight = CancelCaptureButton.PointToScreen(new System.Windows.Point(
+                        CancelCaptureButton.ActualWidth,
+                        CancelCaptureButton.ActualHeight));
+                    _viewModel.SetCaptureExcludeRect(
+                        (int)Math.Floor(topLeft.X),
+                        (int)Math.Floor(topLeft.Y),
+                        (int)Math.Ceiling(bottomRight.X),
+                        (int)Math.Ceiling(bottomRight.Y));
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // Ignore if window is closing or visual detached.
+            }
+        });
+    }
+
+    protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
+    {
+        if (_viewModel.ShouldSwallowWpfKey)
+        {
+            e.Handled = true;
+            if (_viewModel.IsBindingCaptureActive)
+            {
+                var key = e.Key == Key.System ? e.SystemKey : e.Key;
+                int vk = KeyInterop.VirtualKeyFromKey(key);
+                if (vk != 0)
+                    _viewModel.TryCompleteCaptureFromWpfKey(vk);
+            }
+            return;
+        }
+
+        base.OnPreviewKeyDown(e);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -135,6 +205,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         _isExiting = true;
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _hwndSource?.RemoveHook(WndProc);
         _radialMenu.Close();
         _hudOverlay.Close();

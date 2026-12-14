@@ -35,6 +35,7 @@ public sealed class PhysicalGamepadService
             AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_RIGHT_THUMB, GamepadTarget.RightStickClick);
             AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_START, GamepadTarget.Start);
             AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_BACK, GamepadTarget.Back);
+            AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_GUIDE, GamepadTarget.Guide);
             AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_DPAD_UP, GamepadTarget.DPadUp);
             AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_DPAD_DOWN, GamepadTarget.DPadDown);
             AddIfFlag(state, b, Win32XInput.XINPUT_GAMEPAD_DPAD_LEFT, GamepadTarget.DPadLeft);

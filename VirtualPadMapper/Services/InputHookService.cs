@@ -33,9 +33,14 @@ public sealed class InputHookService : IDisposable
     private volatile string? _selectedHidGamepadId;
 
     private Action<InputSource>? _captureCallback;
+    private long _captureStartedTickMs;
+    private CaptureExcludeRect? _captureExcludeRect;
     private InputDeviceKind? _detectKind;
     private Action<string>? _detectCallback;
     private readonly object _captureLock = new();
+
+    private const long MouseCaptureDebounceMs = 150;
+    private sealed record CaptureExcludeRect(int Left, int Top, int Right, int Bottom);
 
     private System.Threading.Timer? _desktopWatchdog;
     private bool _sessionHooked;
@@ -161,6 +166,7 @@ public sealed class InputHookService : IDisposable
         lock (_captureLock)
         {
             _captureCallback = onCaptured;
+            _captureStartedTickMs = Environment.TickCount64;
         }
         EnsureHooksInstalled();
     }
@@ -170,9 +176,69 @@ public sealed class InputHookService : IDisposable
         lock (_captureLock)
         {
             _captureCallback = null;
+            _captureExcludeRect = null;
         }
         if (!_isRemappingActive)
             UninstallHooks();
+    }
+
+    public void SetCaptureExcludeRect(int left, int top, int right, int bottom)
+    {
+        lock (_captureLock)
+        {
+            _captureExcludeRect = new CaptureExcludeRect(left, top, right, bottom);
+        }
+    }
+
+    public void ClearCaptureExcludeRect()
+    {
+        lock (_captureLock)
+        {
+            _captureExcludeRect = null;
+        }
+    }
+
+    public bool TryCompleteCapture(InputSource source)
+    {
+        Action<InputSource>? capture;
+        lock (_captureLock)
+        {
+            if (_captureCallback is null)
+                return false;
+
+            capture = _captureCallback;
+            _captureCallback = null;
+            _captureExcludeRect = null;
+        }
+
+        if (!_isRemappingActive)
+            UninstallHooks();
+
+        capture.Invoke(source);
+        return true;
+    }
+
+    public static bool ShouldIgnoreMouseCapture(
+        int screenX,
+        int screenY,
+        long nowTickMs,
+        long captureStartedTickMs,
+        int? excludeLeft,
+        int? excludeTop,
+        int? excludeRight,
+        int? excludeBottom)
+    {
+        if (nowTickMs - captureStartedTickMs < MouseCaptureDebounceMs)
+            return true;
+
+        if (excludeLeft.HasValue && excludeTop.HasValue && excludeRight.HasValue && excludeBottom.HasValue &&
+            screenX >= excludeLeft.Value && screenX <= excludeRight.Value &&
+            screenY >= excludeTop.Value && screenY <= excludeBottom.Value)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public void StartDeviceDetect(InputDeviceKind kind, Action<string> onDetected)
@@ -225,6 +291,12 @@ public sealed class InputHookService : IDisposable
         {
             detectCb.Invoke(packet.DeviceId);
             return;
+        }
+
+        if (packet.DeviceType == Win32Input.RIM_TYPEKEYBOARD && packet.IsKeyDown && packet.VirtualKeyCode != 0)
+        {
+            if (TryCompleteCapture(InputSource.FromKey(packet.VirtualKeyCode)))
+                return;
         }
 
         if (!_isRemappingActive || _isSuspendedByFocus)
@@ -291,15 +363,21 @@ public sealed class InputHookService : IDisposable
 
     private void EnsureHooksInstalled()
     {
-        using var curProcess = Process.GetCurrentProcess();
-        using var curModule = curProcess.MainModule;
-        IntPtr moduleHandle = Win32Input.GetModuleHandle(curModule?.ModuleName);
+        IntPtr moduleHandle = Win32Input.GetModuleHandle(null);
 
         if (_keyboardHookId == IntPtr.Zero)
+        {
             _keyboardHookId = Win32Input.SetWindowsHookEx(Win32Input.WH_KEYBOARD_LL, _keyboardProc, moduleHandle, 0);
+            if (_keyboardHookId == IntPtr.Zero)
+                _keyboardHookId = Win32Input.SetWindowsHookEx(Win32Input.WH_KEYBOARD_LL, _keyboardProc, IntPtr.Zero, 0);
+        }
 
         if (_mouseHookId == IntPtr.Zero)
+        {
             _mouseHookId = Win32Input.SetWindowsHookEx(Win32Input.WH_MOUSE_LL, _mouseProc, moduleHandle, 0);
+            if (_mouseHookId == IntPtr.Zero)
+                _mouseHookId = Win32Input.SetWindowsHookEx(Win32Input.WH_MOUSE_LL, _mouseProc, IntPtr.Zero, 0);
+        }
     }
 
     private void UninstallHooks()
@@ -373,24 +451,8 @@ public sealed class InputHookService : IDisposable
                 bool isUp = msg is Win32Input.WM_KEYUP or Win32Input.WM_SYSKEYUP;
                 int vk = (int)hookStruct.vkCode;
 
-                Action<InputSource>? capture = null;
-                lock (_captureLock)
-                {
-                    if (_captureCallback is not null && isDown)
-                    {
-                        capture = _captureCallback;
-                        _captureCallback = null;
-                    }
-                }
-
-                if (capture is not null)
-                {
-                    var captured = InputSource.FromKey(vk);
-                    if (!_isRemappingActive)
-                        UninstallHooks();
-                    capture.Invoke(captured);
+                if (isDown && TryCompleteCapture(InputSource.FromKey(vk)))
                     return (IntPtr)1;
-                }
 
                 if (_isRemappingActive)
                 {
@@ -472,22 +534,9 @@ public sealed class InputHookService : IDisposable
                     if (wheelDelta != 0)
                     {
                         var wheelButton = wheelDelta > 0 ? MouseButtonKind.WheelUp : MouseButtonKind.WheelDown;
-                        Action<InputSource>? wheelCapture = null;
-                        lock (_captureLock)
+                        if (!ShouldIgnoreCurrentMouseCapture(hookStruct.pt.x, hookStruct.pt.y) &&
+                            TryCompleteCapture(InputSource.FromMouse(wheelButton)))
                         {
-                            if (_captureCallback is not null)
-                            {
-                                wheelCapture = _captureCallback;
-                                _captureCallback = null;
-                            }
-                        }
-
-                        if (wheelCapture is not null)
-                        {
-                            var captured = InputSource.FromMouse(wheelButton);
-                            if (!_isRemappingActive)
-                                UninstallHooks();
-                            wheelCapture.Invoke(captured);
                             return (IntPtr)1;
                         }
 
@@ -506,22 +555,10 @@ public sealed class InputHookService : IDisposable
 
                 if (TryParseMouseButton(msg, hookStruct.mouseData, out var button, out bool isDown))
                 {
-                    Action<InputSource>? capture = null;
-                    lock (_captureLock)
+                    if (isDown &&
+                        !ShouldIgnoreCurrentMouseCapture(hookStruct.pt.x, hookStruct.pt.y) &&
+                        TryCompleteCapture(InputSource.FromMouse(button)))
                     {
-                        if (_captureCallback is not null && isDown)
-                        {
-                            capture = _captureCallback;
-                            _captureCallback = null;
-                        }
-                    }
-
-                    if (capture is not null)
-                    {
-                        var captured = InputSource.FromMouse(button);
-                        if (!_isRemappingActive)
-                            UninstallHooks();
-                        capture.Invoke(captured);
                         return (IntPtr)1;
                     }
 
@@ -542,6 +579,29 @@ public sealed class InputHookService : IDisposable
         }
 
         return Win32Input.CallNextHookEx(_mouseHookId, nCode, wParam, lParam);
+    }
+
+    private bool ShouldIgnoreCurrentMouseCapture(int screenX, int screenY)
+    {
+        long startedTick;
+        CaptureExcludeRect? rect;
+        lock (_captureLock)
+        {
+            if (_captureCallback is null)
+                return true;
+            startedTick = _captureStartedTickMs;
+            rect = _captureExcludeRect;
+        }
+
+        return ShouldIgnoreMouseCapture(
+            screenX,
+            screenY,
+            Environment.TickCount64,
+            startedTick,
+            rect?.Left,
+            rect?.Top,
+            rect?.Right,
+            rect?.Bottom);
     }
 
     private static bool IsAltDown(uint flags) =>

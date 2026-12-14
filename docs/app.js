@@ -43,7 +43,7 @@
     mappings: {
       src: "assets/screenshot-mappings.png",
       alt: "VirtualPadMapper Mappings tab screenshot",
-      caption: "<strong>Mappings Tab:</strong> Bind physical keys, mouse buttons, or scroll wheel with Hold/Toggle/Turbo modes, Shift layers, and live stick/trigger monitoring."
+      caption: "<strong>Mappings Tab:</strong> Bind physical keys, mouse buttons, or scroll wheel with Press &amp; Hold / Latch On/Off (Toggle) / Rapid Fire (Turbo) modes, Shift layers, and live stick/trigger monitoring."
     },
     controllerMap: {
       src: "assets/screenshot-controller-map.png",

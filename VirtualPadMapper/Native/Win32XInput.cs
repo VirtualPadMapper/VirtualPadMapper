@@ -19,6 +19,7 @@ internal static class Win32XInput
     public const ushort XINPUT_GAMEPAD_RIGHT_THUMB = 0x0080;
     public const ushort XINPUT_GAMEPAD_LEFT_SHOULDER = 0x0100;
     public const ushort XINPUT_GAMEPAD_RIGHT_SHOULDER = 0x0200;
+    public const ushort XINPUT_GAMEPAD_GUIDE = 0x0400;
     public const ushort XINPUT_GAMEPAD_A = 0x1000;
     public const ushort XINPUT_GAMEPAD_B = 0x2000;
     public const ushort XINPUT_GAMEPAD_X = 0x4000;
@@ -53,6 +54,9 @@ internal static class Win32XInput
     [DllImport("xinput1_4.dll")]
     private static extern uint XInputGetState(uint dwUserIndex, out XINPUT_STATE pState);
 
+    [DllImport("xinput1_4.dll", EntryPoint = "#100")]
+    private static extern uint XInputGetStateEx(uint dwUserIndex, out XINPUT_STATE pState);
+
     [DllImport("xinput1_4.dll")]
     private static extern uint XInputSetState(uint dwUserIndex, ref XINPUT_VIBRATION pVibration);
 
@@ -60,7 +64,18 @@ internal static class Win32XInput
     {
         try
         {
-            if (XInputGetState((uint)userIndex, out var state) == ERROR_SUCCESS)
+            uint result;
+            XINPUT_STATE state;
+            try
+            {
+                result = XInputGetStateEx((uint)userIndex, out state);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                result = XInputGetState((uint)userIndex, out state);
+            }
+
+            if (result == ERROR_SUCCESS)
             {
                 gamepad = state.Gamepad;
                 return true;

@@ -90,6 +90,13 @@ public sealed class RemapEngine : IDisposable
 
     public void CancelCapture() => _hooks.CancelCapture();
 
+    public bool TryCompleteCapture(InputSource source) => _hooks.TryCompleteCapture(source);
+
+    public void SetCaptureExcludeRect(int left, int top, int right, int bottom) =>
+        _hooks.SetCaptureExcludeRect(left, top, right, bottom);
+
+    public void ClearCaptureExcludeRect() => _hooks.ClearCaptureExcludeRect();
+
     public void StartDeviceDetect(InputDeviceKind kind, Action<string> onDetected) => _hooks.StartDeviceDetect(kind, onDetected);
 
     public void CancelDeviceDetect() => _hooks.CancelDeviceDetect();

@@ -176,7 +176,7 @@
             <Border Background="#1E3A5F" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="8" Padding="12,8"
                     Visibility="{Binding IsCapturing, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCaptureCommand}" Style="{StaticResource ModernButtonStyle}"/>
+                    <Button x:Name="CancelCaptureButton" DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCaptureCommand}" Style="{StaticResource ModernButtonStyle}"/>
                     <TextBlock Text="{Binding CaptureBannerText}" Foreground="#E0F2FE" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
@@ -291,18 +291,26 @@
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
 
-                                    <DataGridTemplateColumn Header="Mode" Width="88">
+                                    <DataGridTemplateColumn Header="Mode" Width="156">
                                         <DataGridTemplateColumn.HeaderStyle>
                                             <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MappingsColumnHeaderStyle}">
-                                                <Setter Property="ToolTip" Value="Hold: active while held. Toggle: tap once to lock on, tap again to release. Turbo: rapid-fire pulse while held."/>
+                                                <Setter Property="ToolTip" Value="Press &amp; Hold: active only while the key is held down (normal behavior).&#10;Latch On/Off (Toggle): tap once to keep the button held ON, tap again to turn it OFF.&#10;Rapid Fire (Turbo): rapidly taps the button at the Hz speed while held."/>
                                             </Style>
                                         </DataGridTemplateColumn.HeaderStyle>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding Data.BindingModes, Source={StaticResource VmProxy}}"
-                                                          SelectedItem="{Binding Mode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          ToolTip="Hold: active while held. Toggle: tap to lock on/off. Turbo: rapid-fire while held."
-                                                          Margin="3,3"/>
+                                                <ComboBox ItemsSource="{Binding Data.BindingModeOptions, Source={StaticResource VmProxy}}"
+                                                          SelectedValuePath="Mode"
+                                                          DisplayMemberPath="Label"
+                                                          SelectedValue="{Binding Mode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          ToolTip="Press &amp; Hold = active while held (standard). Latch On/Off (Toggle) = tap once to hold ON, tap again to release. Rapid Fire (Turbo) = rapid taps while held."
+                                                          Margin="3,3">
+                                                    <ComboBox.ItemContainerStyle>
+                                                        <Style TargetType="ComboBoxItem">
+                                                            <Setter Property="ToolTip" Value="{Binding Description}"/>
+                                                        </Style>
+                                                    </ComboBox.ItemContainerStyle>
+                                                </ComboBox>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -399,7 +407,7 @@
                                                             Command="{Binding Data.RebindMappingCommand, Source={StaticResource VmProxy}}"
                                                             CommandParameter="{Binding}"
                                                             Style="{StaticResource ModernButtonStyle}"
-                                                            ToolTip="Press any keyboard key, mouse button, or scroll wheel to replace this input."
+                                                            ToolTip="Click Rebind to listen for and record a new keyboard key, mouse button, or scroll wheel for this row."
                                                             Padding="7,3"
                                                             Margin="0,0,5,0"/>
                                                     <Button Content="Remove"
@@ -423,7 +431,8 @@
                             <controls:ControllerDiagram x:Name="ControllerDiagramControl"
                                                         ControllerType="{Binding SelectedControllerType}"
                                                         Mappings="{Binding Mappings}"
-                                                        ActiveTargets="{Binding ActiveTargets}"/>
+                                                        ActiveTargets="{Binding ActiveTargets}"
+                                                        CapturingTarget="{Binding CapturingDiagramTarget}"/>
                         </ScrollViewer>
                     </TabItem>
 
@@ -530,7 +539,7 @@
 
                                 <Border Background="#11151E" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="Toggle / Emergency Exit Hotkey" FontSize="14" FontWeight="Bold" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Start / Stop &amp; Emergency Exit Hotkey" FontSize="14" FontWeight="Bold" Margin="0,0,0,6"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                             <CheckBox Content="Ctrl" IsChecked="{Binding HotkeyRequireCtrl}" Margin="0,0,16,0"/>
                                             <CheckBox Content="Alt" IsChecked="{Binding HotkeyRequireAlt}" Margin="0,0,16,0"/>

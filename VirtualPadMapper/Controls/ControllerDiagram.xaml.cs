@@ -21,6 +21,10 @@ public partial class ControllerDiagram : UserControl
         nameof(ActiveTargets), typeof(IReadOnlyCollection<GamepadTarget>), typeof(ControllerDiagram),
         new PropertyMetadata(Array.Empty<GamepadTarget>(), OnStateChanged));
 
+    public static readonly DependencyProperty CapturingTargetProperty = DependencyProperty.Register(
+        nameof(CapturingTarget), typeof(GamepadTarget?), typeof(ControllerDiagram),
+        new PropertyMetadata(null, OnStateChanged));
+
     public event Action<GamepadTarget>? TargetClicked;
 
     private readonly Dictionary<GamepadTarget, Button> _buttons;
@@ -74,6 +78,12 @@ public partial class ControllerDiagram : UserControl
     {
         get => (IReadOnlyCollection<GamepadTarget>)GetValue(ActiveTargetsProperty);
         set => SetValue(ActiveTargetsProperty, value);
+    }
+
+    public GamepadTarget? CapturingTarget
+    {
+        get => (GamepadTarget?)GetValue(CapturingTargetProperty);
+        set => SetValue(CapturingTargetProperty, value);
     }
 
     private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
@@ -131,15 +141,20 @@ public partial class ControllerDiagram : UserControl
 
         var activeBg = new SolidColorBrush(isPs ? Color.FromRgb(0x1D, 0x4E, 0xD8) : Color.FromRgb(0x15, 0x80, 0x3D));
         var activeBorder = new SolidColorBrush(isPs ? Color.FromRgb(0x60, 0xA5, 0xFA) : Color.FromRgb(0x4A, 0xDE, 0x80));
+        var listeningBg = new SolidColorBrush(Color.FromRgb(0x1E, 0x3A, 0x5F));
+        var listeningBorder = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
         var normalBg = new SolidColorBrush(Color.FromRgb(0x1E, 0x25, 0x33));
         var normalBorder = new SolidColorBrush(Color.FromRgb(0x36, 0x41, 0x56));
 
         foreach (var (target, btn) in _buttons)
         {
+            bool isListening = CapturingTarget == target;
             string shortLabel = GetCompactTargetName(target, ControllerType);
-            string boundText = boundLookup.TryGetValue(target, out var keys)
-                ? string.Join(", ", keys.Take(2))
-                : "Unbound";
+            string boundText = isListening
+                ? "Listening..."
+                : (boundLookup.TryGetValue(target, out var keys)
+                    ? string.Join(", ", keys.Take(2))
+                    : "Unbound");
 
             var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
             stack.Children.Add(new TextBlock
@@ -154,9 +169,11 @@ public partial class ControllerDiagram : UserControl
             {
                 Text = boundText,
                 FontSize = 9.5,
-                Foreground = boundLookup.ContainsKey(target)
-                    ? new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8))
-                    : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
+                Foreground = isListening
+                    ? new SolidColorBrush(Color.FromRgb(0x7D, 0xD3, 0xFC))
+                    : (boundLookup.ContainsKey(target)
+                        ? new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8))
+                        : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B))),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 MaxWidth = 110
@@ -165,8 +182,8 @@ public partial class ControllerDiagram : UserControl
             btn.Content = stack;
 
             bool isPressed = activeSet is not null && activeSet.Contains(target);
-            btn.Background = isPressed ? activeBg : normalBg;
-            btn.BorderBrush = isPressed ? activeBorder : normalBorder;
+            btn.Background = isListening ? listeningBg : (isPressed ? activeBg : normalBg);
+            btn.BorderBrush = isListening ? listeningBorder : (isPressed ? activeBorder : normalBorder);
         }
     }
 
