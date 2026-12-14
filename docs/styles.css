@@ -148,7 +148,9 @@ section,
 .ledger-grid > *,
 .setup-chain > *,
 .ref-stack > *,
-.ref-panel {
+.ref-panel,
+.release-shell > *,
+.release-row > * {
   min-width: 0;
 }
 
@@ -211,7 +213,7 @@ section,
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
 }
 
 .nav-links a {
@@ -863,6 +865,71 @@ tr:last-child td {
   background: var(--bg-hover);
 }
 
+/* Release Ledger */
+.release-shell {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.release-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.release-row:last-child {
+  border-bottom: none;
+}
+
+.release-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.release-tag-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.release-tag {
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.release-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.release-body h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.release-points {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 0.91rem;
+}
+
+.release-points li + li {
+  margin-top: 5px;
+}
+
 /* FAQ Disclosure Ledger */
 .faq-ledger {
   border-top: 1px solid var(--border-subtle);
@@ -1040,6 +1107,12 @@ footer {
 
   .setup-step {
     border-right: none;
+  }
+
+  .release-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 18px 16px;
   }
 }
 

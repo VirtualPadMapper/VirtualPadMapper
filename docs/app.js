@@ -1,12 +1,15 @@
 (() => {
   const REPO = "VirtualPadMapper/VirtualPadMapper";
-  const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/latest`;
+  const FALLBACK_TAG = "v1.4.0";
+  const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/download/${FALLBACK_TAG}/VirtualPadMapper-win-x64.exe`;
 
   // 1. Fetch latest GitHub Release tag & .exe asset
   async function loadLatestRelease() {
     const badge = document.getElementById("releaseBadge");
     const heroBtn = document.getElementById("heroDownloadBtn");
     const navBtn = document.getElementById("navDownloadBtn");
+    const workbenchTitle = document.getElementById("workbenchTitle");
+    const footerVersion = document.getElementById("footerVersion");
 
     try {
       const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
@@ -15,13 +18,19 @@
       if (!res.ok) return;
 
       const data = await res.json();
-      const tag = data.tag_name || "Latest";
+      const tag = data.tag_name || FALLBACK_TAG;
       const exeAsset = Array.isArray(data.assets)
         ? data.assets.find(a => /VirtualPadMapper.*\.exe$/i.test(a.name)) || data.assets.find(a => /\.exe$/i.test(a.name))
         : null;
 
       if (badge) {
         badge.textContent = `${tag} • Windows 10 / 11 x64 • MIT Open Source`;
+      }
+      if (workbenchTitle) {
+        workbenchTitle.textContent = `VirtualPadMapper ${tag} — Hardware Remapping Studio`;
+      }
+      if (footerVersion) {
+        footerVersion.textContent = `VirtualPadMapper ${tag} • Open Source under the MIT License`;
       }
 
       const url = exeAsset?.browser_download_url || data.html_url || FALLBACK_RELEASE_URL;

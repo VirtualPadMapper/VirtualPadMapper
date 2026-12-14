@@ -28,12 +28,13 @@
         <a href="#architecture">Architecture</a>
         <a href="#setup">Setup</a>
         <a href="#reference">Reference</a>
+        <a href="#releases">Releases</a>
         <a href="#faq">FAQ</a>
       </nav>
 
       <div class="topbar-actions">
         <a class="btn btn-sm" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest" target="_blank" rel="noopener">Download</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.4.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">Download v1.4.0</a>
       </div>
     </div>
   </header>
@@ -46,7 +47,7 @@
           <div>
             <div class="status-chip">
               <span class="status-led"></span>
-              <span id="releaseBadge" class="tabular">Windows 10 / 11 x64 • MIT Open Source</span>
+              <span id="releaseBadge" class="tabular">v1.4.0 • Windows 10 / 11 x64 • MIT Open Source</span>
             </div>
             <h1>
               Hardware-grade <span class="c-xbox">Xbox</span> &amp; <span class="c-ps">DualShock</span> remapping for Windows.
@@ -59,8 +60,8 @@
               Clean <strong>UI: Basic</strong> studio by default, full bidirectional routing in <strong>UI: Advanced</strong>.
             </p>
             <div class="masthead-actions">
-              <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest" target="_blank" rel="noopener">
-                Download Windows x64 (.exe)
+              <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.4.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">
+                Download v1.4.0 (.exe)
               </a>
               <a class="btn" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">
                 View Source
@@ -79,7 +80,7 @@
         <!-- 3-Pane Studio Workbench Explorer -->
         <div class="workbench-shell">
           <div class="workbench-bar">
-            <span class="workbench-title">VirtualPadMapper — Hardware Remapping Studio</span>
+            <span class="workbench-title" id="workbenchTitle">VirtualPadMapper v1.4.0 — Hardware Remapping Studio</span>
             <span id="workbenchPath">WORKBENCH / BASIC / MAPPINGS</span>
           </div>
 
@@ -402,6 +403,112 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
       </div>
     </section>
 
+    <!-- Release Ledger -->
+    <section id="releases" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Release Ledger</h2>
+          <p>Version history and standalone Windows x64 builds published on GitHub Releases.</p>
+        </div>
+
+        <div class="release-shell">
+          <article class="release-row">
+            <div class="release-meta">
+              <div class="release-tag-line">
+                <span class="release-tag tabular">v1.4.0</span>
+                <span class="ledger-badge adv">Latest</span>
+              </div>
+              <div class="release-links">
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.4.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">Download .exe</a>
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.4.0" target="_blank" rel="noopener">Release notes</a>
+              </div>
+            </div>
+            <div class="release-body">
+              <h3>Hardware Remapping Studio, Ergonomic Controller Map &amp; F1–F8 Quick-Switch</h3>
+              <ul class="release-points">
+                <li>Redesigned 3-pane Matte-Obsidian <strong>Hardware Remapping Studio</strong> (<code>UI: Basic</code> &amp; <code>UI: Advanced</code>) with live stick, trigger, and active-button telemetry bar.</li>
+                <li>Ergonomic <strong>Controller Map</strong> silhouette for <strong>Xbox</strong> and <strong>DualShock</strong>, including DualShock <strong>Touchpad Click</strong> and fixed <strong>Xbox Guide</strong> key capture.</li>
+                <li><strong>Profile Copy</strong> action and <code>F1–F8</code> <strong>Profile Hotkeys</strong> to hot-swap layouts on the fly while remapping is running.</li>
+                <li>Clarified binding modes into <strong>Press &amp; Hold</strong>, <strong>Latch On/Off (Toggle)</strong>, and <strong>Rapid Fire (Turbo 1–30 Hz)</strong>, plus unclipped Advanced header routing bar.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="release-row">
+            <div class="release-meta">
+              <div class="release-tag-line">
+                <span class="release-tag tabular">v1.3.0</span>
+              </div>
+              <div class="release-links">
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.3.0" target="_blank" rel="noopener">Release notes</a>
+              </div>
+            </div>
+            <div class="release-body">
+              <h3>Multi-Device Selection &amp; 1-Click Hardware Detect</h3>
+              <ul class="release-points">
+                <li>Added <strong>Devices</strong> studio view in <code>UI: Advanced</code> to isolate a specific Keyboard, Mouse, XInput controller slot (<code>#1–#4</code>), or HID Gyro controller.</li>
+                <li>Added 1-click <strong>Detect</strong> capture for multi-keyboard, multi-mouse, and multi-controller setups.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="release-row">
+            <div class="release-meta">
+              <div class="release-tag-line">
+                <span class="release-tag tabular">v1.2.0</span>
+              </div>
+              <div class="release-links">
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.2.0" target="_blank" rel="noopener">Release notes</a>
+              </div>
+            </div>
+            <div class="release-body">
+              <h3>UI: Advanced Routing, Chords, Activators, Radial Menu &amp; Gyro</h3>
+              <ul class="release-points">
+                <li>Added reverse <strong>Physical Controller → Keyboard &amp; Mouse</strong> and <strong>Physical Controller → Virtual Pad</strong> with <strong>Rumble/Vibration</strong> forwarding.</li>
+                <li>Added <strong>Combos &amp; Chords</strong> (simultaneous chords and timed millisecond sequences), <code>SingleTap</code> / <code>DoubleTap</code> / <code>LongPress</code> activators, partial trigger <strong>Depth</strong> (<code>0.1–1.0</code>), and WASD <strong>Ramp-Up</strong>.</li>
+                <li>Added 8-slice <strong>On-Screen Radial Menu</strong> and <strong>DualSense / DualShock HID Gyro</strong> aiming.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="release-row">
+            <div class="release-meta">
+              <div class="release-tag-line">
+                <span class="release-tag tabular">v1.1.0</span>
+              </div>
+              <div class="release-links">
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.1.0" target="_blank" rel="noopener">Release notes</a>
+              </div>
+            </div>
+            <div class="release-body">
+              <h3>Auto-Pause on Focus, ADS Multiplier, Aim Test Pad &amp; System Tray</h3>
+              <ul class="release-points">
+                <li>Added <strong>Auto-Pause on Window Focus</strong>, <code>LT/L2</code> <strong>ADS Sensitivity Multiplier</strong>, <strong>Shift Layer</strong> modifier key, and interactive <strong>Aim Test Pad</strong>.</li>
+                <li>Added <code>Mouse Wheel Up/Down</code> bindings, <strong>System Tray</strong> controls, and click-through <strong>On-Screen HUD</strong>.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="release-row">
+            <div class="release-meta">
+              <div class="release-tag-line">
+                <span class="release-tag tabular">v1.0.0</span>
+              </div>
+              <div class="release-links">
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.0.0" target="_blank" rel="noopener">Release notes</a>
+              </div>
+            </div>
+            <div class="release-body">
+              <h3>Initial Windows WPF Release</h3>
+              <ul class="release-points">
+                <li>ViGEmBus virtual <strong>Xbox</strong> and <strong>DualShock</strong> emulation, Raw Input mouse-to-stick <strong>Anti-Deadzone</strong> aiming, JSON profiles, <code>Alt + Tab</code> passthrough, and <code>Ctrl + Alt + End</code> / <code>Ctrl + Alt + Del</code> failsafes.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section id="faq" class="section">
       <div class="container">
@@ -481,7 +588,7 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
 
   <footer>
     <div class="container footer-inner">
-      <div>VirtualPadMapper • Open Source under the MIT License</div>
+      <div id="footerVersion">VirtualPadMapper v1.4.0 • Open Source under the MIT License</div>
       <div class="footer-links">
         <a href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">GitHub Repository</a>
         <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases" target="_blank" rel="noopener">Releases</a>
