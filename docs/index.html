@@ -55,7 +55,7 @@
           </h1>
           <p class="hero-sub">
             A fast, lightweight WPF remapper for Windows PC games, Xbox Series X|S Remote Play, and PlayStation 5 Remote Play.
-            Stay streamlined in <strong>Basic</strong> mode or unlock <strong>Advanced</strong> mode for reverse Controller → KBM, Chords/Macros, Radial Menu, and Gyro aiming.
+            Stay streamlined in <strong>Basic</strong> mode or unlock <strong>Advanced</strong> mode for reverse Controller → KBM, Chords/Macros, Radial Menu, Gyro aiming, and Multi-Device selection.
           </p>
 
           <div class="hero-cta">
@@ -70,8 +70,8 @@
 
           <div class="hero-meta">
             <span>✓ Basic &amp; Advanced UI Modes</span>
-            <span>✓ Anti-Deadzone &amp; ADS Multiplier</span>
-            <span>✓ Auto-Pause, HUD &amp; Failsafes</span>
+            <span>✓ Multi-Device Selection &amp; Detect</span>
+            <span>✓ Anti-Deadzone, ADS, HUD &amp; Failsafes</span>
           </div>
         </div>
 
@@ -196,8 +196,8 @@
                 <path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>
               </svg>
             </div>
-            <h3>Radial Menu &amp; Gyro Aim <span class="badge-adv">Advanced</span></h3>
-            <p>Hold a trigger (e.g. Middle Mouse) to open an 8-slice <strong>On-Screen Radial Menu</strong> around your cursor, or use DualSense / DualShock HID <strong>Gyroscope Aiming</strong> to steer Right Stick or Mouse Cursor.</p>
+            <h3>Radial Menu, Gyro &amp; Multi-Device <span class="badge-adv">Advanced</span></h3>
+            <p>Hold a trigger to open an 8-slice <strong>Radial Menu</strong>, steer with DualSense / DualShock <strong>Gyro Aim</strong>, and pick exact physical Keyboards, Mice, or Controllers with 1-click <strong>Detect</strong>.</p>
           </article>
         </div>
       </div>
@@ -220,6 +220,7 @@
           <button class="tab-btn" type="button" data-tab="combos">5. Combos &amp; Chords <span class="badge-adv">Adv</span></button>
           <button class="tab-btn" type="button" data-tab="controllerInput">6. Controller Input <span class="badge-adv">Adv</span></button>
           <button class="tab-btn" type="button" data-tab="radialMenu">7. Radial Menu <span class="badge-adv">Adv</span></button>
+          <button class="tab-btn" type="button" data-tab="devices">8. Devices <span class="badge-adv">Adv</span></button>
         </div>
 
         <div class="gallery-stage">
@@ -490,7 +491,17 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
               <span class="faq-icon">+</span>
             </button>
             <div class="faq-a">
-              <strong>Basic</strong> mode shows only the core 4 tabs (Mappings, Controller Map, Mouse Aim &amp; Deadzones, Safety &amp; Focus) for fast keyboard/mouse → Xbox/DualShock setup. Clicking <strong>UI Mode → Advanced</strong> in the header unlocks the Direction switcher (reverse Controller → KBM and Pad → Virtual Pad + Rumble), Combos &amp; Chords, Activators (DoubleTap/LongPress), Partial Trigger Depth, Radial Menu, and Gyro Aiming.
+              <strong>Basic</strong> mode shows only the core 4 tabs (Mappings, Controller Map, Mouse Aim &amp; Deadzones, Safety &amp; Focus) for fast keyboard/mouse → Xbox/DualShock setup. Clicking <strong>UI Mode → Advanced</strong> in the header unlocks the Direction switcher (reverse Controller → KBM and Pad → Virtual Pad + Rumble), Combos &amp; Chords, Activators (DoubleTap/LongPress), Partial Trigger Depth, Radial Menu, Gyro Aiming, and Multi-Device selection.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button">
+              <span>I have two keyboards or mice plugged in — can I bind only one of them?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              Yes! Switch <strong>UI Mode → Advanced</strong> and open the <strong>Devices</strong> tab. You can select a specific Keyboard, Mouse, XInput slot (<code>#1–#4</code>), or HID Gyro controller from the dropdowns, or click <strong>Detect</strong> and press/move the device you want. Note: in Zero-Driver mode, enabling <strong>Suppress</strong> blocks a key globally across all keyboards, so uncheck <strong>Suppress</strong> if you want to type normally on your second keyboard.
             </div>
           </div>
 

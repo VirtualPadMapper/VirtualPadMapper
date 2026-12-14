@@ -74,6 +74,11 @@
       src: "assets/screenshot-radial-menu.png",
       alt: "VirtualPadMapper Advanced Radial Menu tab screenshot",
       caption: "<strong>Radial Menu (Advanced):</strong> Hold a trigger (e.g. Middle Mouse) to pop up an 8-slice radial wheel around your cursor and trigger gamepad actions on release."
+    },
+    devices: {
+      src: "assets/screenshot-devices.png",
+      alt: "VirtualPadMapper Advanced Devices Multi-Device Selection tab screenshot",
+      caption: "<strong>Devices (Advanced):</strong> Pick which specific physical Keyboard, Mouse, XInput Controller slot (#1–#4), or HID Gyro Controller drives the profile—or click Detect and press/move that hardware."
     }
   };
 
