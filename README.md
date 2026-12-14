@@ -10,7 +10,8 @@ A lightweight **WPF** virtual gamepad remapper for Windows that translates physi
 
 The default **Basic** UI keeps the workspace clean and fast for everyday PC & Remote Play gaming:
 
-- **Virtual Xbox & DualShock Switching**: Emulates Xbox (XInput) and DualShock hardware using `Nefarius.ViGEm.Client` and adapts button labels automatically (`A/B/X/Y/LB/RB/LT/RT` vs `Cross/Circle/Square/Triangle/L1/R1/L2/R2` + DualShock **Touchpad Click**).
+- **Virtual Xbox & DualShock Switching**: Emulates Xbox (XInput) and DualShock hardware using `Nefarius.ViGEm.Client` in a Matte-Obsidian **Hardware Remapping Studio** UI (`UI: Basic` & `UI: Advanced`), adapting button labels automatically (`A/B/X/Y/LB/RB/LT/RT` vs `Cross/Circle/Square/Triangle/L1/R1/L2/R2` + DualShock **Touchpad Click**).
+- **Profile Copy & `F1–F8` Quick-Switch**: Duplicate layouts with **Copy** and assign `F1–F8` hotkeys per profile to hot-swap profiles anytime, even while remapping is active.
 - **Keyboard, Mouse & Scroll Wheel Remapping**: Map any key, mouse button (`LMB`, `RMB`, `MMB`, `Mouse 4`, `Mouse 5`), or **Mouse Wheel (`Up` / `Down`)** with **Press & Hold**, **Latch On/Off (Toggle)**, or **Rapid Fire (Turbo)** (`1–30 Hz`) modes, **Shift Layers**, and input suppression.
 - **Interactive Controller Map**: Click any button on the Xbox / DualShock layout to bind or watch live inputs highlight.
 - **Mouse-to-Stick Aiming with Anti-Deadzone & ADS**: Raw Input mouse aiming with **Anti-Deadzone** boost, **Circular / Axial** shaping, **ADS Multiplier** (while holding `LT/L2`), **Response Curve**, **Smoothing**, and live **Aim Test Pad**.

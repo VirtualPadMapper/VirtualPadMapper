@@ -3,291 +3,214 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VirtualPadMapper — Virtual Xbox &amp; DualShock Remapper for Windows</title>
-  <meta name="description" content="Free open-source WPF utility to remap keyboard and mouse inputs to a virtual Xbox or DualShock controller with anti-deadzone aiming, ADS sensitivity, Basic & Advanced modes, controller-to-KBM, chords, radial menu, and gyro aim.">
+  <title>VirtualPadMapper — Hardware Remapping Studio for Windows</title>
+  <meta name="description" content="Open-source Windows WPF studio to map keyboard, mouse, and controllers to virtual Xbox or DualShock pads with anti-deadzone aiming, ADS sensitivity, F1–F8 profile switching, combos, radial menu, gyro aim, and multi-device detect.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="container nav-inner">
+  <header class="studio-topbar">
+    <div class="container topbar-inner">
       <a class="brand" href="#top">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="2" y="6" width="20" height="12" rx="6" fill="#1a1f2b" stroke="#22c55e" stroke-width="1.8"/>
-          <path d="M7.5 10v4M5.5 12h4" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="15.5" cy="10.5" r="1.1" fill="#38bdf8"/>
-          <circle cx="17.8" cy="12.5" r="1.1" fill="#22c55e"/>
-          <circle cx="15.5" cy="14" r="1.1" fill="#ef4444"/>
-          <circle cx="13.5" cy="12.2" r="1.1" fill="#eab308"/>
-        </svg>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="5"/>
+            <path d="M7.5 10v4M5.5 12h4"/>
+            <circle cx="15.5" cy="10.5" r="0.9" fill="currentColor"/>
+            <circle cx="17.8" cy="12.5" r="0.9" fill="currentColor"/>
+          </svg>
+        </span>
         <span>VirtualPadMapper</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="#features">Features</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#deadzone-demo">Anti-Deadzone</a>
-        <a href="#how-to-use">How to Use</a>
-        <a href="#docs">Docs</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#signal-lab">Signal Lab</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#setup">Setup</a>
+        <a href="#reference">Reference</a>
         <a href="#faq">FAQ</a>
       </nav>
 
-      <div class="nav-actions">
+      <div class="topbar-actions">
         <a class="btn btn-sm" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest" target="_blank" rel="noopener">Download</a>
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
   <main id="top">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="pill">
-            <span class="pill-dot"></span>
-            <span id="releaseBadge">Open Source • Windows 10 / 11 • MIT</span>
-          </div>
-          <h1>
-            Map Keyboard &amp; Mouse to a Virtual
-            <span class="accent-xbox">Xbox</span> or
-            <span class="accent-ps">DualShock</span>
-          </h1>
-          <p class="hero-sub">
-            A fast, lightweight WPF remapper for Windows PC games, Xbox Series X|S Remote Play, and PlayStation 5 Remote Play.
-            Stay streamlined in <strong>Basic</strong> mode or unlock <strong>Advanced</strong> mode for reverse Controller → KBM, Chords/Macros, Radial Menu, Gyro aiming, and Multi-Device selection.
-          </p>
-
-          <div class="hero-cta">
-            <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest" target="_blank" rel="noopener">
-              Download Windows x64 (.exe)
-            </a>
-            <a class="btn" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">
-              View Source on GitHub
-            </a>
-            <a class="btn" href="#how-to-use">Quick Start Guide</a>
-          </div>
-
-          <div class="hero-meta">
-            <span>✓ Basic &amp; Advanced UI Modes</span>
-            <span>✓ Multi-Device Selection &amp; Detect</span>
-            <span>✓ Anti-Deadzone, ADS, HUD &amp; Failsafes</span>
-          </div>
-        </div>
-
-        <div class="hero-preview">
-          <img src="assets/screenshot-mappings.png"
-               alt="VirtualPadMapper main window showing the Mappings editor and Live Virtual Controller monitor"
-               data-lightbox="assets/screenshot-mappings.png">
-        </div>
-      </div>
-    </section>
-
-    <!-- Features (3x3 balanced grid) -->
-    <section id="features" class="section">
+    <!-- First Viewport: Masthead + Interactive 3-Pane Studio Workbench -->
+    <section class="masthead" id="workbench">
       <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Features</span>
-          <h2>Simple by default, powerhouse when you toggle Advanced</h2>
-          <p>Everything needed for Xbox Series X|S and PS5 Remote Play or PC gaming—without cluttering the everyday interface.</p>
-        </div>
-
-        <div class="cards-grid">
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="6" width="20" height="12" rx="6"/>
-                <path d="M7.5 10v4M5.5 12h4"/>
-                <circle cx="15.5" cy="10.5" r="0.8" fill="currentColor"/>
-                <circle cx="17.5" cy="12.5" r="0.8" fill="currentColor"/>
-              </svg>
+        <div class="masthead-top">
+          <div>
+            <div class="status-chip">
+              <span class="status-led"></span>
+              <span id="releaseBadge" class="tabular">Windows 10 / 11 x64 • MIT Open Source</span>
             </div>
-            <h3>Xbox &amp; DualShock + Visual Map</h3>
-            <p>Switch between <strong>Xbox</strong> and <strong>DualShock</strong> with one click. Labels adapt automatically (including DualShock <strong>Touchpad Click</strong>), and the interactive <strong>Controller Map</strong> lets you click any button to bind it.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                <path d="M2 12l10 5 10-5"/>
-                <path d="M2 17l10 5 10-5"/>
-              </svg>
-            </div>
-            <h3>Press &amp; Hold, Latch On/Off, Turbo &amp; Shift Layers</h3>
-            <p>Bind keys, mouse buttons, or <strong>Mouse Wheel (Up/Down)</strong> with per-row <strong>Press &amp; Hold</strong>, <strong>Latch On/Off (Toggle)</strong>, or <strong>Rapid Fire (Turbo)</strong> (1–30 Hz) modes, plus a customizable <strong>Shift Layer</strong> key for secondary bindings.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-              </svg>
-            </div>
-            <h3>Anti-Deadzone, ADS &amp; Test Pad</h3>
-            <p>Reads Raw Input mouse deltas while locking the cursor, boosts small movements past game deadzones (Circular/Axial), lowers sensitivity while holding <strong>ADS (LT/L2)</strong>, and previews curves live on the <strong>Aim Test Pad</strong>.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="15" rx="2"/>
-                <path d="M3 9h18"/>
-                <path d="M10 13v3M14 13v3"/>
-              </svg>
-            </div>
-            <h3>Auto-Pause on Window Focus</h3>
-            <p>Automatically pause remapping when you <code>Alt + Tab</code> away from your game or Remote Play app (e.g. <code>XboxPcApp</code>, <code>RemotePlay</code>, <code>Chiaki</code>) and seamlessly resume when you click back in.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/>
-                <path d="M9 12l2 2 4-4"/>
-              </svg>
-            </div>
-            <h3>Emergency Stop &amp; Failsafes</h3>
-            <p>Press <code>Ctrl + Alt + End</code> (customizable) at any time to unlock your mouse/keyboard. Opening <code>Ctrl + Alt + Del</code> or Lock Screen auto-stops remapping, and <code>Alt + Tab</code> passes cleanly to Windows.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2"/>
-                <path d="M8 21h8M12 17v4"/>
-                <path d="M6 10h3l2-3 2 6 2-3h3"/>
-              </svg>
-            </div>
-            <h3>Live Monitor, HUD &amp; System Tray</h3>
-            <p>Watch live sticks, LT/RT triggers, and active buttons, minimize cleanly to the <strong>System Tray</strong> to switch profiles, and enable the click-through <strong>On-Screen HUD</strong> pill showing <code>[ADS]</code> and <code>[SHIFT]</code> state.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17l-4-4 4-4"/>
-                <path d="M3 13h14"/>
-                <path d="M17 7l4 4-4 4"/>
-                <path d="M21 11H7"/>
-              </svg>
-            </div>
-            <h3>Reverse Mode &amp; Rumble <span class="badge-adv">Advanced</span></h3>
-            <p>Plug in a physical controller to drive Windows mouse cursor movement, WASD, keys, and scroll wheel—or remap <strong>Controller → Virtual Pad</strong> with stick curves, deadzones, and <strong>Rumble/Vibration passthrough</strong>.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-              </svg>
-            </div>
-            <h3>Chords, Macros &amp; Activators <span class="badge-adv">Advanced</span></h3>
-            <p>Trigger simultaneous multi-button chords (e.g. <code>F → LB + RB</code>) or timed millisecond sequences. Set <code>SingleTap</code>, <code>DoubleTap</code>, or <code>LongPress</code> activators, partial trigger <strong>Depth</strong>, and WASD <strong>Ramp-Up</strong>.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <circle cx="12" cy="12" r="2.5"/>
-                <path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>
-              </svg>
-            </div>
-            <h3>Radial Menu, Gyro &amp; Multi-Device <span class="badge-adv">Advanced</span></h3>
-            <p>Hold a trigger to open an 8-slice <strong>Radial Menu</strong>, steer with DualSense / DualShock <strong>Gyro Aim</strong>, and pick exact physical Keyboards, Mice, or Controllers with 1-click <strong>Detect</strong>.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Screenshots Gallery -->
-    <section id="screenshots" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Inside the App</span>
-          <h2>Screenshots</h2>
-          <p>Switch tabs below to inspect all <strong>Basic</strong> and <strong>Advanced</strong> screens of VirtualPadMapper. Click any screenshot to zoom in.</p>
-        </div>
-
-        <div class="gallery-tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-tab="mappings">1. Mappings &amp; Modes</button>
-          <button class="tab-btn" type="button" data-tab="controllerMap">2. Controller Map</button>
-          <button class="tab-btn" type="button" data-tab="mouse">3. Mouse Aim &amp; ADS</button>
-          <button class="tab-btn" type="button" data-tab="safety">4. Safety, Focus &amp; HUD</button>
-          <button class="tab-btn" type="button" data-tab="combos">5. Combos &amp; Chords <span class="badge-adv">Adv</span></button>
-          <button class="tab-btn" type="button" data-tab="controllerInput">6. Controller Input <span class="badge-adv">Adv</span></button>
-          <button class="tab-btn" type="button" data-tab="radialMenu">7. Radial Menu <span class="badge-adv">Adv</span></button>
-          <button class="tab-btn" type="button" data-tab="devices">8. Devices <span class="badge-adv">Adv</span></button>
-        </div>
-
-        <div class="gallery-stage">
-          <img id="galleryImage"
-               src="assets/screenshot-mappings.png"
-               alt="VirtualPadMapper Mappings tab screenshot"
-               data-lightbox="assets/screenshot-mappings.png">
-          <div class="gallery-caption">
-            <span id="galleryCaption"><strong>Mappings Tab:</strong> Bind physical keys, mouse buttons, or scroll wheel with Press &amp; Hold / Latch On/Off (Toggle) / Rapid Fire (Turbo) modes, Shift layers, and live stick/trigger monitoring.</span>
-            <button class="btn btn-sm" id="zoomGalleryBtn" type="button">Zoom Image</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Anti-Deadzone Demo -->
-    <section id="deadzone-demo" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">How Aiming Works</span>
-          <h2>Interactive Anti-Deadzone Visualizer</h2>
-          <p>Games ignore small analog stick values inside their deadzone (dashed cyan ring). Move your cursor inside the stick circle to see how <strong>Anti-Deadzone Boost</strong> pushes tiny mouse movements past that threshold.</p>
-        </div>
-
-        <div class="demo-grid">
-          <div class="demo-canvas-wrap">
-            <canvas id="deadzoneCanvas" width="300" height="300"></canvas>
-            <div class="demo-readout">
-              <div class="readout-box">
-                <div class="readout-label">Raw Input</div>
-                <div id="rawReadout">X: 0.00  Y: 0.00</div>
-              </div>
-              <div class="readout-box">
-                <div class="readout-label">Boosted Output</div>
-                <div id="boostedReadout">X: 0.00  Y: 0.00</div>
-              </div>
-            </div>
+            <h1>
+              Hardware-grade <span class="c-xbox">Xbox</span> &amp; <span class="c-ps">DualShock</span> remapping for Windows.
+            </h1>
           </div>
 
-          <div class="card">
-            <h3>Try Adjusting Settings</h3>
-            <p style="margin-bottom: 18px; color: var(--muted);">
-              The <span style="color:#64748b;font-weight:700;">gray dot</span> shows uncompensated movement, while the
-              <span style="color:#22c55e;font-weight:700;">green dot</span> shows the actual virtual stick signal sent to the game.
+          <div class="masthead-right">
+            <p class="masthead-lead">
+              Route physical keyboards, mice, and controllers for Windows PC games, Xbox Series X|S Remote Play, and PlayStation 5 Remote Play.
+              Clean <strong>UI: Basic</strong> studio by default, full bidirectional routing in <strong>UI: Advanced</strong>.
             </p>
+            <div class="masthead-actions">
+              <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/latest" target="_blank" rel="noopener">
+                Download Windows x64 (.exe)
+              </a>
+              <a class="btn" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">
+                View Source
+              </a>
+              <a class="btn" href="#setup">Setup Guide</a>
+            </div>
+            <div class="spec-strip">
+              <span>ViGEmBus Emulation</span>
+              <span>F1–F8 Quick-Switch</span>
+              <span>Anti-Deadzone + ADS</span>
+              <span>Ctrl+Alt+Del Failsafe</span>
+            </div>
+          </div>
+        </div>
 
-            <div class="control-group">
+        <!-- 3-Pane Studio Workbench Explorer -->
+        <div class="workbench-shell">
+          <div class="workbench-bar">
+            <span class="workbench-title">VirtualPadMapper — Hardware Remapping Studio</span>
+            <span id="workbenchPath">WORKBENCH / BASIC / MAPPINGS</span>
+          </div>
+
+          <div class="workbench-grid">
+            <aside class="studio-rail" aria-label="Application screens">
+              <div>
+                <div class="rail-group-label">Basic Studio</div>
+                <div class="rail-list" role="tablist">
+                  <button class="rail-btn active" type="button" data-tab="mappings">
+                    <span>Mappings</span>
+                  </button>
+                  <button class="rail-btn" type="button" data-tab="controllerMap">
+                    <span>Controller Map</span>
+                  </button>
+                  <button class="rail-btn" type="button" data-tab="mouse">
+                    <span>Mouse Aim</span>
+                  </button>
+                  <button class="rail-btn" type="button" data-tab="safety">
+                    <span>Safety &amp; Focus</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="rail-group-label">Advanced Routing</div>
+                <div class="rail-list" role="tablist">
+                  <button class="rail-btn" type="button" data-tab="combos">
+                    <span>Combos &amp; Chords</span>
+                    <span class="rail-tag">Adv</span>
+                  </button>
+                  <button class="rail-btn" type="button" data-tab="controllerInput">
+                    <span>Controller Input</span>
+                    <span class="rail-tag">Adv</span>
+                  </button>
+                  <button class="rail-btn" type="button" data-tab="radialMenu">
+                    <span>Radial Menu</span>
+                    <span class="rail-tag">Adv</span>
+                  </button>
+                  <button class="rail-btn" type="button" data-tab="devices">
+                    <span>Devices</span>
+                    <span class="rail-tag">Adv</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <div class="workbench-stage">
+              <div class="stage-frame">
+                <img id="galleryImage"
+                     src="assets/screenshot-mappings.png"
+                     alt="VirtualPadMapper Hardware Studio Mappings view"
+                     data-lightbox="assets/screenshot-mappings.png">
+              </div>
+              <div class="stage-footer">
+                <span id="galleryCaption"><strong>Mappings:</strong> Bind keys, mouse buttons, or scroll wheel with Press &amp; Hold, Latch On/Off, or Rapid Fire (Turbo), Shift layers, F1–F8 profile hotkeys, and live telemetry.</span>
+                <button class="btn btn-sm" id="zoomGalleryBtn" type="button">Inspect Full Size</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signal Lab: Dual-Canvas Anti-Deadzone & Response Curve Oscilloscope -->
+    <section id="signal-lab" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Signal Lab: Anti-Deadzone &amp; Response Curve</h2>
+          <p>
+            Console ports and Remote Play streams ignore small stick deflections inside a built-in deadzone.
+            Move your pointer inside the Analog Stick Scope to see how Anti-Deadzone Boost, Response Curve, and ADS Multiplier transform raw mouse motion before sending it to the virtual pad.
+          </p>
+        </div>
+
+        <div class="lab-shell">
+          <div class="scope-pair">
+            <div class="scope-panel">
+              <div class="scope-label">
+                <span>2D Stick Scope</span>
+                <span id="scopeShapeTag">Circular</span>
+              </div>
+              <canvas id="deadzoneCanvas" width="260" height="260"></canvas>
+            </div>
+
+            <div class="scope-panel">
+              <div class="scope-label">
+                <span>Transfer Curve</span>
+                <span id="adsBadge" style="color: var(--accent-amber-bright);">1.00x</span>
+              </div>
+              <canvas id="curveCanvas" width="260" height="260"></canvas>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <div class="telemetry-strip tabular">
+              <div class="telemetry-cell">
+                <div class="t-k">Raw Input</div>
+                <div class="t-v" id="rawReadout">0.00, 0.00</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="t-k">Boosted Output</div>
+                <div class="t-v" id="boostedReadout" style="color: var(--accent-xbox);">0.00, 0.00</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="t-k">Magnitude</div>
+                <div class="t-v" id="magReadout">0%</div>
+              </div>
+            </div>
+
+            <div class="control-row">
               <label for="antiDeadzoneSlider">
                 <span>Anti-Deadzone Boost</span>
-                <span id="antiDeadzoneValue" style="color:var(--cyan);">18%</span>
+                <span class="control-val tabular" id="antiDeadzoneValue">18%</span>
               </label>
               <input id="antiDeadzoneSlider" type="range" min="0" max="45" step="1" value="18">
             </div>
 
-            <div class="control-group">
+            <div class="control-row">
               <label for="curveSlider">
                 <span>Response Curve</span>
-                <span id="curveValue" style="color:var(--cyan);">1.00</span>
+                <span class="control-val tabular" id="curveValue">1.00</span>
               </label>
               <input id="curveSlider" type="range" min="0.5" max="2.5" step="0.05" value="1.0">
             </div>
 
-            <div class="control-group" style="margin-bottom: 0;">
-              <label><span>Deadzone Shape</span></label>
-              <div class="shape-pills">
-                <button class="tab-btn active" type="button" data-shape="circular">Circular (Most Shooters)</button>
-                <button class="tab-btn" type="button" data-shape="axial">Axial (Square Deadzones)</button>
+            <div class="control-row">
+              <label><span>Deadzone Shape &amp; ADS Preview</span></label>
+              <div class="segmented">
+                <button class="seg-btn active" type="button" data-shape="circular">Circular</button>
+                <button class="seg-btn" type="button" data-shape="axial">Axial</button>
+                <button class="seg-btn ads-toggle-btn" id="adsSimBtn" type="button">Simulate LT/L2 ADS (0.60x)</button>
               </div>
             </div>
           </div>
@@ -295,165 +218,178 @@
       </div>
     </section>
 
-    <!-- How to Use -->
-    <section id="how-to-use" class="section">
+    <!-- Signal Architecture: Two-Column Specification Ledger -->
+    <section id="architecture" class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">How to Use</span>
-          <h2>Up and running in 5 steps</h2>
-          <p>Follow this setup guide for Windows PC games, Xbox Series X|S Remote Play, or PlayStation 5 Remote Play / Chiaki.</p>
+        <div class="section-head">
+          <h2>Signal Architecture</h2>
+          <p>Clean separation between everyday remapping in Basic mode and full multi-device hardware routing in Advanced mode.</p>
         </div>
 
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">1</div>
-            <h3>Install Prerequisites</h3>
-            <p>Install the <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">ViGEmBus Driver</a> and <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener">.NET 10 Desktop Runtime</a>. If ViGEmBus is missing, the app shows an install banner.</p>
+        <div class="ledger-grid">
+          <div class="ledger-col">
+            <h3>Core Studio <span class="ledger-badge">UI: Basic</span></h3>
+            <ul class="ledger-list">
+              <li class="ledger-item">
+                <h4>Xbox &amp; DualShock Hardware Emulation</h4>
+                <p>Switch virtual pad targets in one click via ViGEmBus. Button labels and the ergonomic <strong>Controller Map</strong> adapt automatically, including DualShock <strong>Touchpad Click</strong> and <strong>Xbox Guide</strong> capture.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>Press &amp; Hold, Latch On/Off &amp; Rapid Fire</h4>
+                <p>Bind keyboard keys, mouse buttons, or <code>Mouse Wheel Up/Down</code> with per-row <strong>Press &amp; Hold</strong>, <strong>Latch On/Off (Toggle)</strong>, or <strong>Rapid Fire (Turbo)</strong> at <code>1–30 Hz</code>, plus a <strong>Shift Layer</strong> modifier key.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>Profile Copy &amp; F1–F8 Quick-Switch</h4>
+                <p>Duplicate existing layouts with <strong>Copy</strong> and assign <code>F1–F8</code> per profile to hot-swap layouts on the fly—even while remapping is active.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>Raw Input Mouse Aiming &amp; Aim Test Pad</h4>
+                <p>Suppresses the desktop cursor while reading relative <code>WM_INPUT</code> deltas, applies Anti-Deadzone Boost and <code>LT/L2</code> ADS Multiplier, and visualizes curves live inside the app.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>Auto-Pause, Ctrl+Alt+Del Failsafe &amp; Tray/HUD</h4>
+                <p>Auto-pause on <code>Alt + Tab</code> focus loss, pass <code>Alt + Tab</code> cleanly even when <code>Tab</code> is bound, stop instantly via <code>Ctrl + Alt + End</code> or <code>Ctrl + Alt + Del</code>, and monitor state via System Tray or click-through HUD.</p>
+              </li>
+            </ul>
           </div>
 
-          <div class="step-card">
-            <div class="step-num">2</div>
-            <h3>Launch &amp; Pick Pad</h3>
-            <p>Run <code>VirtualPadMapper.exe</code>. At the top, choose <strong>Xbox</strong> (PC &amp; Xbox Remote Play) or <strong>DualShock</strong> (PS games &amp; PS Remote Play / Chiaki), and toggle <strong>Basic / Advanced</strong> UI anytime.</p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">3</div>
-            <h3>Configure Mappings</h3>
-            <p>Use the <strong>Default FPS</strong> preset, edit inputs in the table (Press &amp; Hold / Latch On/Off (Toggle) / Rapid Fire (Turbo) &amp; Shift layer), or click buttons directly on the <strong>Controller Map</strong> tab.</p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">4</div>
-            <h3>Tune Aim &amp; ADS</h3>
-            <p>Open <strong>Mouse Aim &amp; Deadzones</strong>. Set <strong>18%–22%</strong> Anti-Deadzone, adjust X/Y sensitivity and <strong>ADS Multiplier</strong>, and verify on the built-in <strong>Aim Test Pad</strong>.</p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">5</div>
-            <h3>Start &amp; Auto-Pause</h3>
-            <p>Click <strong>START REMAPPING</strong> and focus your game or Remote Play window. Enable <strong>Auto-Pause</strong> for hands-free focus switching, or press <code>Ctrl + Alt + End</code> anytime to stop.</p>
+          <div class="ledger-col">
+            <h3>Extended Routing <span class="ledger-badge adv">UI: Advanced</span></h3>
+            <ul class="ledger-list">
+              <li class="ledger-item">
+                <h4>Physical Controller → Keyboard &amp; Mouse</h4>
+                <p>Use a real XInput controller to steer the Windows mouse cursor, map Left Stick to <code>WASD</code>, and emit keyboard keys, mouse clicks, or scroll wheel events.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>Physical Controller → Virtual Pad + Rumble</h4>
+                <p>Remap physical gamepad buttons, stick deadzones, and response curves onto a virtual Xbox or DualShock controller with vibration/rumble forwarding.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>Combos, Chords &amp; Smart Activators</h4>
+                <p>Fire simultaneous chords (e.g. <code>F → LB + RB</code>) or timed millisecond macro steps, plus per-row <code>SingleTap</code>, <code>DoubleTap</code>, and <code>LongPress</code> activators, partial trigger <strong>Depth</strong> (<code>0.1–1.0</code>), and WASD <strong>Ramp-Up</strong>.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>8-Slice On-Screen Radial Menu</h4>
+                <p>Hold any trigger (e.g. Middle Mouse) to summon a translucent radial wheel around the cursor and trigger D-pad, face buttons, or system actions on release.</p>
+              </li>
+              <li class="ledger-item">
+                <h4>DualSense / DualShock Gyro &amp; Multi-Device Detect</h4>
+                <p>Steer Right Stick or Mouse Cursor via Sony HID gyroscope motion, and pick exact keyboards, mice, XInput slots (<code>#1–#4</code>), or HID controllers using 1-click <strong>Detect</strong>.</p>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Documentation -->
-    <section id="docs" class="section">
+    <!-- 4-Stage Setup Chain -->
+    <section id="setup" class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Documentation</span>
-          <h2>Reference Guide</h2>
-          <p>Complete reference for default FPS bindings, Basic &amp; Advanced settings, safety behaviors, profiles, and building from source.</p>
+        <div class="section-head">
+          <h2>Quick Setup</h2>
+          <p>Four steps from download to playing PC ports or console Remote Play streams.</p>
         </div>
 
-        <div class="docs-stack">
-          <!-- Default FPS Keybinds -->
-          <div class="doc-card">
+        <div class="setup-chain">
+          <div class="setup-step">
+            <div class="step-idx tabular">STEP 01</div>
+            <h3>Install Drivers</h3>
+            <p>Install <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">ViGEmBus</a> and <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener">.NET 10 Desktop Runtime</a>. The studio alerts you automatically if ViGEmBus is missing.</p>
+          </div>
+          <div class="setup-step">
+            <div class="step-idx tabular">STEP 02</div>
+            <h3>Select Pad &amp; Slot</h3>
+            <p>Launch <code>VirtualPadMapper.exe</code>, choose <strong>Xbox</strong> or <strong>DualShock</strong>, copy or create profiles, and optionally bind <code>F1–F8</code> for instant switching.</p>
+          </div>
+          <div class="setup-step">
+            <div class="step-idx tabular">STEP 03</div>
+            <h3>Map &amp; Calibrate</h3>
+            <p>Edit inputs in <strong>Mappings</strong> or click controls on the ergonomic <strong>Controller Map</strong>. Tune Anti-Deadzone and ADS Multiplier on the <strong>Mouse Aim</strong> tab.</p>
+          </div>
+          <div class="setup-step">
+            <div class="step-idx tabular">STEP 04</div>
+            <h3>Start Safely</h3>
+            <p>Click <strong>START REMAPPING</strong> and focus your game or Remote Play window. Press <code>Ctrl + Alt + End</code> (or <code>Ctrl + Alt + Del</code>) anytime to unlock input.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Reference Matrices -->
+    <section id="reference" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Technical Reference</h2>
+          <p>Default FPS profile map, studio parameters, safety guarantees, and source build commands.</p>
+        </div>
+
+        <div class="ref-stack">
+          <div class="ref-panel">
             <h3>Default FPS Profile Bindings</h3>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
                     <th>Physical Input</th>
-                    <th>Xbox Target</th>
-                    <th>DualShock Target</th>
-                    <th>Typical Action</th>
+                    <th>Xbox Output</th>
+                    <th>DualShock Output</th>
+                    <th>Typical Role</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><code>W</code> / <code>A</code> / <code>S</code> / <code>D</code></td><td>Left Stick Up/Left/Down/Right</td><td>Left Stick Up/Left/Down/Right</td><td>Move</td></tr>
-                  <tr><td>Mouse Movement</td><td>Right Stick (Analog)</td><td>Right Stick (Analog)</td><td>Aim / Look</td></tr>
-                  <tr><td><code>LMB (Left Click)</code></td><td>RT (Right Trigger)</td><td>R2</td><td>Fire / Primary</td></tr>
-                  <tr><td><code>RMB (Right Click)</code></td><td>LT (Left Trigger)</td><td>L2</td><td>Aim Down Sights</td></tr>
-                  <tr><td><code>R</code></td><td>X</td><td>Square (□)</td><td>Reload / Interact</td></tr>
-                  <tr><td><code>Space</code></td><td>A</td><td>Cross (✕)</td><td>Jump / Confirm</td></tr>
-                  <tr><td><code>C</code></td><td>B</td><td>Circle (○)</td><td>Crouch / Back</td></tr>
-                  <tr><td><code>Q</code></td><td>Y</td><td>Triangle (△)</td><td>Swap Weapon</td></tr>
-                  <tr><td><code>E</code> / <code>G</code></td><td>RB / LB</td><td>R1 / L1</td><td>Ability / Grenade</td></tr>
+                  <tr><td><code>W</code> / <code>A</code> / <code>S</code> / <code>D</code></td><td>Left Stick Up/Left/Down/Right</td><td>Left Stick Up/Left/Down/Right</td><td>Movement</td></tr>
+                  <tr><td>Mouse Movement</td><td>Right Stick (Analog)</td><td>Right Stick (Analog)</td><td>Aim / Camera</td></tr>
+                  <tr><td><code>LMB</code> / <code>RMB</code></td><td>RT / LT</td><td>R2 / L2</td><td>Fire / ADS</td></tr>
+                  <tr><td><code>R</code> / <code>Space</code> / <code>C</code> / <code>Q</code></td><td>X / A / B / Y</td><td>Square / Cross / Circle / Triangle</td><td>Reload / Jump / Crouch / Swap</td></tr>
+                  <tr><td><code>E</code> / <code>G</code></td><td>RB / LB</td><td>R1 / L1</td><td>Ability / Equipment</td></tr>
                   <tr><td><code>LShift</code> / <code>V</code></td><td>LS Click / RS Click</td><td>L3 / R3</td><td>Sprint / Melee</td></tr>
-                  <tr><td><code>Tab</code> / <code>Escape</code></td><td>Back / Start</td><td>Share / Options</td><td>Map / Pause Menu</td></tr>
+                  <tr><td><code>Tab</code> / <code>Escape</code></td><td>View / Menu</td><td>Share / Options</td><td>Map / Pause</td></tr>
                   <tr><td>Arrow Keys</td><td>D-Pad</td><td>D-Pad</td><td>Quick Slots / Menu</td></tr>
-                  <tr><td>Optional (via Map/Table)</td><td>Xbox Guide</td><td>PS / Touchpad Click</td><td>System / Touchpad</td></tr>
+                  <tr><td>Optional (Controller Map)</td><td>Guide</td><td>PS / Touchpad Click</td><td>System / Touchpad</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Binding Modes & Mouse Aim Settings Reference -->
-          <div class="doc-card">
-            <h3>Binding Modes, Shift Layers &amp; Mouse Aim Settings</h3>
+          <div class="ref-panel">
+            <h3>Studio Parameters (Basic &amp; Advanced)</h3>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Setting</th>
-                    <th>Default</th>
-                    <th>What It Does</th>
+                    <th>Parameter</th>
+                    <th>Default / Range</th>
+                    <th>Behavior</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>Binding Mode</strong></td><td><code>Press &amp; Hold</code></td><td><code>Press &amp; Hold</code> keeps the button active only while held; <code>Latch On/Off (Toggle)</code> taps once to hold ON and taps again to release; <code>Rapid Fire (Turbo)</code> repeats at <code>1–30 Hz</code>.</td></tr>
-                  <tr><td><strong>Shift Layer Key</strong></td><td><code>None (Disabled)</code></td><td>Optional modifier key (e.g. Mouse 4, LAlt, CapsLock). Rows marked <code>Shift</code> activate only while it is held.</td></tr>
-                  <tr><td><strong>Anti-Deadzone Boost</strong></td><td><code>18%</code> (<code>0.18</code>)</td><td>Minimum stick deflection applied as soon as the mouse moves, bypassing the game's internal deadzone.</td></tr>
-                  <tr><td><strong>Deadzone Shape</strong></td><td><code>Circular</code></td><td><code>Circular</code> scales radial magnitude (best for modern FPS); <code>Axial</code> boosts X and Y axes independently.</td></tr>
-                  <tr><td><strong>Sensitivity X / Y</strong></td><td><code>1.20</code> / <code>1.20</code></td><td>Multiplier applied to raw mouse deltas before stick normalization.</td></tr>
-                  <tr><td><strong>ADS Sensitivity Multiplier</strong></td><td><code>Enabled</code> (<code>0.60x</code>)</td><td>Automatically scales mouse aiming speed while holding Left Trigger (<code>LT</code> / <code>L2</code>).</td></tr>
-                  <tr><td><strong>Response Curve</strong></td><td><code>1.00</code></td><td><code>1.0</code> is linear. Values <code>&gt; 1.0</code> give finer slow micro-aim; values <code>&lt; 1.0</code> ramp speed faster.</td></tr>
-                  <tr><td><strong>Smoothing / Decay</strong></td><td><code>0.25</code></td><td>Exponential smoothing across ~125 Hz ticks to reduce jagged pixel stepping.</td></tr>
-                  <tr><td><strong>Full Deflection Speed</strong></td><td><code>45</code></td><td>Scaled mouse delta required to hit 100% stick deflection. Lower = faster turn cap.</td></tr>
-                  <tr><td><strong>Keyboard Walk Modifier</strong></td><td><code>None</code> (<code>45%</code>)</td><td>Optional modifier key (e.g., Left Alt / Ctrl) to hold partial Left Stick deflection for walking.</td></tr>
+                  <tr><td><strong>Binding Mode</strong></td><td><code>Press &amp; Hold</code></td><td><code>Press &amp; Hold</code> while held, <code>Latch On/Off (Toggle)</code> per press, or <code>Rapid Fire (Turbo)</code> at <code>1–30 Hz</code>.</td></tr>
+                  <tr><td><strong>Profile Hotkey</strong></td><td><code>None</code> (<code>F1–F8</code>)</td><td>Hot-swaps directly to that profile anytime, even while remapping is active.</td></tr>
+                  <tr><td><strong>Shift Layer Key</strong></td><td><code>None</code></td><td>Hold modifier key to activate bindings marked <code>Shift</code>.</td></tr>
+                  <tr><td><strong>Anti-Deadzone Boost</strong></td><td><code>18%</code> (<code>0–50%</code>)</td><td>Lifts tiny mouse deltas over the game's internal stick deadzone.</td></tr>
+                  <tr><td><strong>ADS Sensitivity Multiplier</strong></td><td><code>0.60x</code> (<code>0.2–1.5x</code>)</td><td>Scales aim sensitivity while holding Left Trigger (<code>LT</code> / <code>L2</code>).</td></tr>
+                  <tr><td><strong>Response Curve &amp; Smoothing</strong></td><td><code>1.00</code> / <code>0.25</code></td><td>Adjusts micro-aim precision curve and ~125 Hz exponential smoothing.</td></tr>
+                  <tr><td><strong>Activators &amp; Depth (Adv)</strong></td><td><code>Normal</code> / <code>1.0</code></td><td><code>SingleTap</code>, <code>DoubleTap</code>, <code>LongPress</code> triggers, partial trigger depth (<code>0.1–1.0</code>), and WASD ramp-up (<code>0–300 ms</code>).</td></tr>
+                  <tr><td><strong>Multi-Device &amp; Gyro (Adv)</strong></td><td><code>All Devices</code></td><td>Select specific Keyboard, Mouse, XInput slot (<code>#1–#4</code>), or Sony HID Gyro controller via 1-click <strong>Detect</strong>.</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Advanced Mode Reference -->
-          <div class="doc-card">
-            <h3>Advanced UI Mode Reference</h3>
-            <p style="margin: 0 0 12px; color: var(--muted);">Click <strong>UI Mode → Advanced</strong> in the top header bar to unlock extra tabs, mapping columns, and the Direction switcher:</p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Advanced Feature</th>
-                    <th>Location</th>
-                    <th>What It Does</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>Direction Mode</strong></td><td>Header Row 1</td><td>Switch between <code>Keyboard &amp; Mouse → Virtual Pad</code>, <code>Physical Controller → KBM</code>, and <code>Physical Controller → Virtual Pad</code>.</td></tr>
-                  <tr><td><strong>Smart Activators</strong></td><td>Mappings Table</td><td>Per-row <code>Activator</code> column: <code>Normal</code>, <code>SingleTap</code>, <code>DoubleTap</code>, or <code>LongPress</code> on any key or mouse button.</td></tr>
-                  <tr><td><strong>Partial Trigger Depth &amp; Ramp-Up</strong></td><td>Mappings &amp; Safety</td><td>Set trigger <code>Depth</code> (<code>0.1–1.0</code>) for half-pull triggers and WASD <code>Analog Ramp-Up</code> (<code>0–300 ms</code>) for smooth keyboard movement.</td></tr>
-                  <tr><td><strong>Combos &amp; Chords</strong></td><td><code>Combos &amp; Chords</code> Tab</td><td>Map one key to simultaneous chords (e.g. <code>F → LB + RB</code>) or timed millisecond macro steps with Hold / Delay After.</td></tr>
-                  <tr><td><strong>Controller → KBM / Virtual Pad</strong></td><td><code>Controller Input</code> Tab</td><td>Drive mouse cursor &amp; keys from a real Xbox/XInput pad, or remap pad buttons &amp; stick deadzones/curves onto a virtual pad with <strong>Rumble</strong> forwarding.</td></tr>
-                  <tr><td><strong>DualSense / DualShock Gyro Aim</strong></td><td><code>Controller Input</code> Tab</td><td>Read Sony HID gyroscope motion to steer Right Stick or Windows Mouse Cursor (Always, on LT/L2, or on Touchpad touch).</td></tr>
-                  <tr><td><strong>On-Screen Radial Menu</strong></td><td><code>Radial Menu</code> Tab</td><td>Hold a trigger (default: Middle Mouse) to display an 8-slice wheel around the cursor and fire the selected output on release.</td></tr>
-                  <tr><td><strong>Multi-Device Selection &amp; Detect</strong></td><td><code>Devices</code> Tab</td><td>Choose a specific physical Keyboard, Mouse, XInput slot (<code>#1–#4</code>), or HID Gyro Controller — or click <strong>Detect</strong> and press/move the device you want.</td></tr>
-                </tbody>
-              </table>
+          <div class="ref-panel">
+            <h3>Failsafes, Profiles &amp; Remote Play</h3>
+            <div class="note-box">
+              <strong>Kernel-Level Ctrl+Alt+Del Failsafe:</strong> Windows reserves <code>Ctrl + Alt + Del</code> at the kernel level so no app can suppress it. VirtualPadMapper watches <code>OpenInputDesktop</code> and session events, immediately disconnecting the virtual pad and releasing all hooks if you open <code>Ctrl + Alt + Del</code>, Lock Screen, or UAC.
             </div>
-          </div>
-
-          <!-- Safety & Profiles -->
-          <div class="doc-card">
-            <h3>Safety Mechanisms, Auto-Pause, Tray/HUD &amp; Remote Play</h3>
-            <div class="callout" style="margin-bottom: 14px;">
-              <strong>Why Ctrl+Alt+Del works as an emergency stop:</strong> Windows reserves <code>Ctrl + Alt + Del</code> at the kernel level so no user-mode app can block it. When enabled, VirtualPadMapper monitors the active Windows input desktop (<code>OpenInputDesktop</code>) and session events, immediately disconnecting the virtual controller and releasing mouse/keyboard hooks the instant you open <code>Ctrl + Alt + Del</code>, Lock Screen, or UAC.
-            </div>
-            <ul style="margin: 0; padding-left: 20px; color: var(--muted);">
-              <li><strong>Auto-Pause on Focus:</strong> List target processes (default: <code>XboxPcApp, XboxApp, RemotePlay, Chiaki, chiaki-ng</code>) or pick a running app from the dropdown so remapping pauses automatically outside your game window.</li>
-              <li><strong>System Tray &amp; On-Screen HUD:</strong> Minimize to the System Tray to keep the taskbar clean while switching profiles or toggling remapping, and enable the click-through top-right HUD pill to monitor Active/Paused, <code>[ADS]</code>, and <code>[SHIFT]</code> status in-game.</li>
-              <li><strong>Profiles folder:</strong> Profiles are saved as readable JSON files in <code>%AppData%\VirtualPadMapper\profiles\</code>.</li>
-              <li><strong>Alt+Tab passthrough:</strong> Enabled by default in <em>Safety &amp; Focus</em> so <code>Alt + Tab</code> switches windows even when <code>Tab</code> is bound and suppressed.</li>
-              <li><strong>Remote Play compatibility:</strong> Xbox Remote Play / Xbox App on Windows uses standard XInput (<code>Xbox</code> mode). For PS5 streaming, <strong>Chiaki / PXPlay</strong> supports both virtual Xbox and DualShock cleanly; official PS Remote Play requires DualShock-compatible input.</li>
+            <ul style="margin: 0; padding-left: 20px; color: var(--text-secondary);">
+              <li><strong>Profiles Directory:</strong> Saved as readable JSON files in <code>%AppData%\VirtualPadMapper\profiles\</code>.</li>
+              <li><strong>Auto-Pause on Focus:</strong> Target processes default to <code>XboxPcApp, XboxApp, RemotePlay, Chiaki, chiaki-ng</code> or any running app you add.</li>
+              <li><strong>Remote Play Notes:</strong> Xbox App / Xbox Cloud Gaming uses standard XInput (<strong>Xbox</strong> mode). PlayStation 5 Remote Play / Chiaki / PXPlay works cleanly in <strong>DualShock</strong> mode.</li>
             </ul>
           </div>
 
-          <!-- Build From Source -->
-          <div class="doc-card">
+          <div class="ref-panel">
             <h3>Build &amp; Run From Source</h3>
-            <p style="margin: 0 0 8px; color: var(--muted);">Requires Windows 10/11 and the <strong>.NET 10 SDK</strong>:</p>
             <div class="code-block">
               <button class="copy-btn" type="button">Copy</button>
               <pre><code>git clone https://github.com/VirtualPadMapper/VirtualPadMapper.git
@@ -469,80 +405,78 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
     <!-- FAQ -->
     <section id="faq" class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">FAQ</span>
-          <h2>Common Questions</h2>
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
         </div>
 
-        <div class="faq-list">
-          <div class="faq-item open">
-            <button class="faq-q" type="button">
+        <div class="faq-ledger">
+          <details class="faq-row" open>
+            <summary>
               <span>My mouse cursor stops moving when I click START REMAPPING — how do I stop it?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">
-              That means mouse-to-stick aiming is suppressing your desktop cursor and converting movement into Right Stick aim. Press <strong><code>Ctrl + Alt + End</code></strong> (or your configured hotkey) to stop remapping immediately, press <strong><code>Ctrl + Alt + Del</code></strong> to trigger the automatic secure-desktop failsafe, or enable <strong>Auto-Pause on Target Window Focus</strong> so remapping automatically pauses when you <code>Alt + Tab</code> out of the game.
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              Mouse-to-stick aiming suppresses the desktop cursor so mouse motion steers the Right Stick. Press <code>Ctrl + Alt + End</code> (or your configured hotkey) to stop remapping immediately, press <code>Ctrl + Alt + Del</code> for the secure-desktop failsafe, or enable <strong>Auto-Pause on Focus</strong> so remapping pauses automatically when you <code>Alt + Tab</code> out of the game.
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-q" type="button">
-              <span>What is the difference between Basic and Advanced UI Mode?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">
-              <strong>Basic</strong> mode shows only the core 4 tabs (Mappings, Controller Map, Mouse Aim &amp; Deadzones, Safety &amp; Focus) for fast keyboard/mouse → Xbox/DualShock setup. Clicking <strong>UI Mode → Advanced</strong> in the header unlocks the Direction switcher (reverse Controller → KBM and Pad → Virtual Pad + Rumble), Combos &amp; Chords, Activators (DoubleTap/LongPress), Partial Trigger Depth, Radial Menu, Gyro Aiming, and Multi-Device selection.
+          <details class="faq-row">
+            <summary>
+              <span>What is the difference between UI: Basic and UI: Advanced?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              <strong>UI: Basic</strong> shows the 4 core studio views (Mappings, Controller Map, Mouse Aim, Safety &amp; Focus) for fast keyboard/mouse → Xbox/DualShock setup, including <strong>Copy</strong> and <code>F1–F8</code> profile hotkeys. Clicking <strong>UI: Advanced</strong> reveals the Direction switcher (reverse Controller → KBM and Pad → Virtual Pad + Rumble), Combos &amp; Chords, Activators, Partial Trigger Depth, Radial Menu, Gyro Aiming, and Multi-Device selection.
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-q" type="button">
+          <details class="faq-row">
+            <summary>
               <span>I have two keyboards or mice plugged in — can I bind only one of them?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">
-              Yes! Switch <strong>UI Mode → Advanced</strong> and open the <strong>Devices</strong> tab. You can select a specific Keyboard, Mouse, XInput slot (<code>#1–#4</code>), or HID Gyro controller from the dropdowns, or click <strong>Detect</strong> and press/move the device you want. Note: in Zero-Driver mode, enabling <strong>Suppress</strong> blocks a key globally across all keyboards, so uncheck <strong>Suppress</strong> if you want to type normally on your second keyboard.
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              Yes. Switch to <strong>UI: Advanced</strong> and open the <strong>Devices</strong> tab to select a specific Keyboard, Mouse, XInput slot (<code>#1–#4</code>), or HID Gyro controller—or click <strong>Detect</strong> and press/move that hardware device. In Zero-Driver mode, enabling <strong>Suppress</strong> blocks a key globally across all keyboards, so uncheck <strong>Suppress</strong> if you want to type normally on a second keyboard simultaneously.
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-q" type="button">
+          <details class="faq-row">
+            <summary>
               <span>Why does aiming feel slow on tiny mouse movements?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">
-              Most console/controller games ignore small analog stick values inside a built-in deadzone (often 15%–25%). Increase <strong>Anti-Deadzone Boost</strong> in the <em>Mouse Aim &amp; Deadzones</em> tab and test your curve in the built-in <strong>Aim Test Pad</strong> until tiny mouse movements start turning cleanly without jitter.
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              Most controller games ignore small stick deflections inside an internal deadzone (often 15%–25%). Raise <strong>Anti-Deadzone Boost</strong> on the <em>Mouse Aim</em> tab and verify the curve on the built-in <strong>Interactive Aim Test Pad</strong> until micro-aiming turns smoothly without jitter.
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-q" type="button">
+          <details class="faq-row">
+            <summary>
               <span>Will this work for Xbox Series X|S and PS5?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">
-              Yes, when playing through <strong>Windows Remote Play</strong> (Xbox App / Xbox Cloud Gaming in <strong>Xbox</strong> mode, or PS Remote Play / Chiaki / PXPlay in <strong>DualShock</strong> mode). Windows treats virtual Xbox XInput controllers identically across Xbox consoles and PC games. A Windows app alone cannot plug directly into a console over USB without dedicated hardware bridging.
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              Yes, through <strong>Windows Remote Play</strong> (Xbox App / Cloud Gaming in <strong>Xbox</strong> mode, or PS Remote Play / Chiaki / PXPlay in <strong>DualShock</strong> mode). A Windows software driver cannot plug directly into a console over USB without dedicated hardware bridging.
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-q" type="button">
-              <span>Why does the red banner say ViGEmBus is not installed?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">
-              Creating virtual Xbox and DualShock hardware devices on Windows requires the signed ViGEmBus kernel driver. Click the <strong>Install ViGEmBus</strong> button on the banner (or download it from <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>), run the installer, and click <strong>Re-check</strong>.
+          <details class="faq-row">
+            <summary>
+              <span>Why does the alert banner say ViGEmBus is not installed?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-body">
+              Emulating virtual Xbox and DualShock devices on Windows requires the signed ViGEmBus kernel driver. Click <strong>Install ViGEmBus</strong> on the studio alert banner (or grab it from <a href="https://github.com/nefarius/ViGEmBus/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>), run the installer, and click <strong>Re-check</strong>.
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Lightbox Modal -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <button class="lightbox-close" id="lightboxClose" type="button">Close (Esc)</button>
-    <img id="lightboxImg" src="" alt="Enlarged VirtualPadMapper screenshot">
+    <img id="lightboxImg" src="" alt="Enlarged VirtualPadMapper studio screenshot">
   </div>
 
   <footer>
