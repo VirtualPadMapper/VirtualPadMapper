@@ -1,6 +1,6 @@
 (() => {
   const REPO = "VirtualPadMapper/VirtualPadMapper";
-  const FALLBACK_TAG = "v1.4.0";
+  const FALLBACK_TAG = "v1.5.0";
   const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/download/${FALLBACK_TAG}/VirtualPadMapper-win-x64.exe`;
 
   // 1. Fetch latest GitHub Release tag & .exe asset
@@ -53,7 +53,7 @@
       path: "WORKBENCH / BASIC / MAPPINGS",
       src: "assets/screenshot-mappings.png",
       alt: "VirtualPadMapper Hardware Studio Mappings view",
-      caption: "<strong>Mappings:</strong> Bind keys, mouse buttons, or scroll wheel with Press &amp; Hold, Latch On/Off, or Rapid Fire (Turbo), Shift layers, F1–F8 profile hotkeys, and live telemetry."
+      caption: "<strong>Mappings:</strong> Bind keys, mouse buttons, or scroll wheel with Press &amp; Hold, Latch On/Off, or Rapid Fire (Turbo), Copy/Delete profiles, F1–F8 quick-switch, and live telemetry."
     },
     controllerMap: {
       path: "WORKBENCH / BASIC / CONTROLLER MAP",
@@ -65,13 +65,13 @@
       path: "WORKBENCH / BASIC / MOUSE AIM",
       src: "assets/screenshot-mouse-aim.png",
       alt: "VirtualPadMapper Mouse Aim, Anti-Deadzone, ADS, and Aim Test Pad view",
-      caption: "<strong>Mouse Aim:</strong> Tune Anti-Deadzone Boost, Circular/Axial shaping, LT/L2 ADS Multiplier, response curve, and test live on the built-in Aim Test Pad."
+      caption: "<strong>Mouse Aim:</strong> Tune Anti-Deadzone Boost, Circular/Axial shaping, and LT/L2 ADS Multiplier via sliders, exact manual numeric boxes, or draggable curve handles on the Aim Test Pad."
     },
     safety: {
       path: "WORKBENCH / BASIC / SAFETY & FOCUS",
       src: "assets/screenshot-safety.png",
       alt: "VirtualPadMapper Safety, Auto-Pause, Tray and HUD view",
-      caption: "<strong>Safety &amp; Focus:</strong> Configure Auto-Pause on target window focus, emergency stop hotkeys, Ctrl+Alt+Del failsafe, Alt+Tab passthrough, System Tray, and On-Screen HUD."
+      caption: "<strong>Safety &amp; Focus:</strong> Configure Auto-Pause on target window focus, global Start Hotkey (Ctrl+Alt+Home while idle), Stop Hotkey (Ctrl+Alt+End), Ctrl+Alt+Del failsafe, System Tray, and HUD."
     },
     combos: {
       path: "WORKBENCH / ADVANCED / COMBOS & CHORDS",
@@ -173,6 +173,7 @@
   let adsActive = false;
   let rawX = 0.16;
   let rawY = 0.09;
+  let curveDragTarget = null; // "floor" | "midpoint" | null
 
   function computeBoosted(nx, ny, anti, curve, dzShape, adsMult) {
     const sx = nx * adsMult;
@@ -357,6 +358,31 @@
     ctx.lineWidth = 1.8;
     ctx.strokeStyle = "#f4f4f6";
     ctx.stroke();
+
+    // Draggable Anti-Deadzone floor handle (left edge)
+    const floorY = Math.max(pad + 6, Math.min(pad + plotH - 6, pad + plotH - anti * plotH));
+    const floorDragging = curveDragTarget === "floor";
+    ctx.beginPath();
+    ctx.arc(pad + 6, floorY, floorDragging ? 6.5 : 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = floorDragging ? "#fbbf24" : "#16161a";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#f59e0b";
+    ctx.stroke();
+
+    // Draggable Response Curve midpoint handle (x = 0.5)
+    const midScaled = Math.min(1, 0.5 * adsMult);
+    const midOut = Math.min(1, anti + Math.pow(midScaled, curve) * (1 - anti));
+    const midX = pad + plotW * 0.5;
+    const midY = Math.max(pad + 6, Math.min(pad + plotH - 6, pad + plotH - midOut * plotH));
+    const curveDragging = curveDragTarget === "midpoint";
+    ctx.beginPath();
+    ctx.arc(midX, midY, curveDragging ? 7 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = curveDragging ? "#fbbf24" : "#f59e0b";
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "#f4f4f6";
+    ctx.stroke();
   }
 
   function renderSignalLab() {
@@ -401,6 +427,63 @@
 
   stickCanvas?.addEventListener("pointermove", updateFromPointer);
   stickCanvas?.addEventListener("pointerdown", updateFromPointer);
+
+  function applyCurveCanvasDrag(evt) {
+    if (!curveCanvas || !curveDragTarget) return;
+    const rect = curveCanvas.getBoundingClientRect();
+    const scaleY = curveCanvas.height / rect.height;
+    const pad = 22;
+    const plotH = curveCanvas.height - pad * 2;
+    const py = (evt.clientY - rect.top) * scaleY;
+    const yNorm = Math.max(0, Math.min(1, 1 - (py - pad) / plotH));
+
+    if (curveDragTarget === "floor" && antiSlider) {
+      const nextPct = Math.round(Math.max(0, Math.min(45, yNorm * 100)));
+      antiSlider.value = String(nextPct);
+      renderSignalLab();
+    } else if (curveDragTarget === "midpoint" && curveSlider) {
+      const anti = Number(antiSlider?.value || 18) / 100;
+      const span = Math.max(0.05, 1 - anti);
+      const t = Math.max(0.05, Math.min(0.95, (yNorm - anti) / span));
+      const nextCurve = Math.max(0.5, Math.min(2.5, Math.round((Math.log(t) / Math.log(0.5)) * 20) / 20));
+      curveSlider.value = nextCurve.toFixed(2);
+      renderSignalLab();
+    }
+  }
+
+  curveCanvas?.addEventListener("pointerdown", evt => {
+    if (!curveCanvas) return;
+    const rect = curveCanvas.getBoundingClientRect();
+    const scaleX = curveCanvas.width / rect.width;
+    const scaleY = curveCanvas.height / rect.height;
+    const px = (evt.clientX - rect.left) * scaleX;
+    const py = (evt.clientY - rect.top) * scaleY;
+    const pad = 22;
+    const plotW = curveCanvas.width - pad * 2;
+    const plotH = curveCanvas.height - pad * 2;
+    const anti = Number(antiSlider?.value || 18) / 100;
+    const floorY = pad + plotH - anti * plotH;
+    const distToFloor = Math.hypot(px - (pad + 6), py - floorY);
+
+    curveDragTarget = (distToFloor <= 22 || px < pad + plotW * 0.22) ? "floor" : "midpoint";
+    curveCanvas.setPointerCapture?.(evt.pointerId);
+    applyCurveCanvasDrag(evt);
+  });
+
+  curveCanvas?.addEventListener("pointermove", evt => {
+    if (!curveDragTarget) return;
+    applyCurveCanvasDrag(evt);
+  });
+
+  function stopCurveDrag() {
+    if (!curveDragTarget) return;
+    curveDragTarget = null;
+    renderSignalLab();
+  }
+
+  curveCanvas?.addEventListener("pointerup", stopCurveDrag);
+  curveCanvas?.addEventListener("pointercancel", stopCurveDrag);
+
   antiSlider?.addEventListener("input", renderSignalLab);
   curveSlider?.addEventListener("input", renderSignalLab);
 

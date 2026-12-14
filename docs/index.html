@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VirtualPadMapper — Hardware Remapping Studio for Windows</title>
-  <meta name="description" content="Open-source Windows WPF studio to map keyboard, mouse, and controllers to virtual Xbox or DualShock pads with anti-deadzone aiming, ADS sensitivity, F1–F8 profile switching, combos, radial menu, gyro aim, and multi-device detect.">
+  <meta name="description" content="Open-source Windows WPF studio to map keyboard, mouse, and controllers to virtual Xbox or DualShock pads with anti-deadzone aiming, manual numeric inputs, draggable response curves, Start/Stop hotkeys, F1–F8 profile switching, combos, radial menu, gyro aim, and multi-device detect.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -34,7 +34,7 @@
 
       <div class="topbar-actions">
         <a class="btn btn-sm" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.4.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">Download v1.4.0</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.5.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">Download v1.5.0</a>
       </div>
     </div>
   </header>
@@ -47,7 +47,7 @@
           <div>
             <div class="status-chip">
               <span class="status-led"></span>
-              <span id="releaseBadge" class="tabular">v1.4.0 • Windows 10 / 11 x64 • MIT Open Source</span>
+              <span id="releaseBadge" class="tabular">v1.5.0 • Windows 10 / 11 x64 • MIT Open Source</span>
             </div>
             <h1>
               Hardware-grade <span class="c-xbox">Xbox</span> &amp; <span class="c-ps">DualShock</span> remapping for Windows.
@@ -60,8 +60,8 @@
               Clean <strong>UI: Basic</strong> studio by default, full bidirectional routing in <strong>UI: Advanced</strong>.
             </p>
             <div class="masthead-actions">
-              <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.4.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">
-                Download v1.4.0 (.exe)
+              <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.5.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">
+                Download v1.5.0 (.exe)
               </a>
               <a class="btn" href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">
                 View Source
@@ -71,8 +71,8 @@
             <div class="spec-strip">
               <span>ViGEmBus Emulation</span>
               <span>F1–F8 Quick-Switch</span>
-              <span>Anti-Deadzone + ADS</span>
-              <span>Ctrl+Alt+Del Failsafe</span>
+              <span>Draggable Curve + ADS</span>
+              <span>Start/Stop Hotkeys</span>
             </div>
           </div>
         </div>
@@ -80,7 +80,7 @@
         <!-- 3-Pane Studio Workbench Explorer -->
         <div class="workbench-shell">
           <div class="workbench-bar">
-            <span class="workbench-title" id="workbenchTitle">VirtualPadMapper v1.4.0 — Hardware Remapping Studio</span>
+            <span class="workbench-title" id="workbenchTitle">VirtualPadMapper v1.5.0 — Hardware Remapping Studio</span>
             <span id="workbenchPath">WORKBENCH / BASIC / MAPPINGS</span>
           </div>
 
@@ -135,7 +135,7 @@
                      data-lightbox="assets/screenshot-mappings.png">
               </div>
               <div class="stage-footer">
-                <span id="galleryCaption"><strong>Mappings:</strong> Bind keys, mouse buttons, or scroll wheel with Press &amp; Hold, Latch On/Off, or Rapid Fire (Turbo), Shift layers, F1–F8 profile hotkeys, and live telemetry.</span>
+                <span id="galleryCaption"><strong>Mappings:</strong> Bind keys, mouse buttons, or scroll wheel with Press &amp; Hold, Latch On/Off, or Rapid Fire (Turbo), Copy/Delete profiles, F1–F8 quick-switch, and live telemetry.</span>
                 <button class="btn btn-sm" id="zoomGalleryBtn" type="button">Inspect Full Size</button>
               </div>
             </div>
@@ -151,7 +151,7 @@
           <h2>Signal Lab: Anti-Deadzone &amp; Response Curve</h2>
           <p>
             Console ports and Remote Play streams ignore small stick deflections inside a built-in deadzone.
-            Move your pointer inside the Analog Stick Scope to see how Anti-Deadzone Boost, Response Curve, and ADS Multiplier transform raw mouse motion before sending it to the virtual pad.
+            Move your pointer inside the <strong>2D Stick Scope</strong> or drag the floor and midpoint handles directly on the <strong>Transfer Curve</strong> graph—just like the studio's interactive Aim Test Pad.
           </p>
         </div>
 
@@ -240,16 +240,16 @@
                 <p>Bind keyboard keys, mouse buttons, or <code>Mouse Wheel Up/Down</code> with per-row <strong>Press &amp; Hold</strong>, <strong>Latch On/Off (Toggle)</strong>, or <strong>Rapid Fire (Turbo)</strong> at <code>1–30 Hz</code>, plus a <strong>Shift Layer</strong> modifier key.</p>
               </li>
               <li class="ledger-item">
-                <h4>Profile Copy &amp; F1–F8 Quick-Switch</h4>
-                <p>Duplicate existing layouts with <strong>Copy</strong> and assign <code>F1–F8</code> per profile to hot-swap layouts on the fly—even while remapping is active.</p>
+                <h4>Profile Copy, Delete &amp; F1–F8 Quick-Switch</h4>
+                <p>Duplicate layouts with <strong>Copy</strong>, clean up unused profiles with <strong>Delete</strong> (auto-regenerating a clean <code>Default FPS</code> fallback if empty), and assign <code>F1–F8</code> hotkeys to hot-swap layouts on the fly.</p>
               </li>
               <li class="ledger-item">
-                <h4>Raw Input Mouse Aiming &amp; Aim Test Pad</h4>
-                <p>Suppresses the desktop cursor while reading relative <code>WM_INPUT</code> deltas, applies Anti-Deadzone Boost and <code>LT/L2</code> ADS Multiplier, and visualizes curves live inside the app.</p>
+                <h4>Raw Input Mouse Aim, Manual Inputs &amp; Draggable Curve</h4>
+                <p>Suppresses the desktop cursor while reading <code>WM_INPUT</code> deltas, lets you type exact numeric values or drag the Anti-Deadzone floor and Response Curve handles directly on the <strong>Aim Test Pad</strong>, and previews <code>LT/L2</code> ADS scaling.</p>
               </li>
               <li class="ledger-item">
-                <h4>Auto-Pause, Ctrl+Alt+Del Failsafe &amp; Tray/HUD</h4>
-                <p>Auto-pause on <code>Alt + Tab</code> focus loss, pass <code>Alt + Tab</code> cleanly even when <code>Tab</code> is bound, stop instantly via <code>Ctrl + Alt + End</code> or <code>Ctrl + Alt + Del</code>, and monitor state via System Tray or click-through HUD.</p>
+                <h4>Global Start/Stop Hotkeys, Auto-Pause &amp; Failsafes</h4>
+                <p>Start remapping hands-free while idle via <code>Ctrl + Alt + Home</code>, stop anytime via <code>Ctrl + Alt + End</code> or <code>Ctrl + Alt + Del</code>, auto-pause on <code>Alt + Tab</code> focus loss, and monitor state via System Tray or click-through HUD.</p>
               </li>
             </ul>
           </div>
@@ -300,17 +300,17 @@
           <div class="setup-step">
             <div class="step-idx tabular">STEP 02</div>
             <h3>Select Pad &amp; Slot</h3>
-            <p>Launch <code>VirtualPadMapper.exe</code>, choose <strong>Xbox</strong> or <strong>DualShock</strong>, copy or create profiles, and optionally bind <code>F1–F8</code> for instant switching.</p>
+            <p>Launch <code>VirtualPadMapper.exe</code>, choose <strong>Xbox</strong> or <strong>DualShock</strong>, copy or delete profiles, and optionally bind <code>F1–F8</code> for instant switching.</p>
           </div>
           <div class="setup-step">
             <div class="step-idx tabular">STEP 03</div>
             <h3>Map &amp; Calibrate</h3>
-            <p>Edit inputs in <strong>Mappings</strong> or click controls on the ergonomic <strong>Controller Map</strong>. Tune Anti-Deadzone and ADS Multiplier on the <strong>Mouse Aim</strong> tab.</p>
+            <p>Edit inputs in <strong>Mappings</strong> or click controls on the <strong>Controller Map</strong>. Type exact values or drag curve handles on the <strong>Mouse Aim</strong> tab.</p>
           </div>
           <div class="setup-step">
             <div class="step-idx tabular">STEP 04</div>
             <h3>Start Safely</h3>
-            <p>Click <strong>START REMAPPING</strong> and focus your game or Remote Play window. Press <code>Ctrl + Alt + End</code> (or <code>Ctrl + Alt + Del</code>) anytime to unlock input.</p>
+            <p>Click <strong>START REMAPPING</strong> (or press <code>Ctrl + Alt + Home</code> while idle). Press <code>Ctrl + Alt + End</code> (or <code>Ctrl + Alt + Del</code>) anytime to unlock input.</p>
           </div>
         </div>
       </div>
@@ -367,9 +367,10 @@
                   <tr><td><strong>Binding Mode</strong></td><td><code>Press &amp; Hold</code></td><td><code>Press &amp; Hold</code> while held, <code>Latch On/Off (Toggle)</code> per press, or <code>Rapid Fire (Turbo)</code> at <code>1–30 Hz</code>.</td></tr>
                   <tr><td><strong>Profile Hotkey</strong></td><td><code>None</code> (<code>F1–F8</code>)</td><td>Hot-swaps directly to that profile anytime, even while remapping is active.</td></tr>
                   <tr><td><strong>Shift Layer Key</strong></td><td><code>None</code></td><td>Hold modifier key to activate bindings marked <code>Shift</code>.</td></tr>
-                  <tr><td><strong>Anti-Deadzone Boost</strong></td><td><code>18%</code> (<code>0–50%</code>)</td><td>Lifts tiny mouse deltas over the game's internal stick deadzone.</td></tr>
-                  <tr><td><strong>ADS Sensitivity Multiplier</strong></td><td><code>0.60x</code> (<code>0.2–1.5x</code>)</td><td>Scales aim sensitivity while holding Left Trigger (<code>LT</code> / <code>L2</code>).</td></tr>
-                  <tr><td><strong>Response Curve &amp; Smoothing</strong></td><td><code>1.00</code> / <code>0.25</code></td><td>Adjusts micro-aim precision curve and ~125 Hz exponential smoothing.</td></tr>
+                  <tr><td><strong>Start / Stop Hotkeys</strong></td><td><code>Ctrl + Alt + Home</code> / <code>End</code></td><td>Start remapping globally while idle via <code>Start Hotkey</code> (<code>Ctrl+Alt+Home</code>, <code>Ctrl+Alt+Insert</code>, <code>F11</code>) and stop anytime via <code>Stop Hotkey</code>.</td></tr>
+                  <tr><td><strong>Anti-Deadzone Boost</strong></td><td><code>18%</code> (<code>0–50%</code>)</td><td>Lifts tiny mouse deltas over the game's internal stick deadzone; adjustable via slider, manual numeric box, or dragging the graph floor handle.</td></tr>
+                  <tr><td><strong>ADS Sensitivity Multiplier</strong></td><td><code>0.60x</code> (<code>0.2–1.5x</code>)</td><td>Scales aim sensitivity while holding Left Trigger (<code>LT</code> / <code>L2</code>); supports slider or exact numeric entry.</td></tr>
+                  <tr><td><strong>Response Curve &amp; Smoothing</strong></td><td><code>1.00</code> / <code>0.25</code></td><td>Adjusts micro-aim precision curve (slider, numeric box, or draggable graph midpoint handle) and ~125 Hz exponential smoothing.</td></tr>
                   <tr><td><strong>Activators &amp; Depth (Adv)</strong></td><td><code>Normal</code> / <code>1.0</code></td><td><code>SingleTap</code>, <code>DoubleTap</code>, <code>LongPress</code> triggers, partial trigger depth (<code>0.1–1.0</code>), and WASD ramp-up (<code>0–300 ms</code>).</td></tr>
                   <tr><td><strong>Multi-Device &amp; Gyro (Adv)</strong></td><td><code>All Devices</code></td><td>Select specific Keyboard, Mouse, XInput slot (<code>#1–#4</code>), or Sony HID Gyro controller via 1-click <strong>Detect</strong>.</td></tr>
                 </tbody>
@@ -415,11 +416,31 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
           <article class="release-row">
             <div class="release-meta">
               <div class="release-tag-line">
-                <span class="release-tag tabular">v1.4.0</span>
+                <span class="release-tag tabular">v1.5.0</span>
                 <span class="ledger-badge adv">Latest</span>
               </div>
               <div class="release-links">
-                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.4.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">Download .exe</a>
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/download/v1.5.0/VirtualPadMapper-win-x64.exe" target="_blank" rel="noopener">Download .exe</a>
+                <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.5.0" target="_blank" rel="noopener">Release notes</a>
+              </div>
+            </div>
+            <div class="release-body">
+              <h3>Manual Mouse Aim Inputs, Draggable Curve Graph, Profile Delete &amp; Start Hotkey</h3>
+              <ul class="release-points">
+                <li>Added exact manual numeric input boxes (<code>Enter</code> or focus-out commit with safe clamping) beside every slider on the <strong>Mouse Aim</strong> tab.</li>
+                <li>Upgraded the <strong>Aim Test Pad</strong> curve graph with interactive draggable <strong>Anti-Deadzone floor</strong> and <strong>Response Curve midpoint</strong> handles synced two-way with sliders.</li>
+                <li>Added a <strong>Delete</strong> button in the header profile deck to remove profiles from disk, automatically regenerating a clean <code>Default FPS</code> fallback if the last profile is deleted.</li>
+                <li>Added a customizable global <strong>Start Remapping Hotkey</strong> while idle (default <code>Ctrl + Alt + Home</code>, presets <code>Ctrl + Alt + Insert</code> and <code>F11</code>) with a dynamic <code>START HOTKEY</code> / <code>STOP HOTKEY</code> header pill.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="release-row">
+            <div class="release-meta">
+              <div class="release-tag-line">
+                <span class="release-tag tabular">v1.4.0</span>
+              </div>
+              <div class="release-links">
                 <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases/tag/v1.4.0" target="_blank" rel="noopener">Release notes</a>
               </div>
             </div>
@@ -523,7 +544,7 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="faq-body">
-              Mouse-to-stick aiming suppresses the desktop cursor so mouse motion steers the Right Stick. Press <code>Ctrl + Alt + End</code> (or your configured hotkey) to stop remapping immediately, press <code>Ctrl + Alt + Del</code> for the secure-desktop failsafe, or enable <strong>Auto-Pause on Focus</strong> so remapping pauses automatically when you <code>Alt + Tab</code> out of the game.
+              Mouse-to-stick aiming suppresses the desktop cursor so mouse motion steers the Right Stick. You can start hands-free while idle with <code>Ctrl + Alt + Home</code>, press <code>Ctrl + Alt + End</code> (or your configured Stop hotkey) to unlock your cursor immediately, press <code>Ctrl + Alt + Del</code> for the secure-desktop failsafe, or enable <strong>Auto-Pause on Focus</strong> so remapping pauses automatically when you <code>Alt + Tab</code> out of the game.
             </div>
           </details>
 
@@ -588,7 +609,7 @@ dotnet run --project VirtualPadMapper/VirtualPadMapper.csproj -c Release</code><
 
   <footer>
     <div class="container footer-inner">
-      <div id="footerVersion">VirtualPadMapper v1.4.0 • Open Source under the MIT License</div>
+      <div id="footerVersion">VirtualPadMapper v1.5.0 • Open Source under the MIT License</div>
       <div class="footer-links">
         <a href="https://github.com/VirtualPadMapper/VirtualPadMapper" target="_blank" rel="noopener">GitHub Repository</a>
         <a href="https://github.com/VirtualPadMapper/VirtualPadMapper/releases" target="_blank" rel="noopener">Releases</a>

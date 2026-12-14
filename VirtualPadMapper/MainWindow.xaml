@@ -30,75 +30,25 @@
                 BorderThickness="0,0,0,1"
                 Padding="16,10">
             <StackPanel>
-                <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                <DockPanel LastChildFill="False">
 
-                <!-- Left: Identity + Profile Deck -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="30" Height="30"
-                            Background="{StaticResource BgElevatedBrush}"
-                            BorderBrush="{StaticResource BorderStrongBrush}"
-                            BorderThickness="1"
-                            CornerRadius="7"
-                            Margin="0,0,10,0">
-                        <Path Data="M 6,9 C 4,9 3,11 3,14 L 2.5,18.5 C 2.3,20 3.5,21 4.8,20.2 L 7.5,18 L 16.5,18 L 19.2,20.2 C 20.5,21 21.7,20 21.5,18.5 L 21,14 C 21,11 20,9 18,9 Z M 7,12.5 L 9,12.5 M 8,11.5 L 8,13.5 M 16.5,12.2 A 0.7,0.7 0 1 1 16.5,13.6 M 18.3,13.8 A 0.7,0.7 0 1 1 18.3,15.2"
-                              Stretch="Uniform"
-                              Width="18" Height="14"
-                              Stroke="{StaticResource AccentAmberBrush}"
-                              StrokeThickness="1.5"
-                              StrokeLineJoin="Round"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"/>
-                    </Border>
-
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="VirtualPadMapper" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Xbox &amp; DualShock Studio" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
-                    </StackPanel>
-
-                    <Border Width="1" Height="24" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,14,0"/>
-
-                    <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
-                    <ComboBox Width="134"
-                              ItemsSource="{Binding Profiles}"
-                              SelectedItem="{Binding SelectedProfile}"
-                              DisplayMemberPath="DisplayLabel"
-                              VerticalAlignment="Center"
-                              Margin="0,0,6,0"/>
-                    <TextBox Width="96"
-                             Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
-                             ToolTip="Edit current profile name (updates live; click Save to store)"
-                             VerticalAlignment="Center"
-                             Margin="0,0,8,0"/>
-                    <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
-                    <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
-                    <Button Content="Copy" Command="{Binding DuplicateProfileCommand}" Style="{StaticResource CompactButtonStyle}" ToolTip="Create a new profile copied from the currently selected profile." Margin="0,0,4,0"/>
-                    <Button Content="Delete" Command="{Binding DeleteProfileCommand}" Style="{StaticResource DangerGhostButtonStyle}" ToolTip="Delete the currently selected profile." Margin="0,0,4,0"/>
-                    <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
-                    <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource CompactButtonStyle}"/>
-                </StackPanel>
-
-                <!-- Right: Pad Type, UI Mode, Direction, Emergency Hotkey, Start/Stop -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Pad" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="12,0,6,0"/>
-                    <ComboBox Width="116"
+                <!-- Right: Pad Type, UI Mode, Emergency Hotkey, Start/Stop -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Pad" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="8,0,5,0"/>
+                    <ComboBox Width="102"
                               ItemsSource="{Binding ControllerTypeOptions}"
                               SelectedValuePath="Type"
                               DisplayMemberPath="Label"
                               SelectedValue="{Binding SelectedControllerType}"
                               VerticalAlignment="Center"
-                              Margin="0,0,12,0"/>
+                              Margin="0,0,8,0"/>
 
                     <!-- UI Mode Segmented Toggle -->
                     <ToggleButton IsChecked="{Binding IsAdvancedMode, Mode=TwoWay}"
                                   Cursor="Hand"
-                                  Padding="10,5"
+                                  Padding="9,5"
                                   ToolTip="Switch between Basic mode and full Advanced features (Combos, Pad-to-KBM, Gyro, Radial Menu, Multi-Device)."
-                                  Margin="0,0,10,0">
+                                  Margin="0,0,8,0">
                         <ToggleButton.Style>
                             <Style TargetType="ToggleButton">
                                 <Setter Property="Background" Value="{StaticResource BgElevatedBrush}"/>
@@ -142,8 +92,8 @@
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
                             CornerRadius="6"
-                            Padding="9,4"
-                            Margin="0,0,10,0"
+                            Padding="8,4"
+                            Margin="0,0,8,0"
                             ToolTip="Global Start / Stop Hotkey (configure in Safety &amp; Focus)">
                         <StackPanel>
                             <TextBlock Text="{Binding ActiveHotkeyHeaderLabel}" FontSize="8.5" Foreground="{StaticResource TextMutedBrush}" FontWeight="SemiBold"/>
@@ -154,10 +104,55 @@
                     <Button Content="{Binding ToggleButtonLabel}"
                             Command="{Binding ToggleRemappingCommand}"
                             Style="{StaticResource PrimaryAccentButtonStyle}"
-                            FontSize="12.5"
-                            Padding="16,8"/>
+                            FontSize="12"
+                            Padding="13,7"/>
                 </StackPanel>
-            </Grid>
+
+                <!-- Left: Identity + Profile Deck -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="30" Height="30"
+                            Background="{StaticResource BgElevatedBrush}"
+                            BorderBrush="{StaticResource BorderStrongBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Margin="0,0,10,0">
+                        <Path Data="M 6,9 C 4,9 3,11 3,14 L 2.5,18.5 C 2.3,20 3.5,21 4.8,20.2 L 7.5,18 L 16.5,18 L 19.2,20.2 C 20.5,21 21.7,20 21.5,18.5 L 21,14 C 21,11 20,9 18,9 Z M 7,12.5 L 9,12.5 M 8,11.5 L 8,13.5 M 16.5,12.2 A 0.7,0.7 0 1 1 16.5,13.6 M 18.3,13.8 A 0.7,0.7 0 1 1 18.3,15.2"
+                              Stretch="Uniform"
+                              Width="18" Height="14"
+                              Stroke="{StaticResource AccentAmberBrush}"
+                              StrokeThickness="1.5"
+                              StrokeLineJoin="Round"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"/>
+                    </Border>
+
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="VirtualPadMapper" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Xbox &amp; DualShock Studio" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
+                    </StackPanel>
+
+                    <Border Width="1" Height="24" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,10,0"/>
+
+                    <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,5,0"/>
+                    <ComboBox Width="124"
+                              ItemsSource="{Binding Profiles}"
+                              SelectedItem="{Binding SelectedProfile}"
+                              DisplayMemberPath="DisplayLabel"
+                              VerticalAlignment="Center"
+                              Margin="0,0,5,0"/>
+                    <TextBox Width="88"
+                             Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Edit current profile name (updates live; click Save to store)"
+                             VerticalAlignment="Center"
+                             Margin="0,0,6,0"/>
+                    <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0,0,3,0"/>
+                    <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0,0,3,0"/>
+                    <Button Content="Copy" Command="{Binding DuplicateProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" ToolTip="Create a new profile copied from the currently selected profile." Margin="0,0,3,0"/>
+                    <Button Content="Delete" Command="{Binding DeleteProfileCommand}" Style="{StaticResource DangerGhostButtonStyle}" Padding="7,4" ToolTip="Delete the currently selected profile." Margin="0,0,3,0"/>
+                    <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0,0,3,0"/>
+                    <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0"/>
+                </StackPanel>
+            </DockPanel>
 
                 <!-- Advanced Signal Direction Sub-Bar -->
                 <Border BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -480,17 +475,17 @@
                                         <ColumnDefinition Width="86"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
-                                        <RowDefinition Height="34"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
+                                        <RowDefinition Height="31"/>
                                     </Grid.RowDefinitions>
 
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Target Stick" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>

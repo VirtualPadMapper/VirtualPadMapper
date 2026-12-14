@@ -578,6 +578,12 @@ h1 {
 
 #curveCanvas {
   border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#curveCanvas:active {
+  cursor: grabbing;
 }
 
 .lab-controls {
