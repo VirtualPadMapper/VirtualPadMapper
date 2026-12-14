@@ -63,13 +63,13 @@
                     <Border Width="1" Height="24" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,14,0"/>
 
                     <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
-                    <ComboBox Width="138"
+                    <ComboBox Width="134"
                               ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding SelectedProfile}"
                               DisplayMemberPath="DisplayLabel"
                               VerticalAlignment="Center"
                               Margin="0,0,6,0"/>
-                    <TextBox Width="100"
+                    <TextBox Width="96"
                              Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Edit current profile name (updates live; click Save to store)"
                              VerticalAlignment="Center"
@@ -77,6 +77,7 @@
                     <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
                     <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
                     <Button Content="Copy" Command="{Binding DuplicateProfileCommand}" Style="{StaticResource CompactButtonStyle}" ToolTip="Create a new profile copied from the currently selected profile." Margin="0,0,4,0"/>
+                    <Button Content="Delete" Command="{Binding DeleteProfileCommand}" Style="{StaticResource DangerGhostButtonStyle}" ToolTip="Delete the currently selected profile." Margin="0,0,4,0"/>
                     <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
                     <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource CompactButtonStyle}"/>
                 </StackPanel>
@@ -143,10 +144,10 @@
                             CornerRadius="6"
                             Padding="9,4"
                             Margin="0,0,10,0"
-                            ToolTip="Start / Stop &amp; Emergency Exit Hotkey (configure in Safety &amp; Focus)">
+                            ToolTip="Global Start / Stop Hotkey (configure in Safety &amp; Focus)">
                         <StackPanel>
-                            <TextBlock Text="STOP HOTKEY" FontSize="8.5" Foreground="{StaticResource TextMutedBrush}" FontWeight="SemiBold"/>
-                            <TextBlock Text="{Binding HotkeyDisplayName}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrightBrush}"/>
+                            <TextBlock Text="{Binding ActiveHotkeyHeaderLabel}" FontSize="8.5" Foreground="{StaticResource TextMutedBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding ActiveHotkeyHeaderValue}" FontFamily="{StaticResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrightBrush}"/>
                         </StackPanel>
                     </Border>
 
@@ -476,7 +477,7 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="180"/>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="68"/>
+                                        <ColumnDefinition Width="86"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="34"/>
@@ -500,34 +501,87 @@
 
                                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Anti-Deadzone Boost" VerticalAlignment="Center" Foreground="{StaticResource AccentAmberBrightBrush}" FontWeight="SemiBold"/>
                                     <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="0.50" TickFrequency="0.01" Value="{Binding MouseAntiDeadzone}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding MouseAntiDeadzonePercent}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}" Foreground="{StaticResource AccentAmberBrightBrush}"/>
+                                    <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBox Width="52"
+                                                 Text="{Binding MouseAntiDeadzonePercentValue, StringFormat=F0, UpdateSourceTrigger=LostFocus}"
+                                                 KeyDown="OnNumericTextBoxKeyDown"
+                                                 TextAlignment="Right"
+                                                 Padding="6,3"
+                                                 FontFamily="{StaticResource MonoFontFamily}"
+                                                 Foreground="{StaticResource AccentAmberBrightBrush}"
+                                                 ToolTip="Type 0–50 (%) and press Enter"/>
+                                        <TextBlock Text="%" VerticalAlignment="Center" Foreground="{StaticResource AccentAmberBrightBrush}" FontFamily="{StaticResource MonoFontFamily}" Margin="4,0,0,0"/>
+                                    </StackPanel>
 
                                     <TextBlock Grid.Row="3" Grid.Column="0" Text="Sensitivity X" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="3" Grid.Column="1" Minimum="0.2" Maximum="4.0" TickFrequency="0.1" Value="{Binding MouseSensitivityX}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding MouseSensitivityX, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    <TextBox Grid.Row="3" Grid.Column="2"
+                                             Width="66" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             Text="{Binding MouseSensitivityX, StringFormat=F2, UpdateSourceTrigger=LostFocus}"
+                                             KeyDown="OnNumericTextBoxKeyDown"
+                                             TextAlignment="Right"
+                                             Padding="6,3"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             ToolTip="Type 0.20–4.00 and press Enter"/>
 
                                     <TextBlock Grid.Row="4" Grid.Column="0" Text="Sensitivity Y" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="4" Grid.Column="1" Minimum="0.2" Maximum="4.0" TickFrequency="0.1" Value="{Binding MouseSensitivityY}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding MouseSensitivityY, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    <TextBox Grid.Row="4" Grid.Column="2"
+                                             Width="66" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             Text="{Binding MouseSensitivityY, StringFormat=F2, UpdateSourceTrigger=LostFocus}"
+                                             KeyDown="OnNumericTextBoxKeyDown"
+                                             TextAlignment="Right"
+                                             Padding="6,3"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             ToolTip="Type 0.20–4.00 and press Enter"/>
 
                                     <TextBlock Grid.Row="5" Grid.Column="0" Text="ADS Sensitivity (LT/L2)" VerticalAlignment="Center" Foreground="{StaticResource AccentAmberBrightBrush}" FontWeight="SemiBold"/>
                                     <CheckBox Grid.Row="5" Grid.Column="1" Content="Apply sensitivity multiplier while aiming (LT/L2 held)" IsChecked="{Binding AdsSensitivityEnabled}" VerticalAlignment="Center"/>
 
                                     <TextBlock Grid.Row="6" Grid.Column="0" Text="ADS Multiplier" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="6" Grid.Column="1" Minimum="0.2" Maximum="1.5" TickFrequency="0.05" Value="{Binding AdsSensitivityMultiplier}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="6" Grid.Column="2" Text="{Binding AdsMultiplierLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}" Foreground="{StaticResource AccentAmberBrightBrush}"/>
+                                    <TextBox Grid.Row="6" Grid.Column="2"
+                                             Width="66" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             Text="{Binding AdsSensitivityMultiplier, StringFormat=F2, UpdateSourceTrigger=LostFocus}"
+                                             KeyDown="OnNumericTextBoxKeyDown"
+                                             TextAlignment="Right"
+                                             Padding="6,3"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             Foreground="{StaticResource AccentAmberBrightBrush}"
+                                             ToolTip="Type 0.20–1.50 and press Enter"/>
 
                                     <TextBlock Grid.Row="7" Grid.Column="0" Text="Response Curve" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="7" Grid.Column="1" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" Value="{Binding MouseResponseCurve}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="7" Grid.Column="2" Text="{Binding MouseResponseCurve, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    <TextBox Grid.Row="7" Grid.Column="2"
+                                             Width="66" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             Text="{Binding MouseResponseCurve, StringFormat=F2, UpdateSourceTrigger=LostFocus}"
+                                             KeyDown="OnNumericTextBoxKeyDown"
+                                             TextAlignment="Right"
+                                             Padding="6,3"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             ToolTip="Type 0.50–2.50 or drag the midpoint handle on the graph below"/>
 
                                     <TextBlock Grid.Row="8" Grid.Column="0" Text="Smoothing / Decay" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="8" Grid.Column="1" Minimum="0" Maximum="0.80" TickFrequency="0.05" Value="{Binding MouseSmoothing}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="8" Grid.Column="2" Text="{Binding MouseSmoothing, StringFormat=F2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    <TextBox Grid.Row="8" Grid.Column="2"
+                                             Width="66" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             Text="{Binding MouseSmoothing, StringFormat=F2, UpdateSourceTrigger=LostFocus}"
+                                             KeyDown="OnNumericTextBoxKeyDown"
+                                             TextAlignment="Right"
+                                             Padding="6,3"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             ToolTip="Type 0.00–0.80 and press Enter"/>
 
                                     <TextBlock Grid.Row="9" Grid.Column="0" Text="Full Deflection Speed" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <Slider Grid.Row="9" Grid.Column="1" Minimum="10" Maximum="120" TickFrequency="5" Value="{Binding MouseMaxDelta}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="9" Grid.Column="2" Text="{Binding MouseMaxDelta, StringFormat=F0}" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    <TextBox Grid.Row="9" Grid.Column="2"
+                                             Width="66" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             Text="{Binding MouseMaxDelta, StringFormat=F0, UpdateSourceTrigger=LostFocus}"
+                                             KeyDown="OnNumericTextBoxKeyDown"
+                                             TextAlignment="Right"
+                                             Padding="6,3"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             ToolTip="Type 10–120 and press Enter"/>
 
                                     <TextBlock Grid.Row="10" Grid.Column="0" Text="Invert Y-Axis" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <CheckBox Grid.Row="10" Grid.Column="1" Content="Invert vertical mouse aiming" IsChecked="{Binding MouseInvertY}" VerticalAlignment="Center"/>
@@ -535,7 +589,9 @@
                             </Border>
 
                             <controls:AimTestPad Settings="{Binding CurrentMouseAimSettings}"
-                                                 SettingsVersion="{Binding MouseAimVersion}"/>
+                                                 SettingsVersion="{Binding MouseAimVersion}"
+                                                 AntiDeadzone="{Binding MouseAntiDeadzone, Mode=TwoWay}"
+                                                 ResponseCurve="{Binding MouseResponseCurve, Mode=TwoWay}"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -569,7 +625,34 @@
 
                             <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="Start / Stop &amp; Emergency Exit Hotkey" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <CheckBox DockPanel.Dock="Right" Content="Enabled" IsChecked="{Binding StartHotkeyEnabled}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Start Remapping Hotkey (While Idle)" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <CheckBox Content="Ctrl" IsChecked="{Binding StartHotkeyRequireCtrl}" Margin="0,0,16,0"/>
+                                        <CheckBox Content="Alt" IsChecked="{Binding StartHotkeyRequireAlt}" Margin="0,0,16,0"/>
+                                        <CheckBox Content="Shift" IsChecked="{Binding StartHotkeyRequireShift}" Margin="0,0,16,0"/>
+                                        <TextBlock Text="Key:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                                        <ComboBox Width="136"
+                                                  ItemsSource="{Binding HotkeyChoices}"
+                                                  SelectedValuePath="VirtualKeyCode"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValue="{Binding StartHotkeyVirtualKeyCode}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Quick Presets:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                                        <Button Content="Ctrl + Alt + Home" Command="{Binding PresetStartCtrlAltHomeCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0"/>
+                                        <Button Content="Ctrl + Alt + Insert" Command="{Binding PresetStartCtrlAltInsertCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0"/>
+                                        <Button Content="F11" Command="{Binding PresetStartF11Command}" Style="{StaticResource CompactButtonStyle}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource SettingsGroupBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Stop / Emergency Exit Hotkey" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                         <CheckBox Content="Ctrl" IsChecked="{Binding HotkeyRequireCtrl}" Margin="0,0,16,0"/>
                                         <CheckBox Content="Alt" IsChecked="{Binding HotkeyRequireAlt}" Margin="0,0,16,0"/>

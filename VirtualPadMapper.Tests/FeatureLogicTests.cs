@@ -1,4 +1,5 @@
 using System.IO;
+using VirtualPadMapper.Controls;
 using VirtualPadMapper.Models;
 using VirtualPadMapper.Services;
 using VirtualPadMapper.ViewModels;
@@ -218,5 +219,100 @@ public class FeatureLogicTests
             if (Directory.Exists(tempDir))
                 Directory.Delete(tempDir, recursive: true);
         }
+    }
+
+    [Fact]
+    public void AimTestPad_CurveDragMath_ComputesAndClampsValues()
+    {
+        // Floor handle at bottom (y=150) => 0%, at mid-height (y=75) => 0.50, above mid => clamped 0.50
+        Assert.Equal(0.0, AimTestPad.ComputeAntiDeadzoneFromCanvasY(150, 150));
+        Assert.Equal(0.50, AimTestPad.ComputeAntiDeadzoneFromCanvasY(75, 150));
+        Assert.Equal(0.50, AimTestPad.ComputeAntiDeadzoneFromCanvasY(10, 150));
+
+        // Linear midpoint with adz=0 is yNorm=0.5 => y=75 => curve=1.0
+        Assert.Equal(1.0, AimTestPad.ComputeResponseCurveFromCanvasPoint(75, 150, 0.0));
+        // Lower midpoint (slower micro-aim, concave) => curve > 1.0
+        Assert.True(AimTestPad.ComputeResponseCurveFromCanvasPoint(110, 150, 0.0) > 1.0);
+        // Higher midpoint (snappier aim, convex) => curve < 1.0
+        Assert.True(AimTestPad.ComputeResponseCurveFromCanvasPoint(40, 150, 0.0) < 1.0);
+    }
+
+    [Fact]
+    public void MainViewModel_ManualMouseAimValues_ClampSafely()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"vpm_test_{Guid.NewGuid():N}");
+        var previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try
+        {
+            using var vm = new MainViewModel(tempDir);
+            vm.MouseSensitivityX = 99.0;
+            vm.MouseSensitivityY = -5.0;
+            vm.MouseResponseCurve = 0.01;
+            vm.MouseAntiDeadzonePercentValue = 25;
+            vm.MouseSmoothing = 3.0;
+            vm.MouseMaxDelta = 500.0;
+
+            Assert.Equal(4.0, vm.MouseSensitivityX);
+            Assert.Equal(0.2, vm.MouseSensitivityY);
+            Assert.Equal(0.5, vm.MouseResponseCurve);
+            Assert.Equal(0.25, vm.MouseAntiDeadzone);
+            Assert.Equal(0.80, vm.MouseSmoothing);
+            Assert.Equal(120.0, vm.MouseMaxDelta);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void MainViewModel_DeleteProfile_RemovesFromDiskAndRegeneratesLastFallback()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"vpm_test_{Guid.NewGuid():N}");
+        var previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try
+        {
+            using var vm = new MainViewModel(tempDir);
+            vm.DuplicateProfileCommand.Execute(null);
+            Assert.Equal(2, vm.Profiles.Count);
+
+            string copyName = vm.SelectedProfile.Name;
+            string copyPath = Path.Combine(tempDir, $"{copyName}.json");
+            Assert.True(File.Exists(copyPath));
+
+            vm.DeleteProfileCommand.Execute(null);
+            Assert.Single(vm.Profiles);
+            Assert.False(File.Exists(copyPath));
+
+            // Deleting the last profile creates a fresh Default FPS fallback.
+            vm.DeleteProfileCommand.Execute(null);
+            Assert.Single(vm.Profiles);
+            Assert.Equal("Default FPS", vm.SelectedProfile.Name);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void StartHotkeyConfig_DisplayAndMatching_WorkAsExpected()
+    {
+        var cfg = new StartHotkeyConfig();
+        Assert.Equal("Ctrl + Alt + Home", cfg.DisplayName);
+
+        Assert.True(InputHookService.MatchesHotkey(0x24, cfg.VirtualKeyCode, cfg.RequireCtrl, cfg.RequireAlt, cfg.RequireShift,
+            ctrlDown: true, altDown: true, shiftDown: false));
+        Assert.False(InputHookService.MatchesHotkey(0x24, cfg.VirtualKeyCode, cfg.RequireCtrl, cfg.RequireAlt, cfg.RequireShift,
+            ctrlDown: false, altDown: true, shiftDown: false));
+
+        cfg.Enabled = false;
+        Assert.Equal("Disabled", cfg.DisplayName);
     }
 }

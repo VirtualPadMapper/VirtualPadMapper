@@ -19,11 +19,27 @@ public partial class AimTestPad : UserControl
         nameof(SettingsVersion), typeof(int), typeof(AimTestPad),
         new PropertyMetadata(0, OnSettingsChanged));
 
+    public static readonly DependencyProperty AntiDeadzoneProperty = DependencyProperty.Register(
+        nameof(AntiDeadzone), typeof(double), typeof(AimTestPad),
+        new FrameworkPropertyMetadata(0.18, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSettingsChanged));
+
+    public static readonly DependencyProperty ResponseCurveProperty = DependencyProperty.Register(
+        nameof(ResponseCurve), typeof(double), typeof(AimTestPad),
+        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSettingsChanged));
+
+    private enum CurveDragTarget
+    {
+        None,
+        AntiDeadzoneFloor,
+        ResponseCurveMidpoint
+    }
+
     private readonly MouseToStickMapper _testMapper = new();
     private readonly DispatcherTimer _tickTimer;
     private Point? _lastPos;
     private bool _isPointerInside;
     private bool _isAdsHeld;
+    private CurveDragTarget _dragTarget = CurveDragTarget.None;
 
     public AimTestPad()
     {
@@ -43,6 +59,36 @@ public partial class AimTestPad : UserControl
     {
         get => (int)GetValue(SettingsVersionProperty);
         set => SetValue(SettingsVersionProperty, value);
+    }
+
+    public double AntiDeadzone
+    {
+        get => (double)GetValue(AntiDeadzoneProperty);
+        set => SetValue(AntiDeadzoneProperty, value);
+    }
+
+    public double ResponseCurve
+    {
+        get => (double)GetValue(ResponseCurveProperty);
+        set => SetValue(ResponseCurveProperty, value);
+    }
+
+    public static double ComputeAntiDeadzoneFromCanvasY(double y, double canvasHeight)
+    {
+        if (canvasHeight <= 0) return 0.0;
+        double yNorm = 1.0 - (y / canvasHeight);
+        return Math.Round(Math.Clamp(yNorm, 0.0, 0.50), 2);
+    }
+
+    public static double ComputeResponseCurveFromCanvasPoint(double y, double canvasHeight, double antiDeadzone)
+    {
+        if (canvasHeight <= 0) return 1.0;
+        double yNorm = Math.Clamp(1.0 - (y / canvasHeight), 0.0, 1.0);
+        double adz = Math.Clamp(antiDeadzone, 0.0, 0.50);
+        double span = Math.Max(0.05, 1.0 - adz);
+        double t = Math.Clamp((yNorm - adz) / span, 0.05, 0.95);
+        double curve = Math.Log(t) / Math.Log(0.5);
+        return Math.Round(Math.Clamp(curve, 0.50, 2.50), 2);
     }
 
     private static void OnSettingsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -109,7 +155,120 @@ public partial class AimTestPad : UserControl
         }
         CurveCanvas.Children.Add(polyline);
 
+        if (_dragTarget == CurveDragTarget.ResponseCurveMidpoint)
+        {
+            CurveCanvas.Children.Add(new Line
+            {
+                X1 = w * 0.5, Y1 = 0, X2 = w * 0.5, Y2 = h,
+                Stroke = new SolidColorBrush(Color.FromArgb(0x55, 0xFB, 0xBF, 0x24)),
+                StrokeDashArray = new DoubleCollection { 2, 2 },
+                StrokeThickness = 1
+            });
+        }
+
+        // Draggable Anti-Deadzone floor handle (left edge)
+        double floorY = Math.Clamp(h - adz * h, 6, h - 6);
+        bool floorDragging = _dragTarget == CurveDragTarget.AntiDeadzoneFloor;
+        var floorHandle = new Ellipse
+        {
+            Width = floorDragging ? 13 : 11,
+            Height = floorDragging ? 13 : 11,
+            Fill = new SolidColorBrush(floorDragging ? Color.FromRgb(0xFB, 0xBF, 0x24) : Color.FromRgb(0x16, 0x16, 0x1A)),
+            Stroke = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)),
+            StrokeThickness = 2
+        };
+        Canvas.SetLeft(floorHandle, 8 - floorHandle.Width / 2.0);
+        Canvas.SetTop(floorHandle, floorY - floorHandle.Height / 2.0);
+        CurveCanvas.Children.Add(floorHandle);
+
+        // Draggable Response Curve midpoint handle (center X = 0.5)
+        double midYNorm = Math.Clamp(adz + Math.Pow(0.5, curve) * (1.0 - adz), 0.0, 1.0);
+        double midX = w * 0.5;
+        double midY = Math.Clamp(h - midYNorm * h, 6, h - 6);
+        bool curveDragging = _dragTarget == CurveDragTarget.ResponseCurveMidpoint;
+        var curveHandle = new Ellipse
+        {
+            Width = curveDragging ? 14 : 12,
+            Height = curveDragging ? 14 : 12,
+            Fill = new SolidColorBrush(curveDragging ? Color.FromRgb(0xFB, 0xBF, 0x24) : Color.FromRgb(0xF5, 0x9E, 0x0B)),
+            Stroke = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF6)),
+            StrokeThickness = 1.6
+        };
+        Canvas.SetLeft(curveHandle, midX - curveHandle.Width / 2.0);
+        Canvas.SetTop(curveHandle, midY - curveHandle.Height / 2.0);
+        CurveCanvas.Children.Add(curveHandle);
+
         CurveLegendText.Text = $"Floor: {Math.Round(adz * 100)}% • Curve: {curve:F2} • ADS: {(s.AdsSensitivityEnabled ? $"{s.AdsSensitivityMultiplier:F2}x" : "Off")}";
+    }
+
+    private void OnCurveMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        Point pos = e.GetPosition(CurveCanvas);
+        double w = CurveCanvas.Width;
+        double h = CurveCanvas.Height;
+        double adz = Math.Clamp((Settings ?? new MouseAimSettings()).AntiDeadzone, 0.0, 0.50);
+        double floorY = h - adz * h;
+
+        double distToFloor = Math.Sqrt(Math.Pow(pos.X - 8, 2) + Math.Pow(pos.Y - floorY, 2));
+        _dragTarget = (distToFloor <= 22 || pos.X < w * 0.22)
+            ? CurveDragTarget.AntiDeadzoneFloor
+            : CurveDragTarget.ResponseCurveMidpoint;
+
+        CurveCanvas.CaptureMouse();
+        ApplyCurveDrag(pos);
+        e.Handled = true;
+    }
+
+    private void OnCurveMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragTarget == CurveDragTarget.None || e.LeftButton != MouseButtonState.Pressed)
+            return;
+
+        ApplyCurveDrag(e.GetPosition(CurveCanvas));
+    }
+
+    private void OnCurveMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        EndCurveDrag();
+    }
+
+    private void OnCurveMouseLeave(object sender, MouseEventArgs e)
+    {
+        if (!CurveCanvas.IsMouseCaptured)
+            EndCurveDrag();
+    }
+
+    private void EndCurveDrag()
+    {
+        if (_dragTarget == CurveDragTarget.None)
+            return;
+
+        _dragTarget = CurveDragTarget.None;
+        if (CurveCanvas.IsMouseCaptured)
+            CurveCanvas.ReleaseMouseCapture();
+        RedrawCurve();
+    }
+
+    private void ApplyCurveDrag(Point pos)
+    {
+        double h = CurveCanvas.Height;
+        if (_dragTarget == CurveDragTarget.AntiDeadzoneFloor)
+        {
+            double nextAdz = ComputeAntiDeadzoneFromCanvasY(pos.Y, h);
+            if (Math.Abs(AntiDeadzone - nextAdz) > 0.001)
+                AntiDeadzone = nextAdz;
+            else
+                RedrawCurve();
+        }
+        else if (_dragTarget == CurveDragTarget.ResponseCurveMidpoint)
+        {
+            double adz = Math.Clamp((Settings ?? new MouseAimSettings()).AntiDeadzone, 0.0, 0.50);
+            double nextCurve = ComputeResponseCurveFromCanvasPoint(pos.Y, h, adz);
+            if (Math.Abs(ResponseCurve - nextCurve) > 0.001)
+                ResponseCurve = nextCurve;
+            else
+                RedrawCurve();
+        }
     }
 
     private void OnTestSurfaceMouseMove(object sender, MouseEventArgs e)

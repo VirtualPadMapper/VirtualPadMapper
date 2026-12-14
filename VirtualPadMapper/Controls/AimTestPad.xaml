@@ -12,9 +12,18 @@
 
             <!-- Response Curve Graph -->
             <StackPanel Grid.Column="0">
-                <TextBlock Text="RESPONSE CURVE + ANTI-DEADZONE" FontSize="10.5" FontWeight="SemiBold" Foreground="#71717A" Margin="0,0,0,6"/>
+                <TextBlock Text="RESPONSE CURVE + ANTI-DEADZONE (DRAG HANDLES)" FontSize="10.5" FontWeight="SemiBold" Foreground="#71717A" Margin="0,0,0,6"/>
                 <Border Background="#0D0D0F" BorderBrush="#24242B" BorderThickness="1" CornerRadius="6" Padding="8">
-                    <Canvas x:Name="CurveCanvas" Width="210" Height="150" ClipToBounds="True"/>
+                    <Canvas x:Name="CurveCanvas"
+                            Width="210"
+                            Height="150"
+                            ClipToBounds="True"
+                            Background="Transparent"
+                            Cursor="Hand"
+                            MouseLeftButtonDown="OnCurveMouseDown"
+                            MouseMove="OnCurveMouseMove"
+                            MouseLeftButtonUp="OnCurveMouseUp"
+                            MouseLeave="OnCurveMouseLeave"/>
                 </Border>
                 <TextBlock x:Name="CurveLegendText"
                            Text="Amber band = Anti-Deadzone floor"

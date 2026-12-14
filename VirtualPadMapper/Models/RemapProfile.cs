@@ -52,6 +52,7 @@ public sealed class RemapProfile : INotifyPropertyChanged
     public MouseAimSettings MouseAim { get; set; } = new();
     public StickKeyboardSettings StickKeyboard { get; set; } = new();
     public HotkeyConfig ToggleHotkey { get; set; } = new();
+    public StartHotkeyConfig StartHotkey { get; set; } = new();
     public InputSource? ShiftModifierSource { get; set; }
     public WindowFocusSettings FocusSettings { get; set; } = new();
     public OverlaySettings Overlay { get; set; } = new();

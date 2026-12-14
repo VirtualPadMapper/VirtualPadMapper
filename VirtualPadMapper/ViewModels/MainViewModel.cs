@@ -151,10 +151,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public IReadOnlyList<KeyOption> HotkeyChoices { get; } =
     [
         new(0x23, "End"),
+        new(0x24, "Home"),
+        new(0x2D, "Insert"),
         new(0x08, "Backspace"),
+        new(0x21, "PageUp"),
+        new(0x22, "PageDown"),
         new(0x7B, "F12"),
         new(0x7A, "F11"),
         new(0x79, "F10"),
+        new(0x78, "F9"),
         new(0x13, "Pause"),
         new(0x2E, "Delete"),
         new(0x58, "X"),
@@ -199,6 +204,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand SaveProfileCommand { get; }
     public ICommand NewProfileCommand { get; }
     public ICommand DuplicateProfileCommand { get; }
+    public ICommand DeleteProfileCommand { get; }
     public ICommand ImportProfileCommand { get; }
     public ICommand ExportProfileCommand { get; }
     public ICommand RefreshDriverCommand { get; }
@@ -208,6 +214,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand PresetCtrlAltEndCommand { get; }
     public ICommand PresetCtrlAltBackspaceCommand { get; }
     public ICommand PresetF12Command { get; }
+    public ICommand PresetStartCtrlAltHomeCommand { get; }
+    public ICommand PresetStartCtrlAltInsertCommand { get; }
+    public ICommand PresetStartF11Command { get; }
     public ICommand AddComboCommand { get; }
     public ICommand RemoveComboCommand { get; }
     public ICommand AddChordPresetCommand { get; }
@@ -244,6 +253,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         SaveProfileCommand = new RelayCommand(SaveCurrentProfile);
         NewProfileCommand = new RelayCommand(CreateNewProfile);
         DuplicateProfileCommand = new RelayCommand(DuplicateCurrentProfile);
+        DeleteProfileCommand = new RelayCommand(DeleteCurrentProfile);
         ImportProfileCommand = new RelayCommand(ImportProfile);
         ExportProfileCommand = new RelayCommand(ExportProfile);
         RefreshDriverCommand = new RelayCommand(RefreshDriverStatus);
@@ -254,6 +264,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         PresetCtrlAltEndCommand = new RelayCommand(() => ApplyHotkeyPreset(true, true, false, 0x23));
         PresetCtrlAltBackspaceCommand = new RelayCommand(() => ApplyHotkeyPreset(true, true, false, 0x08));
         PresetF12Command = new RelayCommand(() => ApplyHotkeyPreset(false, false, false, 0x7B));
+
+        PresetStartCtrlAltHomeCommand = new RelayCommand(() => ApplyStartHotkeyPreset(true, true, false, 0x24));
+        PresetStartCtrlAltInsertCommand = new RelayCommand(() => ApplyStartHotkeyPreset(true, true, false, 0x2D));
+        PresetStartF11Command = new RelayCommand(() => ApplyStartHotkeyPreset(false, false, false, 0x7A));
 
         AddComboCommand = new RelayCommand(AddCombo);
         RemoveComboCommand = new RelayCommand(p => RemoveCombo(p as ComboEntry));
@@ -386,6 +400,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ToggleButtonLabel));
                 OnPropertyChanged(nameof(MonitorStateLabel));
+                OnPropertyChanged(nameof(ActiveHotkeyHeaderLabel));
+                OnPropertyChanged(nameof(ActiveHotkeyHeaderValue));
             }
         }
     }
@@ -462,13 +478,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public double MouseSensitivityX
     {
         get => _currentProfile.MouseAim.SensitivityX;
-        set { _currentProfile.MouseAim.SensitivityX = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
+        set
+        {
+            _currentProfile.MouseAim.SensitivityX = Math.Round(Math.Clamp(value, 0.2, 4.0), 2);
+            OnPropertyChanged();
+            NotifyMouseAimChanged();
+        }
     }
 
     public double MouseSensitivityY
     {
         get => _currentProfile.MouseAim.SensitivityY;
-        set { _currentProfile.MouseAim.SensitivityY = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
+        set
+        {
+            _currentProfile.MouseAim.SensitivityY = Math.Round(Math.Clamp(value, 0.2, 4.0), 2);
+            OnPropertyChanged();
+            NotifyMouseAimChanged();
+        }
     }
 
     public double MouseAntiDeadzone
@@ -476,11 +502,18 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         get => _currentProfile.MouseAim.AntiDeadzone;
         set
         {
-            _currentProfile.MouseAim.AntiDeadzone = Math.Round(Math.Clamp(value, 0.0, 0.7), 2);
+            _currentProfile.MouseAim.AntiDeadzone = Math.Round(Math.Clamp(value, 0.0, 0.50), 2);
             OnPropertyChanged();
             OnPropertyChanged(nameof(MouseAntiDeadzonePercent));
+            OnPropertyChanged(nameof(MouseAntiDeadzonePercentValue));
             NotifyMouseAimChanged();
         }
+    }
+
+    public double MouseAntiDeadzonePercentValue
+    {
+        get => Math.Round(MouseAntiDeadzone * 100.0, 0);
+        set => MouseAntiDeadzone = Math.Clamp(value, 0.0, 50.0) / 100.0;
     }
 
     public string MouseAntiDeadzonePercent => $"{Math.Round(MouseAntiDeadzone * 100)}%";
@@ -494,19 +527,34 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public double MouseResponseCurve
     {
         get => _currentProfile.MouseAim.ResponseCurve;
-        set { _currentProfile.MouseAim.ResponseCurve = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
+        set
+        {
+            _currentProfile.MouseAim.ResponseCurve = Math.Round(Math.Clamp(value, 0.5, 2.5), 2);
+            OnPropertyChanged();
+            NotifyMouseAimChanged();
+        }
     }
 
     public double MouseSmoothing
     {
         get => _currentProfile.MouseAim.Smoothing;
-        set { _currentProfile.MouseAim.Smoothing = Math.Round(value, 2); OnPropertyChanged(); NotifyMouseAimChanged(); }
+        set
+        {
+            _currentProfile.MouseAim.Smoothing = Math.Round(Math.Clamp(value, 0.0, 0.80), 2);
+            OnPropertyChanged();
+            NotifyMouseAimChanged();
+        }
     }
 
     public double MouseMaxDelta
     {
         get => _currentProfile.MouseAim.MaxDeltaForFullDeflection;
-        set { _currentProfile.MouseAim.MaxDeltaForFullDeflection = Math.Round(value, 0); OnPropertyChanged(); NotifyMouseAimChanged(); }
+        set
+        {
+            _currentProfile.MouseAim.MaxDeltaForFullDeflection = Math.Round(Math.Clamp(value, 10.0, 120.0), 0);
+            OnPropertyChanged();
+            NotifyMouseAimChanged();
+        }
     }
 
     public bool MouseInvertY
@@ -526,7 +574,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         get => _currentProfile.MouseAim.AdsSensitivityMultiplier;
         set
         {
-            _currentProfile.MouseAim.AdsSensitivityMultiplier = Math.Round(Math.Clamp(value, 0.1, 2.0), 2);
+            _currentProfile.MouseAim.AdsSensitivityMultiplier = Math.Round(Math.Clamp(value, 0.2, 1.5), 2);
             OnPropertyChanged();
             OnPropertyChanged(nameof(AdsMultiplierLabel));
             NotifyMouseAimChanged();
@@ -563,25 +611,55 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool HotkeyRequireCtrl
     {
         get => _currentProfile.ToggleHotkey.RequireCtrl;
-        set { _currentProfile.ToggleHotkey.RequireCtrl = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); SyncEngineProfile(); }
+        set { _currentProfile.ToggleHotkey.RequireCtrl = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
     }
 
     public bool HotkeyRequireAlt
     {
         get => _currentProfile.ToggleHotkey.RequireAlt;
-        set { _currentProfile.ToggleHotkey.RequireAlt = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); SyncEngineProfile(); }
+        set { _currentProfile.ToggleHotkey.RequireAlt = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
     }
 
     public bool HotkeyRequireShift
     {
         get => _currentProfile.ToggleHotkey.RequireShift;
-        set { _currentProfile.ToggleHotkey.RequireShift = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); SyncEngineProfile(); }
+        set { _currentProfile.ToggleHotkey.RequireShift = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
     }
 
     public int HotkeyVirtualKeyCode
     {
         get => _currentProfile.ToggleHotkey.VirtualKeyCode;
-        set { _currentProfile.ToggleHotkey.VirtualKeyCode = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); SyncEngineProfile(); }
+        set { _currentProfile.ToggleHotkey.VirtualKeyCode = value; OnPropertyChanged(); OnPropertyChanged(nameof(HotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
+    }
+
+    public bool StartHotkeyEnabled
+    {
+        get => _currentProfile.StartHotkey.Enabled;
+        set { _currentProfile.StartHotkey.Enabled = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartHotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
+    }
+
+    public bool StartHotkeyRequireCtrl
+    {
+        get => _currentProfile.StartHotkey.RequireCtrl;
+        set { _currentProfile.StartHotkey.RequireCtrl = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartHotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
+    }
+
+    public bool StartHotkeyRequireAlt
+    {
+        get => _currentProfile.StartHotkey.RequireAlt;
+        set { _currentProfile.StartHotkey.RequireAlt = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartHotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
+    }
+
+    public bool StartHotkeyRequireShift
+    {
+        get => _currentProfile.StartHotkey.RequireShift;
+        set { _currentProfile.StartHotkey.RequireShift = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartHotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
+    }
+
+    public int StartHotkeyVirtualKeyCode
+    {
+        get => _currentProfile.StartHotkey.VirtualKeyCode;
+        set { _currentProfile.StartHotkey.VirtualKeyCode = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartHotkeyDisplayName)); OnPropertyChanged(nameof(ActiveHotkeyHeaderValue)); SyncEngineProfile(); }
     }
 
     public bool AutoDisableOnDesktopSwitch
@@ -597,6 +675,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     public string HotkeyDisplayName => _currentProfile.ToggleHotkey.DisplayName;
+    public string StartHotkeyDisplayName => _currentProfile.StartHotkey.DisplayName;
+    public string ActiveHotkeyHeaderLabel => IsActive ? "STOP HOTKEY" : "START HOTKEY";
+    public string ActiveHotkeyHeaderValue => IsActive ? HotkeyDisplayName : StartHotkeyDisplayName;
 
     // Auto-Pause Window Focus Settings
     public bool AutoPauseWhenUnfocused
@@ -1421,6 +1502,45 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         AddLog(StatusMessage);
     }
 
+    public void DeleteCurrentProfile()
+    {
+        if (IsActive)
+            _engine.Stop("Stopped due to profile deletion.");
+
+        var toRemove = _currentProfile;
+        string deletedName = toRemove.Name;
+
+        if (_persistedProfileNames.TryGetValue(toRemove, out string? savedName))
+        {
+            if (!Profiles.Any(p => !ReferenceEquals(p, toRemove) && string.Equals(p.Name, savedName, StringComparison.OrdinalIgnoreCase)))
+                _storage.DeleteProfile(savedName);
+            _persistedProfileNames.Remove(toRemove);
+        }
+
+        if (!Profiles.Any(p => !ReferenceEquals(p, toRemove) && string.Equals(p.Name, deletedName, StringComparison.OrdinalIgnoreCase)))
+            _storage.DeleteProfile(deletedName);
+
+        Profiles.Remove(toRemove);
+
+        if (Profiles.Count == 0)
+        {
+            var fallback = RemapProfile.CreateDefaultFpsProfile();
+            _storage.SaveProfile(fallback);
+            _persistedProfileNames[fallback] = fallback.Name;
+            Profiles.Add(fallback);
+        }
+
+        _currentProfile = Profiles[0];
+        LoadProfileIntoEditor(_currentProfile);
+        SyncQuickSwitchSlots();
+        OnPropertyChanged(nameof(SelectedProfile));
+        ProfilesListChanged?.Invoke();
+        OverlayConfigChanged?.Invoke();
+
+        StatusMessage = $"Deleted profile '{deletedName}'.";
+        AddLog(StatusMessage);
+    }
+
     private void ImportProfile()
     {
         var dialog = new OpenFileDialog
@@ -1585,8 +1705,28 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(HotkeyRequireShift));
         OnPropertyChanged(nameof(HotkeyVirtualKeyCode));
         OnPropertyChanged(nameof(HotkeyDisplayName));
+        OnPropertyChanged(nameof(ActiveHotkeyHeaderValue));
         SyncEngineProfile();
-        AddLog($"Start/Stop hotkey set to {HotkeyDisplayName}.");
+        AddLog($"Stop hotkey set to {HotkeyDisplayName}.");
+    }
+
+    private void ApplyStartHotkeyPreset(bool ctrl, bool alt, bool shift, int vk)
+    {
+        _currentProfile.StartHotkey.Enabled = true;
+        _currentProfile.StartHotkey.RequireCtrl = ctrl;
+        _currentProfile.StartHotkey.RequireAlt = alt;
+        _currentProfile.StartHotkey.RequireShift = shift;
+        _currentProfile.StartHotkey.VirtualKeyCode = vk;
+
+        OnPropertyChanged(nameof(StartHotkeyEnabled));
+        OnPropertyChanged(nameof(StartHotkeyRequireCtrl));
+        OnPropertyChanged(nameof(StartHotkeyRequireAlt));
+        OnPropertyChanged(nameof(StartHotkeyRequireShift));
+        OnPropertyChanged(nameof(StartHotkeyVirtualKeyCode));
+        OnPropertyChanged(nameof(StartHotkeyDisplayName));
+        OnPropertyChanged(nameof(ActiveHotkeyHeaderValue));
+        SyncEngineProfile();
+        AddLog($"Start hotkey set to {StartHotkeyDisplayName}.");
     }
 
     private void OnEngineActiveStateChanged(bool active, string message)

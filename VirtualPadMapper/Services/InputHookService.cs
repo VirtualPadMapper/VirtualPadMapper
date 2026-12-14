@@ -27,6 +27,7 @@ public sealed class InputHookService : IDisposable
     private volatile bool _isSuspendedByFocus;
     private volatile bool _suppressMouseMove;
     private volatile HotkeyConfig _hotkey = new();
+    private volatile StartHotkeyConfig _startHotkey = new();
     private volatile Dictionary<InputSource, bool> _suppressionMap = new();
     private volatile HashSet<int> _quickSwitchVirtualKeys = [];
     private readonly ConcurrentDictionary<int, byte> _quickSwitchDownKeys = new();
@@ -47,11 +48,13 @@ public sealed class InputHookService : IDisposable
     private System.Threading.Timer? _desktopWatchdog;
     private bool _sessionHooked;
     private bool _toggleLatch;
+    private bool _startHotkeyLatch;
     private volatile bool _altTabPassthroughActive;
 
     public event Action<int, int>? RawMouseDeltaReceived;
     public event Action<ushort, ushort, byte[]>? RawHidReportReceived;
     public event Action? ToggleHotkeyTriggered;
+    public event Action? StartHotkeyTriggered;
     public event Action<int>? QuickSwitchHotkeyTriggered;
     public event Action<string>? EmergencyStopTriggered;
 
@@ -105,6 +108,7 @@ public sealed class InputHookService : IDisposable
         _pressedRawKeys.Clear();
         _quickSwitchDownKeys.Clear();
         _toggleLatch = false;
+        _startHotkeyLatch = false;
         _altTabPassthroughActive = false;
         _isSuspendedByFocus = false;
         _isRemappingActive = true;
@@ -141,6 +145,7 @@ public sealed class InputHookService : IDisposable
         _suppressionMap = map;
         _suppressMouseMove = profile.Direction == RemapDirection.KeyboardMouseToVirtualPad && profile.MouseAim.Enabled;
         _hotkey = profile.ToggleHotkey;
+        _startHotkey = profile.StartHotkey;
         _selectedKeyboardId = profile.Devices.SelectedKeyboardId;
         _selectedMouseId = profile.Devices.SelectedMouseId;
         _selectedHidGamepadId = profile.Devices.SelectedHidGamepadId;
@@ -151,6 +156,7 @@ public sealed class InputHookService : IDisposable
         _isRemappingActive = false;
         _isSuspendedByFocus = false;
         _toggleLatch = false;
+        _startHotkeyLatch = false;
         _altTabPassthroughActive = false;
         _pressedSources.Clear();
         _pulsedUntilTick.Clear();
@@ -316,8 +322,7 @@ public sealed class InputHookService : IDisposable
         }
 
         if (!_isRemappingActive &&
-            packet.DeviceType == Win32Input.RIM_TYPEKEYBOARD &&
-            _quickSwitchVirtualKeys.Contains(packet.VirtualKeyCode))
+            packet.DeviceType == Win32Input.RIM_TYPEKEYBOARD)
         {
             bool capturePending;
             lock (_captureLock)
@@ -325,16 +330,42 @@ public sealed class InputHookService : IDisposable
 
             if (!capturePending)
             {
-                if (packet.IsKeyDown)
+                if (_quickSwitchVirtualKeys.Contains(packet.VirtualKeyCode))
                 {
-                    if (_quickSwitchDownKeys.TryAdd(packet.VirtualKeyCode, 1))
-                        QuickSwitchHotkeyTriggered?.Invoke(packet.VirtualKeyCode - 0x6F);
+                    if (packet.IsKeyDown)
+                    {
+                        if (_quickSwitchDownKeys.TryAdd(packet.VirtualKeyCode, 1))
+                            QuickSwitchHotkeyTriggered?.Invoke(packet.VirtualKeyCode - 0x6F);
+                    }
+                    else
+                    {
+                        _quickSwitchDownKeys.TryRemove(packet.VirtualKeyCode, out _);
+                    }
+                    return;
                 }
-                else
+
+                var startCfg = _startHotkey;
+                if (startCfg.Enabled)
                 {
-                    _quickSwitchDownKeys.TryRemove(packet.VirtualKeyCode, out _);
+                    if (packet.IsKeyDown && IsHotkeyPressed(
+                            packet.VirtualKeyCode,
+                            startCfg.VirtualKeyCode,
+                            startCfg.RequireCtrl,
+                            startCfg.RequireAlt,
+                            startCfg.RequireShift))
+                    {
+                        if (!_startHotkeyLatch)
+                        {
+                            _startHotkeyLatch = true;
+                            StartHotkeyTriggered?.Invoke();
+                        }
+                        return;
+                    }
+                    else if (!packet.IsKeyDown && packet.VirtualKeyCode == startCfg.VirtualKeyCode)
+                    {
+                        _startHotkeyLatch = false;
+                    }
                 }
-                return;
             }
         }
 
@@ -667,25 +698,46 @@ public sealed class InputHookService : IDisposable
     private bool IsToggleHotkeyPressed(int currentVk)
     {
         var cfg = _hotkey;
-        if (currentVk != cfg.VirtualKeyCode)
+        return IsHotkeyPressed(currentVk, cfg.VirtualKeyCode, cfg.RequireCtrl, cfg.RequireAlt, cfg.RequireShift);
+    }
+
+    private static bool IsHotkeyPressed(int currentVk, int targetVk, bool reqCtrl, bool reqAlt, bool reqShift)
+    {
+        if (currentVk != targetVk)
             return false;
 
-        bool ctrlOk = !cfg.RequireCtrl ||
-                      Win32Input.IsKeyDownAsync(Win32Input.VK_CONTROL) ||
-                      Win32Input.IsKeyDownAsync(Win32Input.VK_LCONTROL) ||
-                      Win32Input.IsKeyDownAsync(Win32Input.VK_RCONTROL);
+        bool ctrlDown = !reqCtrl ||
+                        Win32Input.IsKeyDownAsync(Win32Input.VK_CONTROL) ||
+                        Win32Input.IsKeyDownAsync(Win32Input.VK_LCONTROL) ||
+                        Win32Input.IsKeyDownAsync(Win32Input.VK_RCONTROL);
 
-        bool altOk = !cfg.RequireAlt ||
-                     Win32Input.IsKeyDownAsync(Win32Input.VK_MENU) ||
-                     Win32Input.IsKeyDownAsync(Win32Input.VK_LMENU) ||
-                     Win32Input.IsKeyDownAsync(Win32Input.VK_RMENU);
+        bool altDown = !reqAlt ||
+                       Win32Input.IsKeyDownAsync(Win32Input.VK_MENU) ||
+                       Win32Input.IsKeyDownAsync(Win32Input.VK_LMENU) ||
+                       Win32Input.IsKeyDownAsync(Win32Input.VK_RMENU);
 
-        bool shiftOk = !cfg.RequireShift ||
-                       Win32Input.IsKeyDownAsync(Win32Input.VK_SHIFT) ||
-                       Win32Input.IsKeyDownAsync(Win32Input.VK_LSHIFT) ||
-                       Win32Input.IsKeyDownAsync(Win32Input.VK_RSHIFT);
+        bool shiftDown = !reqShift ||
+                         Win32Input.IsKeyDownAsync(Win32Input.VK_SHIFT) ||
+                         Win32Input.IsKeyDownAsync(Win32Input.VK_LSHIFT) ||
+                         Win32Input.IsKeyDownAsync(Win32Input.VK_RSHIFT);
 
-        return ctrlOk && altOk && shiftOk;
+        return MatchesHotkey(currentVk, targetVk, reqCtrl, reqAlt, reqShift, ctrlDown, altDown, shiftDown);
+    }
+
+    public static bool MatchesHotkey(
+        int currentVk,
+        int targetVk,
+        bool reqCtrl,
+        bool reqAlt,
+        bool reqShift,
+        bool ctrlDown,
+        bool altDown,
+        bool shiftDown)
+    {
+        return currentVk == targetVk &&
+               (!reqCtrl || ctrlDown) &&
+               (!reqAlt || altDown) &&
+               (!reqShift || shiftDown);
     }
 
     private static bool TryParseMouseButton(int msg, uint mouseData, out MouseButtonKind button, out bool isDown)

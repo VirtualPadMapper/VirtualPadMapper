@@ -55,6 +55,7 @@ public sealed class RemapEngine : IDisposable
         _hooks.RawMouseDeltaReceived += OnRawMouseDelta;
         _hooks.RawHidReportReceived += OnRawHidReport;
         _hooks.ToggleHotkeyTriggered += OnToggleHotkeyTriggered;
+        _hooks.StartHotkeyTriggered += OnStartHotkeyTriggered;
         _hooks.QuickSwitchHotkeyTriggered += slot => QuickSwitchHotkeyTriggered?.Invoke(slot);
         _hooks.EmergencyStopTriggered += OnEmergencyStopTriggered;
         _controller.RumbleReceived += OnVirtualRumbleReceived;
@@ -75,14 +76,12 @@ public sealed class RemapEngine : IDisposable
         lock (_stateLock)
             _profile = profile;
 
-        if (IsActive)
+        _hooks.UpdateProfileConfig(profile);
+
+        if (IsActive && !profile.FocusSettings.AutoPauseWhenUnfocused && IsPausedByFocus)
         {
-            _hooks.UpdateProfileConfig(profile);
-            if (!profile.FocusSettings.AutoPauseWhenUnfocused && IsPausedByFocus)
-            {
-                IsPausedByFocus = false;
-                _hooks.SetFocusSuspended(false);
-            }
+            IsPausedByFocus = false;
+            _hooks.SetFocusSuspended(false);
         }
     }
 
@@ -297,6 +296,12 @@ public sealed class RemapEngine : IDisposable
         if (IsActive)
             Stop($"Stopped via hotkey ({CurrentProfile.ToggleHotkey.DisplayName}).");
         else
+            Start(out _);
+    }
+
+    private void OnStartHotkeyTriggered()
+    {
+        if (!IsActive)
             Start(out _);
     }
 
