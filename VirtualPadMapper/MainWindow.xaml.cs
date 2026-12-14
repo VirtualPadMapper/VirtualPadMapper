@@ -69,6 +69,26 @@ public partial class MainWindow : Window
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         LocationChanged += (_, _) => UpdateCaptureCancelButtonBounds();
         SizeChanged += (_, _) => UpdateCaptureCancelButtonBounds();
+        UpdateWindowChromeState();
+    }
+
+    private void OnMinimizeWindowClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState.Minimized;
+
+    private void OnMaximizeRestoreWindowClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseWindowClick(object sender, RoutedEventArgs e) =>
+        Close();
+
+    private void UpdateWindowChromeState()
+    {
+        bool maximized = WindowState == WindowState.Maximized;
+        RootWindowBorder.BorderThickness = new Thickness(maximized ? 0 : 1);
+        RootLayoutGrid.Margin = new Thickness(maximized ? 7 : 0);
+        MaximizeIcon.Visibility = maximized ? Visibility.Collapsed : Visibility.Visible;
+        RestoreIcon.Visibility = maximized ? Visibility.Visible : Visibility.Collapsed;
+        MaximizeRestoreButton.ToolTip = maximized ? "Restore" : "Maximize";
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -154,6 +174,7 @@ public partial class MainWindow : Window
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
+        UpdateWindowChromeState();
         if (WindowState == WindowState.Minimized && _viewModel.MinimizeToTray && !_isExiting)
         {
             Hide();

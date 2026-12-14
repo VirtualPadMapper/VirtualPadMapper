@@ -11,24 +11,106 @@
         Foreground="{StaticResource TextPrimaryBrush}"
         WindowStartupLocation="CenterScreen">
 
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
     <Window.Resources>
         <vm:BindingProxy x:Key="VmProxy" Data="{Binding}"/>
     </Window.Resources>
 
-    <Grid>
+    <Border x:Name="RootWindowBorder"
+            Background="{StaticResource BgCanvasBrush}"
+            BorderBrush="{StaticResource BorderStrongBrush}"
+            BorderThickness="1">
+    <Grid x:Name="RootLayoutGrid">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Row 0: Top Command Bar -->
+        <!-- Row 0: Custom WPF Hardware Studio Title Bar -->
         <Border Grid.Row="0"
+                Height="34"
+                Background="{StaticResource BgCanvasBrush}"
+                BorderBrush="#202027"
+                BorderThickness="0,0,0,1">
+            <DockPanel LastChildFill="True">
+                <!-- Right: Custom Minimize / Maximize / Close -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource WindowCaptionButtonStyle}"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="OnMinimizeWindowClick"
+                            ToolTip="Minimize">
+                        <Path Data="M 0,5 H 10"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.3"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="10" Height="10"/>
+                    </Button>
+                    <Button x:Name="MaximizeRestoreButton"
+                            Style="{StaticResource WindowCaptionButtonStyle}"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="OnMaximizeRestoreWindowClick"
+                            ToolTip="Maximize">
+                        <Grid Width="10" Height="10">
+                            <Path x:Name="MaximizeIcon"
+                                  Data="M 0.5,0.5 H 9.5 V 9.5 H 0.5 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.2"
+                                  StrokeLineJoin="Round"/>
+                            <Path x:Name="RestoreIcon"
+                                  Data="M 2.5,2.5 V 0.5 H 9.5 V 7.5 H 7.5 M 0.5,2.5 H 7.5 V 9.5 H 0.5 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.2"
+                                  StrokeLineJoin="Round"
+                                  Visibility="Collapsed"/>
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource WindowCloseButtonStyle}"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="OnCloseWindowClick"
+                            ToolTip="Close">
+                        <Path Data="M 0.5,0.5 L 9.5,9.5 M 9.5,0.5 L 0.5,9.5"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.35"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="10" Height="10"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- Left: Emblem & App Title -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Path Data="M 6,9 C 4,9 3,11 3,14 L 2.5,18.5 C 2.3,20 3.5,21 4.8,20.2 L 7.5,18 L 16.5,18 L 19.2,20.2 C 20.5,21 21.7,20 21.5,18.5 L 21,14 C 21,11 20,9 18,9 Z M 7,12.5 L 9,12.5 M 8,11.5 L 8,13.5 M 16.5,12.2 A 0.7,0.7 0 1 1 16.5,13.6 M 18.3,13.8 A 0.7,0.7 0 1 1 18.3,15.2"
+                          Stretch="Uniform"
+                          Width="16" Height="13"
+                          Stroke="{StaticResource AccentAmberBrush}"
+                          StrokeThickness="1.5"
+                          StrokeLineJoin="Round"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          Margin="0,0,8,0"/>
+                    <TextBlock Text="VirtualPadMapper" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="  ·  Xbox &amp; DualShock Studio" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Row 1: Top Command Bar -->
+        <Border Grid.Row="1"
                 Background="{StaticResource BgRailBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="0,0,0,1"
-                Padding="16,10">
+                Padding="14,9">
             <StackPanel>
                 <DockPanel LastChildFill="False">
 
@@ -108,49 +190,26 @@
                             Padding="13,7"/>
                 </StackPanel>
 
-                <!-- Left: Identity + Profile Deck -->
+                <!-- Left: Profile Deck -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="30" Height="30"
-                            Background="{StaticResource BgElevatedBrush}"
-                            BorderBrush="{StaticResource BorderStrongBrush}"
-                            BorderThickness="1"
-                            CornerRadius="7"
-                            Margin="0,0,10,0">
-                        <Path Data="M 6,9 C 4,9 3,11 3,14 L 2.5,18.5 C 2.3,20 3.5,21 4.8,20.2 L 7.5,18 L 16.5,18 L 19.2,20.2 C 20.5,21 21.7,20 21.5,18.5 L 21,14 C 21,11 20,9 18,9 Z M 7,12.5 L 9,12.5 M 8,11.5 L 8,13.5 M 16.5,12.2 A 0.7,0.7 0 1 1 16.5,13.6 M 18.3,13.8 A 0.7,0.7 0 1 1 18.3,15.2"
-                              Stretch="Uniform"
-                              Width="18" Height="14"
-                              Stroke="{StaticResource AccentAmberBrush}"
-                              StrokeThickness="1.5"
-                              StrokeLineJoin="Round"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"/>
-                    </Border>
-
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="VirtualPadMapper" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Xbox &amp; DualShock Studio" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
-                    </StackPanel>
-
-                    <Border Width="1" Height="24" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,10,0"/>
-
-                    <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,5,0"/>
-                    <ComboBox Width="124"
+                    <TextBlock Text="Profile" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
+                    <ComboBox Width="162"
                               ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding SelectedProfile}"
                               DisplayMemberPath="DisplayLabel"
                               VerticalAlignment="Center"
-                              Margin="0,0,5,0"/>
-                    <TextBox Width="88"
+                              Margin="0,0,6,0"/>
+                    <TextBox Width="124"
                              Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Edit current profile name (updates live; click Save to store)"
                              VerticalAlignment="Center"
-                             Margin="0,0,6,0"/>
-                    <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0,0,3,0"/>
-                    <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0,0,3,0"/>
-                    <Button Content="Copy" Command="{Binding DuplicateProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" ToolTip="Create a new profile copied from the currently selected profile." Margin="0,0,3,0"/>
-                    <Button Content="Delete" Command="{Binding DeleteProfileCommand}" Style="{StaticResource DangerGhostButtonStyle}" Padding="7,4" ToolTip="Delete the currently selected profile." Margin="0,0,3,0"/>
-                    <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0,0,3,0"/>
-                    <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Padding="7,4" Margin="0"/>
+                             Margin="0,0,8,0"/>
+                    <Button Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
+                    <Button Content="New" Command="{Binding NewProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
+                    <Button Content="Copy" Command="{Binding DuplicateProfileCommand}" Style="{StaticResource CompactButtonStyle}" ToolTip="Create a new profile copied from the currently selected profile." Margin="0,0,4,0"/>
+                    <Button Content="Delete" Command="{Binding DeleteProfileCommand}" Style="{StaticResource DangerGhostButtonStyle}" ToolTip="Delete the currently selected profile." Margin="0,0,4,0"/>
+                    <Button Content="Import" Command="{Binding ImportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0"/>
+                    <Button Content="Export" Command="{Binding ExportProfileCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0"/>
                 </StackPanel>
             </DockPanel>
 
@@ -173,8 +232,8 @@
             </StackPanel>
         </Border>
 
-        <!-- Row 1: Driver Alert & Live Key Capture Banners -->
-        <StackPanel Grid.Row="1">
+        <!-- Row 2: Driver Alert & Live Key Capture Banners -->
+        <StackPanel Grid.Row="2">
             <Border Background="#261315" BorderBrush="#7F1D1D" BorderThickness="0,0,0,1" Padding="18,9">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -207,8 +266,8 @@
             </Border>
         </StackPanel>
 
-        <!-- Row 2: Main 3-Pane Studio Workbench -->
-        <Grid Grid.Row="2">
+        <!-- Row 3: Main 3-Pane Studio Workbench -->
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="320"/>
@@ -1314,8 +1373,8 @@
             </Border>
         </Grid>
 
-        <!-- Row 3: Footer Status Strip -->
-        <Border Grid.Row="3"
+        <!-- Row 4: Footer Status Strip -->
+        <Border Grid.Row="4"
                 Background="{StaticResource BgCanvasBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="0,1,0,0"
@@ -1326,4 +1385,5 @@
             </DockPanel>
         </Border>
     </Grid>
+    </Border>
 </Window>
