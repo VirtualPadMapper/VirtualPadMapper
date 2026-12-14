@@ -1,6 +1,6 @@
 (() => {
   const REPO = "VirtualPadMapper/VirtualPadMapper";
-  const FALLBACK_TAG = "v1.5.0";
+  const FALLBACK_TAG = "v1.5.1";
   const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/download/${FALLBACK_TAG}/VirtualPadMapper-win-x64.exe`;
 
   // 1. Fetch latest GitHub Release tag & .exe asset
